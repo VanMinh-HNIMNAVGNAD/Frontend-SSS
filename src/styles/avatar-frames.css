@@ -6,6 +6,12 @@
    gradient rồi khoét ruột bằng `mask` — xoay được (viền động) mà không lệch, vì mask tròn không đổi
    khi xoay. Ảnh lùi vào trong một khe hở mỏng (`--af-gap`) để viền không dính vào ảnh.
 
+   30/11/2026 — "viền hơi đơn điệu, như phối màu đơn giản": (1) mọi viền có thêm lớp vát khối
+   `.af__bevel` (mép trong tối, mép ngoài sáng, vệt phản chiếu) nên vòng viền trông như một ống kim
+   loại / thuỷ tinh chứ không phải một dải màu phẳng; (2) viền màu miễn phí đổi từ gradient hai điểm
+   sang gradient chéo nhiều điểm sáng–tối xen kẽ (kiểu kim loại); (3) viền trả phí vẽ bằng shader
+   (`constants/avatarFrameShaders.js`, thư viện Paper Shaders) khi avatar đang "sống".
+
    Chuyển động chỉ dùng transform/opacity (không animate box-shadow). Tắt hết dưới
    `prefers-reduced-motion` và chế độ kính Tiết kiệm (`html.glass-lite`). */
 
@@ -46,6 +52,10 @@
 
 .af[data-frame] .af__photo {
   inset: calc(var(--af-w) + var(--af-gap));
+  /* Đường chân ảnh: một nét tối ngoài + một nét sáng trong, để ảnh "nằm" trong vòng chứ không dán lên. */
+  box-shadow:
+    0 0 0 max(1px, 0.012em) rgba(0, 0, 0, 0.3),
+    inset 0 0 0 max(1px, 0.012em) rgba(255, 255, 255, 0.3);
 }
 
 .af__ring {
@@ -56,6 +66,49 @@
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
   mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
   pointer-events: none;
+}
+
+/* Ruột shader (AvatarShaderRing) nằm trong vòng nên bị mask khoét theo vòng. Canvas do thư viện tạo. */
+.af__ring > [data-paper-shader] {
+  border-radius: inherit;
+}
+
+/* Lớp vát khối — cùng mask với vòng. Hai lớp nền: vệt phản chiếu (conic) và độ tròn của ống (radial:
+   tối ở mép trong, sáng ở mép ngoài). Không xoay: ánh sáng đứng yên dù viền quay. */
+.af__bevel {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    conic-gradient(
+      from 205deg,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.7) 26deg,
+      rgba(255, 255, 255, 0) 62deg,
+      rgba(255, 255, 255, 0) 190deg,
+      rgba(255, 255, 255, 0.3) 232deg,
+      rgba(255, 255, 255, 0) 268deg
+    ),
+    radial-gradient(
+      farthest-side,
+      rgba(0, 0, 0, 0.34) calc(100% - var(--af-w)),
+      rgba(0, 0, 0, 0) calc(100% - var(--af-w) * 0.62),
+      rgba(255, 255, 255, 0) calc(100% - var(--af-w) * 0.3),
+      rgba(255, 255, 255, 0.5) calc(100% - 0.5px)
+    );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
+}
+
+/* Viền hoa văn có khe hở (đứt nét, chấm, kẹo, sao chổi, cyber, đôi): lớp vát sẽ lấp khe → bỏ. */
+.af[data-frame='dashed'] .af__bevel,
+.af[data-frame='dots'] .af__bevel,
+.af[data-frame='candy'] .af__bevel,
+.af[data-frame='comet'] .af__bevel,
+.af[data-frame='cyber'] .af__bevel,
+.af[data-frame='twin'] .af__bevel {
+  display: none;
 }
 
 /* Quầng sáng: một lớp riêng chỉ đổi opacity (nhịp thở của viền Neon / Lửa). */
@@ -75,14 +128,15 @@
 }
 
 /* ── Miễn phí ─────────────────────────────────────────────────────────── */
-.af[data-frame='classic'] { --af-ring: linear-gradient(160deg, #f4f4f5, #a1a1aa); }
-.dark .af[data-frame='classic'] { --af-ring: linear-gradient(160deg, #e4e4e7, #71717a); }
-.af[data-frame='ocean'] { --af-ring: linear-gradient(135deg, #67e8f9, #3b82f6 55%, #1d4ed8); }
-.af[data-frame='mint'] { --af-ring: linear-gradient(135deg, #a7f3d0, #10b981 55%, #047857); }
-.af[data-frame='sunset'] { --af-ring: linear-gradient(135deg, #fdba74, #f97316 45%, #ec4899); }
-.af[data-frame='lavender'] { --af-ring: linear-gradient(135deg, #ddd6fe, #a78bfa 50%, #7c3aed); }
-.af[data-frame='rose'] { --af-ring: linear-gradient(135deg, #fecdd3, #fb7185 50%, #e11d48); }
-.af[data-frame='citrus'] { --af-ring: linear-gradient(135deg, #fef08a, #facc15 45%, #f97316); }
+/* Gradient chéo nhiều điểm sáng–tối xen kẽ (kiểu kim loại) thay cho hai điểm màu phẳng. */
+.af[data-frame='classic'] { --af-ring: conic-gradient(from 40deg, #fafafa, #a1a1aa 20%, #f4f4f5 38%, #71717a 60%, #e4e4e7 80%, #fafafa); }
+.dark .af[data-frame='classic'] { --af-ring: conic-gradient(from 40deg, #f4f4f5, #71717a 20%, #d4d4d8 38%, #52525b 60%, #e4e4e7 80%, #f4f4f5); }
+.af[data-frame='ocean'] { --af-ring: conic-gradient(from 30deg, #a5f3fc, #2563eb 22%, #67e8f9 42%, #1e40af 64%, #38bdf8 84%, #a5f3fc); }
+.af[data-frame='mint'] { --af-ring: conic-gradient(from 30deg, #d1fae5, #059669 22%, #6ee7b7 42%, #065f46 64%, #34d399 84%, #d1fae5); }
+.af[data-frame='sunset'] { --af-ring: conic-gradient(from 30deg, #fde68a, #f97316 24%, #ec4899 48%, #c026d3 66%, #fb923c 86%, #fde68a); }
+.af[data-frame='lavender'] { --af-ring: conic-gradient(from 30deg, #ede9fe, #7c3aed 22%, #c4b5fd 44%, #5b21b6 66%, #a78bfa 86%, #ede9fe); }
+.af[data-frame='rose'] { --af-ring: conic-gradient(from 30deg, #ffe4e6, #e11d48 22%, #fda4af 44%, #9f1239 66%, #fb7185 86%, #ffe4e6); }
+.af[data-frame='citrus'] { --af-ring: conic-gradient(from 30deg, #fef9c3, #f59e0b 24%, #fde047 46%, #ea580c 68%, #facc15 88%, #fef9c3); }
 .af[data-frame='mono'] { --af-ring: conic-gradient(from 45deg, #18181b 0 50%, #d4d4d8 0); }
 .dark .af[data-frame='mono'] { --af-ring: conic-gradient(from 45deg, #52525b 0 50%, #fafafa 0); }
 .af[data-frame='dashed'] { --af-ring: repeating-conic-gradient(#71717a 0 7deg, transparent 7deg 15deg); }
@@ -99,7 +153,7 @@
 }
 
 /* Thêm 24/11/2026 — miễn phí cũng có viền động (Chấm bi, Nhịp đập, Vòng xoay). */
-.af[data-frame='forest'] { --af-ring: linear-gradient(135deg, #bbf7d0, #22c55e 50%, #166534); }
+.af[data-frame='forest'] { --af-ring: conic-gradient(from 30deg, #dcfce7, #16a34a 24%, #86efac 46%, #14532d 68%, #22c55e 88%, #dcfce7); }
 .af[data-frame='candy'] { --af-ring: repeating-conic-gradient(#f472b6 0 12deg, #fdf2f8 12deg 24deg); }
 .dark .af[data-frame='candy'] { --af-ring: repeating-conic-gradient(#f472b6 0 12deg, #fce7f3 12deg 24deg); }
 .af[data-frame='dots'] {
@@ -108,7 +162,7 @@
 }
 .dark .af[data-frame='dots'] { --af-ring: repeating-conic-gradient(#a5b4fc 0 5deg, transparent 5deg 15deg); }
 .af[data-frame='pulse'] {
-  --af-ring: linear-gradient(135deg, #5eead4, #14b8a6);
+  --af-ring: conic-gradient(from 30deg, #99f6e4, #0d9488 30%, #5eead4 55%, #0f766e 80%, #99f6e4);
   --af-glow: rgba(20, 184, 166, 0.8);
 }
 .af[data-frame='spinner'] { --af-ring: conic-gradient(#e4e4e7 0 30%, #93c5fd 55%, #2563eb); }
@@ -257,6 +311,7 @@
 .af[data-frame='sun'] .af__ring { animation: af-spin 20s linear infinite; }
 .af[data-frame='moon'] .af__ring { animation: af-spin 24s linear infinite; }
 .af[data-frame='butterfly'] .af__ring { animation: af-spin 10s linear infinite; }
+.af[data-shader] .af__ring { animation: none; }
 .af__decor.is-beat { animation: af-beat 1.3s ease-in-out infinite; }
 .af__decor.is-flicker { animation: af-flicker 3.4s linear infinite; }
 .af__decor.is-flutter { animation: af-flutter 0.9s ease-in-out infinite; }

@@ -1,5 +1,14 @@
+import { lazy, Suspense } from 'react';
 import { Crown, Sparkle, Star, Flower, Fire, Snowflake, Lightning, Heart, Sun, Moon, Butterfly } from '@phosphor-icons/react';
 import { isAvatarFrameId } from '../../constants/avatarFrames';
+import { SHADER_RINGS, meshFallback, supportsWebGL2 } from '../../constants/avatarFrameShaders';
+import { useGlassFx } from '../../utils/glassPerf';
+
+// Shader nằm ở chunk riêng: chỉ tải khi có viền "sống" cần vẽ (constants/avatarFrameShaders.js).
+const AvatarShaderRing = lazy(() => import('./AvatarShaderRing'));
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Đồ trang trí đặt quanh viền trả phí. Toạ độ tính theo `em` của khung (1em = cỡ ảnh), nên
@@ -73,15 +82,35 @@ export default function FramedAvatar({ src, name, frame, size, sizeClass = '', s
   const id = isAvatarFrameId(frame) ? frame : null;
   const initial = (name || 'U').trim().charAt(0).toUpperCase() || 'U';
   const decor = id && size >= DECOR_MIN_SIZE ? DECOR[id] : null;
+  const { lite } = useGlassFx();
+  const shader = id ? SHADER_RINGS[id] : undefined;
+  // Shader chỉ cho avatar đang "sống": không `still` (lưới chọn viền), không ở chế độ kính Tiết kiệm,
+  // đủ lớn để thấy được, và máy có WebGL2. Còn lại là bản gradient CSS cùng bảng màu.
+  const live = Boolean(shader) && !still && !lite && size >= DECOR_MIN_SIZE && supportsWebGL2();
 
   return (
     <span
       className={`af ${still ? 'is-static' : ''} ${sizeClass} ${className}`}
       data-frame={id ?? undefined}
+      data-shader={live ? '' : undefined}
       style={sizeClass ? undefined : { fontSize: `${size}px` }}
     >
       {id && <span className="af__glow" aria-hidden="true" />}
-      {id && <span className="af__ring" aria-hidden="true" />}
+      {id && (
+        <span
+          className="af__ring"
+          aria-hidden="true"
+          style={shader ? { '--af-ring': meshFallback(shader.colors) } : undefined}
+        >
+          {live && (
+            <Suspense fallback={null}>
+              <AvatarShaderRing {...shader} speed={prefersReducedMotion() ? 0 : shader.speed} />
+            </Suspense>
+          )}
+        </span>
+      )}
+      {/* Lớp vát khối: bóng ở mép trong, ánh ở mép ngoài, vệt phản chiếu — đứng yên, không xoay theo viền. */}
+      {id && <span className="af__bevel" aria-hidden="true" />}
       <span className="af__photo">
         {src ? <img src={src} alt="" referrerPolicy="no-referrer" draggable={false} /> : initial}
         {children}

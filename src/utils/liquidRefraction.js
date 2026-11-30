@@ -57,9 +57,13 @@ function getDefs() {
 }
 
 /** Độ lệch kênh màu (tán sắc): đỏ bẻ ít nhất, lam nhiều nhất. */
-const DISPERSION = { r: 1, g: 1.03, b: 1.06 };
-/** Phóng đại của thân giọt: lấy mẫu gần tâm hơn chừng này phần (0.07 ≈ phóng 1,075×). */
-const MAGNIFY = 0.07;
+const DISPERSION = { r: 1, g: 1.08, b: 1.16 };
+/** Phóng đại của thân giọt: lấy mẫu gần tâm hơn chừng này phần (0.11 ≈ phóng 1,12×; bản 7 là 0.07). */
+const MAGNIFY = 0.11;
+/** Lúc bay độ cong vượt 1,2× mức gốc (bản 8 — "khúc xạ mạnh hơn nữa"). */
+const FLY_GAIN = 1.2;
+/** Độ cong khi đứng yên của nhóm `glassy` (0 → 1 của mức gốc): chữ dưới giọt phóng nhẹ, mép cong khẽ. */
+export const REST_STRENGTH = 0.4;
 
 /**
  * Bản đồ dời cho một khung bo góc W×H, bán kính R. Trả data URL (PNG) + `scale` cần dùng với nó.
@@ -76,10 +80,11 @@ function buildMap(W, H, R) {
     const halfW = W / 2;
     const halfH = H / 2;
     const r = Math.min(R, halfW, halfH);
-    // Bề dày vành: phần cong của giọt — MỎNG (mục thanh bên ~40px → vành ~8px). Vành dày (bản
+    // Bề dày vành: phần cong của giọt — vẫn MỎNG (mục thanh bên ~40px → vành ~10px). Vành dày (bản
     // thử đầu: 2/3 nửa chiều cao) thì mép trên và mép dưới cùng ép chữ vào giữa, chữ vỡ thành mảnh.
-    const bezel = Math.min(10, Math.max(4, Math.min(halfW, halfH) * 0.42));
-    const edgeMax = bezel * 0.7;
+    // Bản 8 dày thêm ~15% và cong gắt hơn (edgeMax 0.7 → 0.9 bề dày) cho khúc xạ rõ hơn.
+    const bezel = Math.min(12, Math.max(5, Math.min(halfW, halfH) * 0.48));
+    const edgeMax = bezel * 0.9;
 
     const dx = new Float32Array(W * H);
     const dy = new Float32Array(W * H);
@@ -153,7 +158,7 @@ let nextId = 0;
  * Gắn khúc xạ vào một lớp kính trong. Trả `null` nếu trình duyệt không vẽ được.
  * @param {HTMLElement} lens
  */
-export function createRefraction(lens) {
+export function createRefraction(lens, { rest = 0 } = {}) {
     if (!lens || !supportsRefraction()) return null;
     const id = `lg-refract-${++nextId}`;
     const filter = document.createElementNS(SVG_NS, 'filter');
@@ -213,11 +218,16 @@ export function createRefraction(lens) {
     lens.style.setProperty('--lens-filter', `url(#${id})`);
 
     let mapScale = 0;
-    let strength = -1;
+    // `rest` > 0: có độ cong ngay từ đầu và không bao giờ xuống dưới mức đó (nhóm `glassy`).
+    let strength = rest > 0 ? rest : -1;
 
     const applyStrength = (s) => {
+        // Tán sắc chỉ xuất hiện PHẦN VƯỢT mức nghỉ: đứng yên ba kênh dời đều nhau → chữ không có viền
+        // màu (thanh bên giờ là đen/trắng), lúc bay mới loé cầu vồng ở vành.
+        const fly = Math.max(0, s - rest);
         for (const ch of ['r', 'g', 'b']) {
-            displacers[ch].setAttribute('scale', (mapScale * s * DISPERSION[ch]).toFixed(2));
+            const k = 1 + (DISPERSION[ch] - 1) * fly;
+            displacers[ch].setAttribute('scale', (mapScale * s * k).toFixed(2));
         }
     };
 
@@ -239,7 +249,7 @@ export function createRefraction(lens) {
         /** Độ khúc xạ theo độ nhấc (0 → 1), làm tròn để không ghi thuộc tính mỗi khung vô ích. */
         setStrength(lift) {
             // Lên nhanh, hạ chậm: chữ cong ngay khi giọt rời chỗ, phẳng lại mượt lúc đáp.
-            const s = Math.round(Math.min(1, lift * 1.6) ** 0.8 * 50) / 50;
+            const s = Math.round(Math.max(rest, Math.min(1, lift * 1.6) ** 0.8 * FLY_GAIN) * 50) / 50;
             if (s === strength) return;
             strength = s;
             applyStrength(s);

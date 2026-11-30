@@ -43,10 +43,10 @@ const SIDEBAR_TAG_LIMIT = 8;
  * <LiquidGroup> bọc ngoài vẽ, nối với mục qua `data-liquid-key`. Mục chỉ còn đổi màu chữ/icon
  * (rê chuột cũng chỉ đổi màu, không có nền).
  *
- * Màu riêng cho từng mục (20/11/2026 — "icon bên sidebar cần có màu sắc riêng"; đảo lại bản
- * đơn sắc 26/10): mỗi mục một sắc `--hue-*` (index.css), icon vẽ kiểu HAI TÔNG — nét màu + lòng tô
- * cùng màu rất nhạt, đậm lên khi đang chọn — và có quầng bóng cùng màu cho chiều sâu. Giọt kính
- * đang chọn ánh theo màu mục đó (`data-liquid-tint`). Chữ vẫn màu mực để dễ đọc.
+ * Đơn sắc đen/trắng (30/11/2026 — "icon bên sidebar màu mè quá, cho về trắng đen, tương phản rõ"; đảo
+ * lại bản màu 20/11): icon luôn màu mực (`--ink`) — đen ở bản Sáng, trắng ở bản Tối. Thường = hai tông
+ * (nét + lòng nhạt), đang chọn = đặc, nên trạng thái đọc ra bằng ĐỘ ĐẶC chứ không bằng màu. Giọt kính
+ * đang chọn cũng không ánh màu nữa — chỉ là kính trong (liquid-glass.css).
  *
  * Hoạt ảnh (anime.js, utils/motion.js): rê chuột icon nhấc nhẹ, bấm thì icon nảy kiểu thạch.
  *
@@ -57,19 +57,16 @@ function NavItem({
   id,
   label,
   icon: Icon,
-  hue,
   badge,
   isActive,
   isCollapsed,
   onSelect,
 }) {
   const iconRef = useRef(null);
-  const color = `var(--hue-${hue})`;
   return (
     <button
       type="button"
       data-liquid-key={id}
-      data-liquid-tint={color}
       onClick={() => {
         bounceIcon(iconRef.current);
         onSelect(id);
@@ -78,13 +75,12 @@ function NavItem({
       onPointerLeave={(e) => e.pointerType === 'mouse' && hoverIcon(iconRef.current, false)}
       title={isCollapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}
-      style={{ '--nav-c': color }}
       className={`w-full flex items-center gap-4 px-4 py-2.5 short:py-2 rounded-[14px] transition-colors duration-150 text-[14px] font-medium text-left group relative cursor-pointer ${
         isCollapsed ? 'justify-center px-0 py-3 short:py-2.5' : 'justify-start'
       } ${isActive ? 'text-[var(--ink)] font-semibold' : 'text-[var(--ink)]/85 hover:text-[var(--ink)]'}`}
     >
       <span ref={iconRef} data-nav-icon="" className="shrink-0 inline-flex w-[22px] h-[22px] items-center justify-center">
-        <Icon className="nav-icon" size={NAV_ICON_SIZE} weight={isActive ? 'fill' : 'duotone'} />
+        <Icon className={`nav-icon ${isActive ? '' : 'is-idle'}`} size={NAV_ICON_SIZE} weight={isActive ? 'fill' : 'duotone'} />
       </span>
 
       {!isCollapsed && <span className="truncate flex-1">{label}</span>}
@@ -133,8 +129,8 @@ export default function Sidebar() {
   const getProgressBarColor = (level) => {
     if (level === 'over' || level === 'full') return 'bg-[var(--tone-danger)]';
     if (level === 'almostFull' || level === 'warning') return 'bg-[var(--tone-warn)]';
-    // Bình thường: dải màu lam → ngọc (20/11/2026, trước là thanh xám).
-    return 'bg-linear-to-r from-[var(--hue-blue)] to-[var(--hue-cyan)]';
+    // Bình thường: thanh mực đặc (đen / trắng theo giao diện) — đơn sắc như icon.
+    return 'bg-[var(--ink)]';
   };
 
   const storageBadge = {
@@ -185,13 +181,13 @@ export default function Sidebar() {
             toàn cho màn thấp hơn nữa.
             LiquidGroup: giọt kính "đang chọn" nhảy giữa các mục khi đổi trang
             (components/ui/LiquidGroup.jsx). */}
-        <LiquidGroup as="nav" activeKey={activeNavKey} className="flex-1 overflow-y-auto space-y-1 short:space-y-0.5 pr-1 custom-scrollbar">
-          <NavItem {...navProps('home')} label={t('nav.home')} icon={House} hue="blue" />
-          <NavItem {...navProps('my-drive')} label={t('nav.myDrive')} icon={HardDrives} hue="indigo" />
-          <NavItem {...navProps('shared-drives')} label={t('nav.sharedDrives')} icon={FolderSimpleUser} hue="cyan" />
-          <NavItem {...navProps('shared-with-me')} label={t('nav.sharedWithMe')} icon={UsersThree} hue="green" />
-          <NavItem {...navProps('recent')} label={t('nav.recent')} icon={ClockCounterClockwise} hue="orange" />
-          <NavItem {...navProps('starred')} label={t('nav.starred')} icon={Star} hue="yellow" />
+        <LiquidGroup as="nav" activeKey={activeNavKey} glassy className="flex-1 overflow-y-auto space-y-1 short:space-y-0.5 pr-1 custom-scrollbar">
+          <NavItem {...navProps('home')} label={t('nav.home')} icon={House} />
+          <NavItem {...navProps('my-drive')} label={t('nav.myDrive')} icon={HardDrives} />
+          <NavItem {...navProps('shared-drives')} label={t('nav.sharedDrives')} icon={FolderSimpleUser} />
+          <NavItem {...navProps('shared-with-me')} label={t('nav.sharedWithMe')} icon={UsersThree} />
+          <NavItem {...navProps('recent')} label={t('nav.recent')} icon={ClockCounterClockwise} />
+          <NavItem {...navProps('starred')} label={t('nav.starred')} icon={Star} />
 
           {/* NHÃN (##91) — mỗi nhãn mở trang "Nhãn" của nó: mọi mục gắn nhãn đó, ở bất cứ đâu. */}
           {tagsCtx && (
@@ -220,7 +216,7 @@ export default function Sidebar() {
                     isSidebarCollapsed ? 'justify-center px-0' : ''
                   }`}
                 >
-                  <Tag size={NAV_ICON_SIZE} weight="duotone" className="shrink-0 text-[var(--hue-orange)]" />
+                  <Tag size={NAV_ICON_SIZE} weight="duotone" className="shrink-0 text-[var(--ink)]" />
                   {!isSidebarCollapsed && <span className="truncate">{t('tags.sidebar.create')}</span>}
                 </button>
               ) : (
@@ -232,7 +228,6 @@ export default function Sidebar() {
                       key={tag.id}
                       type="button"
                       data-liquid-key={`tag:${tag.id}`}
-                      data-liquid-tint={color}
                       onClick={() => navigate(`/app/tags/${tag.id}`)}
                       title={isSidebarCollapsed ? tag.name : undefined}
                       aria-current={active ? 'page' : undefined}
@@ -270,13 +265,13 @@ export default function Sidebar() {
 
           <div className="my-2 short:my-1 mx-2 border-t border-glass-divider" />
 
-          <NavItem {...navProps('spam')} label={t('nav.spam')} icon={ShieldWarning} hue="red" badge={spamCount} />
-          <NavItem {...navProps('trash')} label={t('nav.trash')} icon={Trash} hue="pink" badge={trashCount} />
-          <NavItem {...navProps('backups')} label={t('nav.backups')} icon={Archive} hue="mint" />
+          <NavItem {...navProps('spam')} label={t('nav.spam')} icon={ShieldWarning} badge={spamCount} />
+          <NavItem {...navProps('trash')} label={t('nav.trash')} icon={Trash} badge={trashCount} />
+          <NavItem {...navProps('backups')} label={t('nav.backups')} icon={Archive} />
 
           <div className="my-2 short:my-1 mx-2 border-t border-glass-divider" />
 
-          <NavItem {...navProps('billing')} label={t('nav.billing')} icon={CreditCard} hue="purple" />
+          <NavItem {...navProps('billing')} label={t('nav.billing')} icon={CreditCard} />
         </LiquidGroup>
 
         {/* KHỐI THANH LƯU TRỮ DYNAMIC COLOR */}
@@ -295,7 +290,7 @@ export default function Sidebar() {
                 size={NAV_ICON_SIZE}
                 weight="duotone"
                 className={`mb-1 ${
-                  storageStatus.isFull ? 'text-[var(--tone-danger)]' : 'text-[var(--hue-blue)]'
+                  storageStatus.isFull ? 'text-[var(--tone-danger)]' : 'text-[var(--ink)]'
                 }`}
               />
               <span
@@ -310,7 +305,7 @@ export default function Sidebar() {
             <div className="px-3 py-2.5 glass-soft rounded-[20px]">
               <div className="flex items-center justify-between mb-2 text-xs font-semibold text-[var(--ink)]">
                 <div className="flex items-center gap-2">
-                  <Cloud size={17} weight="duotone" className="text-[var(--hue-blue)]" />
+                  <Cloud size={17} weight="duotone" className="text-[var(--ink)]" />
                   <span>{t('sidebar.storage.title')}</span>
                 </div>
                 {/* Nhãn cảnh báo theo mức: "Đã đầy!" khi dùng ≥ hạn mức (kể cả vượt xa sau khi

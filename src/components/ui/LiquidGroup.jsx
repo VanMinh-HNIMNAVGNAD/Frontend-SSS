@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { DROPLET, LiquidBody, SLIDE } from '../../utils/liquidMotion';
-import { createRefraction } from '../../utils/liquidRefraction';
+import { createRefraction, REST_STRENGTH } from '../../utils/liquidRefraction';
 
 const ITEM_SELECTOR = '[data-liquid-key]';
 /**
@@ -103,8 +103,10 @@ function measureBounds(group, { fresh = false } = {}) {
  * @param {object} props
  * @param {string} [props.as='div'] Thẻ HTML của nhóm (`nav`, `div`…)
  * @param {string|null} [props.activeKey] Khoá của mục đang chọn
+ * @param {boolean} [props.glassy=false] Giữ lớp thấu kính khúc xạ cả lúc giọt đứng yên (thanh bên) —
+ *   xem `.is-glassy` trong styles/liquid-glass.css. Chỉ có tác dụng ở Chromium.
  */
-export default function LiquidGroup({ as: Tag = 'div', activeKey = null, className = '', ref, children, ...rest }) {
+export default function LiquidGroup({ as: Tag = 'div', activeKey = null, glassy = false, className = '', ref, children, ...rest }) {
     const groupRef = useRef(null);
     const pillRef = useRef(null);
     const lensRef = useRef(null);
@@ -125,7 +127,7 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, classNa
     /** Giọt kính + lớp kính trong đi chung một hình dạng; tạo lần đầu cần tới (chỉ trong effect). */
     const getBody = useCallback(() => {
         if (!bodyRef.current) {
-            refractionRef.current = createRefraction(lensRef.current);
+            refractionRef.current = createRefraction(lensRef.current, { rest: glassy ? REST_STRENGTH : 0 });
             const refraction = refractionRef.current;
             bodyRef.current = new LiquidBody(
                 [pillRef.current, lensRef.current],
@@ -138,6 +140,8 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, classNa
             );
         }
         return bodyRef.current;
+        // `glassy` đổi sau lần tạo đầu thì không áp lại — nhóm đặt cố định một giá trị suốt đời.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     /** Đo lại vị trí mục đang chọn ở khung hình kế (gộp nhiều lần gọi trong một khung thành một). */
@@ -237,7 +241,7 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, classNa
     );
 
     return (
-        <Tag ref={setGroupRef} data-liquid-group="" className={`liquid-group ${className}`} {...rest}>
+        <Tag ref={setGroupRef} data-liquid-group="" className={`liquid-group ${glassy ? 'is-glassy' : ''} ${className}`} {...rest}>
             <span ref={pillRef} aria-hidden="true" className="liquid-pill" />
             <span ref={lensRef} aria-hidden="true" className="liquid-lens" />
             {children}

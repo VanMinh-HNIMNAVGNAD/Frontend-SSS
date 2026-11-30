@@ -45,6 +45,17 @@
        có ánh đỉnh dạng thấu kính (`--drop-sheen`) nên trông phồng chứ không phẳng;
      • tấm kính lớn/nổi có ánh khối từ trên xuống (`--glass-sheen`, index.css) và nền ambient có
        quầng màu pastel để kính có thứ mà làm mờ/khúc xạ.
+
+   BẢN 8 (30/11/2026) — người dùng: "liquid glass màu hiện tại như giọt nước bị ĐỤC, tôi muốn nó TRONG
+   SUỐT và hiệu ứng khúc xạ MẠNH hơn nữa" + "icon sidebar về trắng đen":
+     • giọt đang chọn gần như không có nền: bỏ lớp xám 6–10% + ánh đỉnh trắng 70% (hai thứ làm giọt
+       trông như sữa) và bỏ ánh MÀU của mục. Hình khối giờ đến từ viền (sáng ở đỉnh, tối ở đáy), bóng
+       trong và đốm sáng mảnh — đúng như một tấm kính trong nhìn nghiêng;
+     • khúc xạ mạnh gần gấp đôi (utils/liquidRefraction.js: phóng đại 7% → 15%, vành dày hơn và cong
+       gắt hơn, tán sắc rõ hơn, lúc bay còn vượt 1,35× độ cong gốc);
+     • nhóm có `glassy` (thanh bên) giữ lớp thấu kính ở CẢ LÚC NGHỈ với độ cong nhẹ: chữ của mục đang
+       chọn luôn nằm dưới một khối kính thật chứ không phải một vệt sáng. Chỉ Chromium (nơi có khúc xạ)
+       và chỉ khi hiệu ứng kính không ở chế độ Tiết kiệm.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -59,20 +70,23 @@
     rgba(255, 255, 255, 0.85) 100%
   );
 
-  /* Giọt kính đang chọn, bản Sáng: kính XÁM trong (đậm dần xuống đáy) với ánh đỉnh trắng, ánh đáy
-     hắt lại và một chút ánh xanh ở đáy như nước. Bản 5 là kính trắng 98% — trên thanh bên / khay
-     tab vốn đã trắng, giọt chỉ còn là một vệt bóng mờ, không biết mục nào đang chọn. */
-  --drop-fill: linear-gradient(180deg, rgba(15, 23, 42, 0.065), rgba(15, 23, 42, 0.1));
-  --drop-spec-top: rgba(255, 255, 255, 0.9);
-  --drop-spec-bottom: rgba(255, 255, 255, 0.6);
-  --drop-caustic: rgba(120, 160, 235, 0.18);
-  --drop-hairline: rgba(15, 23, 42, 0.1);
+  /* Giọt kính đang chọn, bản Sáng (bản 8): kính TRONG. Nền gần như không có (chỉ một lớp lạnh 2–4%
+     để biết có hình khối trên nền sáng), hình dạng đến từ viền: đỉnh trắng, đáy tối, hai bên sáng
+     mảnh, cộng vầng sáng viền trong (`--drop-rim-glow`) như ánh sáng bị giữ lại ở mép kính dày. */
+  --drop-fill: linear-gradient(180deg, rgba(15, 23, 42, 0), rgba(15, 23, 42, 0.03));
+  --drop-spec-top: rgba(255, 255, 255, 1);
+  --drop-spec-bottom: rgba(255, 255, 255, 0.35);
+  --drop-spec-side: rgba(255, 255, 255, 0.55);
+  --drop-rim-glow: rgba(255, 255, 255, 0.55);
+  --drop-edge-dark: rgba(15, 23, 42, 0.2);
+  --drop-caustic: rgba(15, 23, 42, 0.07);
+  --drop-hairline: rgba(15, 23, 42, 0.2);
   --drop-shadow-rgb: 15 23 42;
-  --drop-shadow-alpha: 0.08;
-  /* Ánh đỉnh của giọt: một vệt sáng bầu dục ở nửa trên — thứ làm giọt trông PHỒNG như thấu kính. */
-  --drop-sheen: radial-gradient(120% 90% at 50% -20%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 62%);
-  /* Độ đậm của màu mục nhuộm vào giọt. */
-  --drop-tint-mix: 16%;
+  --drop-shadow-alpha: 0.1;
+  /* Đốm sáng mảnh ở đỉnh: nửa trên chứ không phủ cả giọt — phủ kín là thành sữa. */
+  --drop-sheen: radial-gradient(90% 42% at 50% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+  /* Mục không còn nhuộm màu giọt; giữ biến cho nhóm nào còn đặt `data-liquid-tint`. */
+  --drop-tint-mix: 7%;
 
   /* Lớp kính trong hiện trên chữ khi giọt đang bay. */
   --lens-rim: rgba(255, 255, 255, 0.55);
@@ -96,15 +110,18 @@
    `liquid-dark` vào <LiquidGroup> (khung mã nguồn của trang chia sẻ công khai). */
 .dark,
 .liquid-dark {
-  --drop-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.085));
-  --drop-spec-top: rgba(255, 255, 255, 0.26);
-  --drop-spec-bottom: rgba(255, 255, 255, 0.07);
-  --drop-caustic: rgba(150, 185, 255, 0.1);
-  --drop-hairline: rgba(0, 0, 0, 0.35);
+  --drop-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012));
+  --drop-spec-top: rgba(255, 255, 255, 0.5);
+  --drop-spec-bottom: rgba(255, 255, 255, 0.14);
+  --drop-spec-side: rgba(255, 255, 255, 0.18);
+  --drop-rim-glow: rgba(255, 255, 255, 0.16);
+  --drop-edge-dark: rgba(0, 0, 0, 0.4);
+  --drop-caustic: rgba(255, 255, 255, 0.1);
+  --drop-hairline: rgba(255, 255, 255, 0.22);
   --drop-shadow-rgb: 0 0 0;
-  --drop-shadow-alpha: 0.4;
-  --drop-sheen: radial-gradient(120% 90% at 50% -20%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 62%);
-  --drop-tint-mix: 22%;
+  --drop-shadow-alpha: 0.45;
+  --drop-sheen: radial-gradient(90% 42% at 50% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%);
+  --drop-tint-mix: 9%;
 
   --lens-rim: rgba(255, 255, 255, 0.2);
   --lens-rim-top: rgba(255, 255, 255, 0.4);
@@ -196,9 +213,13 @@
     box-shadow:
       inset 0 1px 0 var(--drop-spec-top),
       inset 0 -1px 0 var(--drop-spec-bottom),
-      inset 0 -8px 12px -10px var(--drop-caustic),
+      inset 1px 0 0 var(--drop-spec-side),
+      inset -1px 0 0 var(--drop-spec-side),
+      inset 0 0 10px 0 var(--drop-rim-glow),
+      inset 0 -9px 12px -8px var(--drop-caustic),
+      inset 0 -1px 3px 0 var(--drop-edge-dark),
       0 0 0 0.5px var(--drop-hairline),
-      0 2px 6px -3px rgb(var(--drop-shadow-rgb) / var(--drop-shadow-alpha));
+      0 3px 8px -4px rgb(var(--drop-shadow-rgb) / var(--drop-shadow-alpha));
     transition: opacity 0.2s ease;
   }
 
@@ -262,8 +283,8 @@
   }
 
   .liquid-lens.is-flying {
-    -webkit-backdrop-filter: saturate(1.5) brightness(1.03);
-    backdrop-filter: saturate(1.5) brightness(1.03);
+    -webkit-backdrop-filter: saturate(1.25);
+    backdrop-filter: saturate(1.25);
   }
 
   /* Khúc xạ thật (Chromium, utils/liquidRefraction.js). Lớp kính ĐẶC (opacity 1) suốt lúc bay —
@@ -275,8 +296,8 @@
   }
 
   .liquid-lens.has-refraction.is-flying {
-    -webkit-backdrop-filter: var(--lens-filter) saturate(1.45) brightness(1.04);
-    backdrop-filter: var(--lens-filter) saturate(1.45) brightness(1.04);
+    -webkit-backdrop-filter: var(--lens-filter) saturate(1.2);
+    backdrop-filter: var(--lens-filter) saturate(1.2);
   }
 
   .liquid-lens.has-refraction::after {
@@ -287,13 +308,27 @@
     pointer-events: none;
     opacity: var(--lift, 0);
     background:
-      radial-gradient(90% 70% at 30% 0%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 60%),
-      radial-gradient(70% 60% at 75% 110%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%);
+      radial-gradient(90% 50% at 30% 0%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%),
+      radial-gradient(70% 45% at 75% 110%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%);
     box-shadow:
       inset 0 1px 0.5px var(--lens-rim-top),
       inset 0 -1px 1px var(--lens-rim-bottom),
       inset 0 0 0 1px var(--lens-rim),
       inset 0 0 6px 1px rgba(255, 255, 255, 0.18);
+  }
+
+  /* Nhóm `glassy` (thanh bên): lớp thấu kính ở lại cả khi giọt đứng yên (độ cong nghỉ do
+     liquidRefraction.js đặt — `REST_STRENGTH`). Cần `has-refraction` (Chromium) nên Safari / Firefox
+     không bị ảnh hưởng; `glass-lite` đã giấu hẳn `.liquid-lens` ở cuối file. Viền sáng ở `::after`
+     hiện nhẹ lúc nghỉ, đậm dần theo `--lift` lúc bay. */
+  .liquid-group.is-glassy > .liquid-lens.has-refraction.is-visible:not(.is-flying) {
+    visibility: visible;
+    -webkit-backdrop-filter: var(--lens-filter) saturate(1.1);
+    backdrop-filter: var(--lens-filter) saturate(1.1);
+  }
+
+  .liquid-group.is-glassy > .liquid-lens.has-refraction::after {
+    opacity: calc(0.55 + 0.45 * var(--lift, 0));
   }
 
   /* ── 3. Công tắc bật/tắt: núm là một giọt nước ───────────────────────────

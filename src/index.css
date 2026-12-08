@@ -6,7 +6,14 @@
 @import "./styles/avatar-frames.css";
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Phông kiểu Apple (08/12/2026): `-apple-system` / `SF Pro` là phông hệ thống của macOS/iOS — Apple không
+     cho tự host SF Pro trên web nên chỉ máy Apple mới hiện nó; máy khác rơi về Plus Jakarta Sans như cũ
+     rồi mới tới phông hệ thống. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Đường cong chuyển động của iOS: "sheet" (hộp thoại/toast trượt vào — nhanh rồi lặng dần, không
+     nảy quá đà) và "standard" (đổi trạng thái thường). */
+  --ease-ios-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-ios: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   /* Liquid glass (22/10/2026): thang `gray` và `slate` mặc định của Tailwind v4 ÁNH XANH (gray-800 =
      oklch(27.8% 0.033 256.8), slate còn xanh hơn) — ở bản Tối, mọi `dark:bg-gray-800/900` ra màu
@@ -38,6 +45,9 @@
 
 body {
   font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  /* Chữ mảnh, sắc như trên macOS/iOS (chỉ có tác dụng trên máy Apple). */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Bật dark mode theo class `.dark` trên <html> (Tailwind v4 mặc định chỉ theo
@@ -648,7 +658,7 @@ body {
   }
 
   .animate-glass-in {
-    animation: driverGlassIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    animation: driverGlassIn 0.26s var(--ease-ios-sheet);
     transform-origin: top center;
   }
 
@@ -664,7 +674,7 @@ body {
   }
 
   .animate-toast-in {
-    animation: driverToastIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+    animation: driverToastIn 0.3s var(--ease-ios-sheet) forwards;
   }
 
   .animate-toast-out {

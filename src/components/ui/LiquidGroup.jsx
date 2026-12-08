@@ -93,6 +93,10 @@ function measureBounds(group, { fresh = false } = {}) {
  * giọt phóng nhẹ, vành giọt uốn cong chữ, viền chữ có ánh tán sắc. Trình duyệt khác giữ lớp kính
  * trong không bẻ cong như cũ.
  *
+ * VỆT KHÚC XẠ (08/12/2026): giọt nhảy xong để lại phía sau một dải màu quang phổ đậm → nhạt rồi co
+ * lại (`.liquid-wake`, chuyển động ở utils/liquidMotion.js, màu ở styles/liquid-glass.css). Chỉ nhóm
+ * giọt nước (mục cao từ `DROPLET_MIN_SIZE`) có; chạy cả ở chế độ kính Tiết kiệm vì chỉ dời một lớp GPU.
+ *
  * MÀU GIỌT: mục mang `data-liquid-tint="<màu CSS>"` (vd. `var(--hue-blue)`) thì giọt đang chọn ánh
  * màu đó (thanh bên: mỗi mục một màu icon, giọt nhuộm theo mục đang chọn, đổi màu dần khi nhảy).
  *
@@ -110,6 +114,7 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, glassy 
     const groupRef = useRef(null);
     const pillRef = useRef(null);
     const lensRef = useRef(null);
+    const wakeRef = useRef(null);
     const bodyRef = useRef(null);
     const refractionRef = useRef(null);
     const lastActiveKeyRef = useRef(undefined);
@@ -133,10 +138,11 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, glassy 
                 [pillRef.current, lensRef.current],
                 refraction
                     ? {
+                          wake: wakeRef.current,
                           onBase: (w, h, radius) => refraction.resize(w, h, radius),
                           onRender: (lift) => refraction.setStrength(lift),
                       }
-                    : {},
+                    : { wake: wakeRef.current },
             );
         }
         return bodyRef.current;
@@ -244,6 +250,7 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, glassy 
         <Tag ref={setGroupRef} data-liquid-group="" className={`liquid-group ${glassy ? 'is-glassy' : ''} ${className}`} {...rest}>
             <span ref={pillRef} aria-hidden="true" className="liquid-pill" />
             <span ref={lensRef} aria-hidden="true" className="liquid-lens" />
+            <span ref={wakeRef} aria-hidden="true" className="liquid-wake" />
             {children}
         </Tag>
     );

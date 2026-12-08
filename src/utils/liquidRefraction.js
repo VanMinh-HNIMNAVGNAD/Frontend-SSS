@@ -56,8 +56,12 @@ function getDefs() {
     return defsHost;
 }
 
-/** Độ lệch kênh màu (tán sắc): đỏ bẻ ít nhất, lam nhiều nhất. */
-const DISPERSION = { r: 1, g: 1.08, b: 1.16 };
+/**
+ * Độ lệch kênh màu (tán sắc): đỏ bẻ ít nhất, lam nhiều nhất. Bản 9 (08/12/2026) tách rộng hơn nhiều
+ * (cũ 1 / 1,08 / 1,16; nay 0,9 / 1,02 / 1,2) để chữ đi dưới vành giọt có viền đỏ-lam thấy được; ba kênh vẫn dời CÙNG bản đồ
+ * nên chi phí không đổi, và đứng yên (`fly = 0`) vẫn không có viền màu.
+ */
+const DISPERSION = { r: 0.9, g: 1.02, b: 1.2 };
 /** Phóng đại của thân giọt: lấy mẫu gần tâm hơn chừng này phần (0.11 ≈ phóng 1,12×; bản 7 là 0.07). */
 const MAGNIFY = 0.11;
 /** Lúc bay độ cong vượt 1,2× mức gốc (bản 8 — "khúc xạ mạnh hơn nữa"). */

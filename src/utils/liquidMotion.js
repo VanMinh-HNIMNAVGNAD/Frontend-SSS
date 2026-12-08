@@ -39,6 +39,14 @@
  *   • `--lift` chỉ ghi khi đổi quá 0,01 — bớt tính lại style khi giọt gần như đã đứng;
  *   • mỗi lượt chuyển động báo số khung hình chậm cho utils/glassPerf.js (chế độ Tự động chuyển sang
  *     Tiết kiệm khi đo thấy giật thật).
+ *
+ * VỆT KHÚC XẠ (08/12/2026 — "giọt đi qua phải để lại một vệt khúc xạ ánh sáng, màu từ đậm đến nhạt"):
+ * giọt nhảy xong để lại phía sau một dải sáng mang màu quang phổ (tím → lam → lục lam → lục → hổ
+ * phách, đậm sát giọt, nhạt dần về đuôi), rồi co lại. Dải là MỘT phần tử (`wake`) đi theo hình giọt:
+ * "đuôi" của nó đuổi theo mép sau của giọt bằng suy giảm mũ (độ dài ≈ vận tốc × WAKE_LAG, nên nhảy
+ * xa → vệt dài, nhảy một bước → vệt ngắn). Mỗi khung hình chỉ ghi `translate` / `transform` /
+ * `opacity` — không có bộ lọc, không đổi cỡ thật của phần tử nên không tính lại bố cục — vì vậy chạy
+ * được cả ở chế độ Tiết kiệm trên máy yếu (nơi lớp kính trong bị tắt).
  */
 
 import { reportLiquidFrames } from './glassPerf';
@@ -97,6 +105,21 @@ export const SLIDE = {
     lead: appleSpring(0.3, 0.9),
     droplet: false,
 };
+
+/** Cạnh dài (px) của phần tử vệt khi chưa co giãn; độ dài thật = `transform: scale` quanh mép dính giọt. */
+const WAKE_BASE = 64;
+/** Hằng số thời gian (giây) để đuôi vệt đuổi theo mép sau giọt: lớn → vệt dài và tan chậm. */
+const WAKE_LAG = 0.1;
+/** Vệt ngắn hơn chừng này (px) thì ẩn hẳn; dài tới đây thì coi như đã co xong. */
+const WAKE_MIN = 1.5;
+/** Chặn trên độ dài vệt (px): nhảy rất xa không kéo ra một vạch dài hết thanh bên. */
+const WAKE_MAX = 140;
+/** Và không dài quá chừng này lần cỡ giọt theo trục nhảy — vệt phủ quá một mục là che chữ mục khác. */
+const WAKE_MAX_RATIO = 1.3;
+/** Vệt chui vào dưới mép giọt chừng này (px) để không hở ở góc bo. */
+const WAKE_OVERLAP = 5;
+/** Vệt đạt độ đậm tối đa khi dài tới chừng này (px) — ngắn hơn thì mờ hơn. */
+const WAKE_FULL_AT = 14;
 
 /** Bước tích phân cố định — đủ nhỏ để lò xo cứng không mất ổn định khi máy chậm, khung dài. */
 const SUBSTEP = 1 / 240;
@@ -184,6 +207,7 @@ export class LiquidBody {
      * @param {(lift: number) => void} [options.onRender] Sau mỗi khung hình (kèm độ nhấc 0 → 1).
      * @param {(w: number, h: number, radius: number) => void} [options.onBase] Khi cỡ gốc của giọt đổi
      *   (bản đồ khúc xạ phải vẽ lại cho đúng cỡ — utils/liquidRefraction.js).
+     * @param {HTMLElement | null} [options.wake] Phần tử vệt khúc xạ (xem đầu file). Không có thì bỏ vệt.
      */
     constructor(els, options = {}) {
         this.els = els;
@@ -211,6 +235,15 @@ export class LiquidBody {
         this.movingClass = false;
         this.flyingClass = false;
         this.lastLift = -1;
+        /** Vệt khúc xạ: trục ('x' | 'y'), chiều giọt đang đi (+1 xuống/phải, −1 lên/trái), vị trí đuôi. */
+        this.wake = options.wake ?? null;
+        this.wakeAxis = null;
+        this.wakeDir = 0;
+        this.wakeKey = '';
+        this.wakeTail = 0;
+        this.wakeLen = 0;
+        this.wakeOn = false;
+        this.lastWakeOpacity = -1;
     }
 
     /** `is-moving` trên các phần tử: CSS nâng chúng lên lớp GPU riêng trong lúc chuyển động. */
@@ -218,6 +251,7 @@ export class LiquidBody {
         if (this.movingClass === on) return;
         this.movingClass = on;
         for (const el of this.els) el.classList.toggle('is-moving', on);
+        this.wake?.classList.toggle('is-moving', on);
         if (!on) this.#setFlying(false);
     }
 
@@ -238,6 +272,7 @@ export class LiquidBody {
         }
         Object.assign(this.liftSpring, { x: 0, to: 0, v: 0 });
         this.leadEdge = this.trailEdge = null;
+        this.#clearWake();
         moving.delete(this);
         this.setMoving(false);
         this.#setBase(box);
@@ -277,6 +312,7 @@ export class LiquidBody {
             this.leadEdge = lead;
             this.trailEdge = trail;
             this.liftSpring.to = 1;
+            this.#startWake(vertical ? 'y' : 'x', d > 0 ? 1 : -1);
         }
 
         this.#setBase(box);
@@ -357,11 +393,14 @@ export class LiquidBody {
             integrate(this.liftSpring, h);
         }
 
-        const settled = edges.every(atRest) && atRest(this.liftSpring);
+        this.#stepWake(dt);
+        // Vệt còn đang co lại thì vòng lặp vẫn chạy dù lò xo đã yên (xem `#stepWake`).
+        const settled = edges.every(atRest) && atRest(this.liftSpring) && this.wakeLen < WAKE_MIN;
         if (settled) {
             for (const e of edges) Object.assign(e, { x: e.to, v: 0 });
             Object.assign(this.liftSpring, { x: 0, v: 0 });
             this.leadEdge = this.trailEdge = null;
+            this.#clearWake();
         }
         this.render();
         return !settled;
@@ -392,7 +431,8 @@ export class LiquidBody {
     }
 
     render() {
-        const { cx, cy, sx, sy, lift } = this.shape();
+        const shape = this.shape();
+        const { cx, cy, sx, sy, lift } = shape;
         const x = cx - this.baseW / 2;
         const y = cy - this.baseH / 2;
         const transform = Math.abs(sx - 1) < 1e-3 && Math.abs(sy - 1) < 1e-3 ? '' : `scale(${sx}, ${sy})`;
@@ -406,6 +446,7 @@ export class LiquidBody {
             if (liftChanged) el.style.setProperty('--lift', lift.toFixed(2));
         }
         if (this.movingClass) this.#setFlying(lift > 0.01);
+        this.#paintWake(shape);
         this.hooks.onRender?.(lift);
     }
 
@@ -428,7 +469,119 @@ export class LiquidBody {
             el.style.height = `${h}px`;
             el.style.borderRadius = `${radius}px`;
         }
+        this.#sizeWake();
         this.hooks.onBase?.(w, h, radius);
+    }
+
+    // ── Vệt khúc xạ ─────────────────────────────────────────────────────────
+
+    /** Vị trí (px) mép sau của giọt NHƯ ĐANG VẼ (đã tính độ dãn/dẹt quanh tâm) trên trục của vệt. */
+    #trailPos(s) {
+        const vertical = this.wakeAxis === 'y';
+        const half = ((vertical ? this.baseH * s.sy : this.baseW * s.sx) / 2);
+        return (vertical ? s.cy : s.cx) - this.wakeDir * half;
+    }
+
+    /** Phần tử vệt: cạnh ngang = bề ngang giọt (trục dọc) hoặc cạnh dọc = bề cao giọt (trục ngang). */
+    #sizeWake() {
+        if (!this.wake || !this.wakeAxis) return;
+        const vertical = this.wakeAxis === 'y';
+        this.wake.style.width = `${vertical ? this.baseW : WAKE_BASE}px`;
+        this.wake.style.height = `${vertical ? WAKE_BASE : this.baseH}px`;
+    }
+
+    /**
+     * Bắt đầu vệt cho một cú nhảy theo trục `axis`, chiều `dir`. Nhảy tiếp CÙNG chiều khi vệt cũ chưa
+     * tan (bấm liên tục) thì giữ nguyên đuôi cũ — vệt nối liền; đổi chiều thì đặt lại từ mép sau.
+     */
+    #startWake(axis, dir) {
+        if (!this.wake) return;
+        const key = `${axis}${dir}`;
+        if (key === this.wakeKey) return;
+        this.wakeKey = key;
+        this.wakeAxis = axis;
+        this.wakeDir = dir;
+        this.wakeTail = this.#trailPos(this.shape());
+        this.wakeLen = 0;
+        // Gradient chạy từ phía giọt (đậm) về đuôi (nhạt): "to top" = từ dưới lên, v.v.
+        const toward = axis === 'y' ? (dir > 0 ? 'top' : 'bottom') : dir > 0 ? 'left' : 'right';
+        this.wake.style.setProperty('--wake-to', `to ${toward}`);
+        this.wake.style.setProperty('--wake-cross', axis === 'y' ? 'to right' : 'to bottom');
+        // Co giãn quanh mép dính giọt để mép đó không dời khi độ dài đổi.
+        const at = dir > 0 ? '100%' : '0%';
+        this.wake.style.transformOrigin = axis === 'y' ? `50% ${at}` : `${at} 50%`;
+        this.#sizeWake();
+    }
+
+    /** Đuôi vệt đuổi theo mép sau của giọt; độ dài vệt = khoảng cách giữa hai bên. */
+    #stepWake(dt) {
+        if (!this.wake || !this.wakeAxis) return;
+        const dir = this.wakeDir;
+        const pos = this.#trailPos(this.shape());
+        let tail = this.wakeTail + (pos - this.wakeTail) * (1 - Math.exp(-dt / WAKE_LAG));
+        // Không đi lệch ra ngoài khung cuộn của nhóm (phần thò ra bị cắt, lại kéo dài vùng cuộn).
+        if (this.bounds) {
+            const lo = this.wakeAxis === 'y' ? this.bounds.t : this.bounds.l;
+            const hi = this.wakeAxis === 'y' ? this.bounds.b : this.bounds.r;
+            tail = Math.min(hi, Math.max(lo, tail));
+        }
+        let len = (pos - tail) * dir;
+        const max = Math.min(WAKE_MAX, (this.wakeAxis === 'y' ? this.baseH : this.baseW) * WAKE_MAX_RATIO);
+        if (len < 0) {
+            // Đuôi không bao giờ vượt lên trước mép sau.
+            tail = pos;
+            len = 0;
+        } else if (len > max) {
+            len = max;
+            tail = pos - dir * len;
+        }
+        this.wakeTail = tail;
+        this.wakeLen = len;
+    }
+
+    #paintWake(s) {
+        const w = this.wake;
+        if (!w) return;
+        const len = this.wakeLen;
+        if (!this.wakeAxis || len < WAKE_MIN) {
+            if (this.wakeOn) {
+                w.classList.remove('is-on');
+                this.wakeOn = false;
+            }
+            return;
+        }
+        if (!this.wakeOn) {
+            w.classList.add('is-on');
+            this.wakeOn = true;
+        }
+        const dir = this.wakeDir;
+        // Đầu vệt chui vào dưới mép giọt WAKE_OVERLAP px; từ đó kéo ra phía đuôi `len` px.
+        const head = this.#trailPos(s) + dir * WAKE_OVERLAP;
+        const k = (len + WAKE_OVERLAP) / WAKE_BASE;
+        const from = dir > 0 ? head - WAKE_BASE : head;
+        if (this.wakeAxis === 'y') {
+            w.style.translate = `${s.cx - this.baseW / 2}px ${from}px`;
+            w.style.transform = `scale(${s.sx}, ${k})`;
+        } else {
+            w.style.translate = `${from}px ${s.cy - this.baseH / 2}px`;
+            w.style.transform = `scale(${k}, ${s.sy})`;
+        }
+        const opacity = Math.round(Math.min(1, len / WAKE_FULL_AT) * 25) / 25;
+        if (opacity !== this.lastWakeOpacity) {
+            this.lastWakeOpacity = opacity;
+            w.style.opacity = String(opacity);
+        }
+    }
+
+    #clearWake() {
+        this.wakeAxis = null;
+        this.wakeKey = '';
+        this.wakeLen = 0;
+        this.lastWakeOpacity = -1;
+        if (this.wake && this.wakeOn) {
+            this.wake.classList.remove('is-on');
+            this.wakeOn = false;
+        }
     }
 
     /** Sức căng bề mặt + độ không nén được giữa hai mép của mỗi trục (xem đầu file). */

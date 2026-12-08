@@ -56,17 +56,45 @@
      • nhóm có `glassy` (thanh bên) giữ lớp thấu kính ở CẢ LÚC NGHỈ với độ cong nhẹ: chữ của mục đang
        chọn luôn nằm dưới một khối kính thật chứ không phải một vệt sáng. Chỉ Chromium (nơi có khúc xạ)
        và chỉ khi hiệu ứng kính không ở chế độ Tiết kiệm.
+
+   BẢN 9 (08/12/2026) — người dùng: "kính lỏng vẫn hơi phẳng; mỗi khi giọt nước đi qua phải để lại
+   một vệt khúc xạ ánh sáng ở viền hoặc ở chủ thể bị đè lên, màu từ đậm đến nhạt" + "tối ưu cho máy yếu":
+     • VỆT KHÚC XẠ `.liquid-wake` (utils/liquidMotion.js): giọt nhảy xong để lại phía sau một dải màu
+       quang phổ — tím → lam → lục lam → lục → hổ phách, ĐẬM sát giọt, NHẠT dần về đuôi — rồi co lại.
+       Đè lên chữ của mục nó vừa đi qua nên chữ ánh màu như ánh sáng bị lăng kính bẻ;
+     • VIỀN QUANG PHỔ trên lớp kính trong khi giọt bay (`.liquid-lens::before`): mép trên-trái ánh
+       tím/lam/lục lam (đậm → nhạt), mép dưới-phải ánh cam/hổ phách — hai phía đảo thứ tự màu như
+       tán sắc thật. Giọt đứng yên cũng có một ánh nhạt cùng kiểu ở mép (hết "phẳng");
+     • tán sắc lúc khúc xạ chữ mạnh hơn (utils/liquidRefraction.js: DISPERSION);
+     • viền sáng của tấm kính lớn/nổi ngả lạnh ở góc trên-trái, ngả ấm ở góc dưới-phải (`--glass-edge`)
+       — vẫn là MỘT vòng viền như cũ, không thêm lớp vẽ nào.
+   Máy yếu: vệt chỉ ghi translate/transform/opacity trên MỘT lớp GPU và chỉ tồn tại ~0,3s sau mỗi cú
+   nhảy (không có bộ lọc, không đổi bố cục), nên vẫn chạy ở chế độ Tiết kiệm; viền quang phổ của giọt
+   đứng yên là box-shadow tĩnh (vẽ một lần). Chỉ lớp khúc xạ SVG (nặng nhất) mới bị tắt ở chế độ đó.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  /* Quang phổ khúc xạ (bản 9): năm bậc ĐẬM → NHẠT, dùng cho vệt và viền giọt. Bản Sáng đậm/bão hoà vừa
+     đủ để thấy trên kính trắng; bản Tối sáng hơn (xem khối `.dark`). */
+  --prism-1: rgba(104, 72, 240, 0.42);
+  --prism-2: rgba(30, 118, 255, 0.34);
+  --prism-3: rgba(14, 186, 214, 0.26);
+  --prism-4: rgba(50, 198, 118, 0.19);
+  --prism-5: rgba(255, 182, 40, 0.14);
+  /* Mép tối của giọt (dưới-phải): ánh ấm, cũng đậm → nhạt. */
+  --prism-w1: rgba(255, 96, 70, 0.4);
+  --prism-w2: rgba(255, 150, 40, 0.3);
+  --prism-w3: rgba(255, 205, 70, 0.2);
+
   /* Viền sáng có hướng: nguồn sáng ở trên-trái. */
   --glass-edge: linear-gradient(
     155deg,
     rgba(255, 255, 255, 1) 0%,
+    rgba(176, 208, 255, 0.95) 7%,
     rgba(255, 255, 255, 0.6) 16%,
     rgba(255, 255, 255, 0) 40%,
     rgba(255, 255, 255, 0) 62%,
-    rgba(255, 255, 255, 0.45) 86%,
+    rgba(255, 214, 176, 0.5) 86%,
     rgba(255, 255, 255, 0.85) 100%
   );
 
@@ -98,10 +126,11 @@
   --glass-edge: linear-gradient(
     155deg,
     rgba(255, 255, 255, 0.42) 0%,
+    rgba(150, 190, 255, 0.4) 7%,
     rgba(255, 255, 255, 0.14) 18%,
     rgba(255, 255, 255, 0) 40%,
     rgba(255, 255, 255, 0) 62%,
-    rgba(255, 255, 255, 0.07) 84%,
+    rgba(255, 190, 140, 0.16) 84%,
     rgba(255, 255, 255, 0.22) 100%
   );
 }
@@ -122,6 +151,15 @@
   --drop-shadow-alpha: 0.45;
   --drop-sheen: radial-gradient(90% 42% at 50% 0%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%);
   --drop-tint-mix: 9%;
+
+  --prism-1: rgba(150, 125, 255, 0.58);
+  --prism-2: rgba(80, 160, 255, 0.48);
+  --prism-3: rgba(70, 220, 240, 0.36);
+  --prism-4: rgba(100, 230, 150, 0.26);
+  --prism-5: rgba(255, 210, 100, 0.18);
+  --prism-w1: rgba(255, 120, 90, 0.5);
+  --prism-w2: rgba(255, 170, 70, 0.36);
+  --prism-w3: rgba(255, 220, 110, 0.24);
 
   --lens-rim: rgba(255, 255, 255, 0.2);
   --lens-rim-top: rgba(255, 255, 255, 0.4);
@@ -216,6 +254,9 @@
       inset 1px 0 0 var(--drop-spec-side),
       inset -1px 0 0 var(--drop-spec-side),
       inset 0 0 10px 0 var(--drop-rim-glow),
+      /* ánh quang phổ nhẹ ở mép (bản 9): lạnh ở trên-trái, ấm ở dưới-phải — giọt đứng yên không phẳng */
+      inset 1.5px 1.5px 2px -1.5px var(--prism-2),
+      inset -1.5px -1.5px 2px -1.5px var(--prism-w2),
       inset 0 -9px 12px -8px var(--drop-caustic),
       inset 0 -1px 3px 0 var(--drop-edge-dark),
       0 0 0 0.5px var(--drop-hairline),
@@ -278,6 +319,26 @@
       inset 0 0 0 1px var(--lens-rim);
   }
 
+  /* Viền quang phổ (bản 9): đậm → nhạt từ mép vào trong. Mép trên-trái ánh tím → lam → lục lam, mép
+     dưới-phải ánh cam → hổ phách → vàng nhạt: hai phía đảo thứ tự màu như ánh sáng tán sắc qua
+     kính dày. Chỉ là box-shadow tĩnh trên một lớp đã có sẵn — hiện dần theo `--lift`. */
+  .liquid-lens::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--lift, 0);
+    box-shadow:
+      inset 1px 1px 0 0 var(--prism-1),
+      inset 2px 2px 1px -0.5px var(--prism-2),
+      inset 3.5px 3.5px 3px -2px var(--prism-3),
+      inset 5px 5px 5px -4px var(--prism-4),
+      inset -1px -1px 0 0 var(--prism-w1),
+      inset -2px -2px 1px -0.5px var(--prism-w2),
+      inset -3.5px -3.5px 3px -2px var(--prism-w3);
+  }
+
   .liquid-lens:not(.is-flying) {
     visibility: hidden;
   }
@@ -331,6 +392,57 @@
     opacity: calc(0.55 + 0.45 * var(--lift, 0));
   }
 
+  /* ── Vệt khúc xạ (bản 9) ──────────────────────────────────────────────────
+     Dải ở SAU giọt, đè lên chữ của mục giọt vừa đi qua. JS (utils/liquidMotion.js) chỉ ghi
+     `translate` / `transform` (co dãn quanh mép dính giọt) / `opacity`; hướng và độ dài do JS lo, màu
+     do gradient này: `--wake-to` trỏ từ phía giọt về phía đuôi, nên bậc ĐẬM nhất ở sát giọt và tan
+     dần thành trong suốt ở đuôi. `display: none` khi không có vệt — không chiếm vùng cuộn, không tốn
+     lớp GPU. Bo tròn để đầu vệt không thò góc vuông ra ngoài góc bo của giọt. */
+  .liquid-wake {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    display: none;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 999px;
+    background:
+      /* Hai đường viền bên: dải mảnh đậm ở mép → nhạt vào trong (`--wake-cross` = trục ngang vệt). */
+      linear-gradient(
+        var(--wake-cross, to right),
+        var(--prism-1) 0,
+        var(--prism-2) 1.5px,
+        var(--prism-3) 3px,
+        transparent 6px,
+        transparent calc(100% - 6px),
+        var(--prism-3) calc(100% - 3px),
+        var(--prism-2) calc(100% - 1.5px),
+        var(--prism-1) 100%
+      ),
+      /* Phần tô: nhẹ hơn viền một nửa, chỉ đủ để chữ đi qua ánh màu chứ không bị che. */
+      linear-gradient(
+        var(--wake-to, to top),
+        color-mix(in srgb, var(--prism-1) 55%, transparent) 0%,
+        color-mix(in srgb, var(--prism-2) 55%, transparent) 20%,
+        color-mix(in srgb, var(--prism-3) 55%, transparent) 42%,
+        color-mix(in srgb, var(--prism-4) 55%, transparent) 62%,
+        color-mix(in srgb, var(--prism-5) 55%, transparent) 80%,
+        transparent 100%
+      );
+    /* Viền bên cũng tan dần về đuôi (không có thì vệt kết thúc bằng hai vạch cụt). */
+    -webkit-mask-image: linear-gradient(var(--wake-to, to top), #000 0%, #000 30%, transparent 100%);
+    mask-image: linear-gradient(var(--wake-to, to top), #000 0%, #000 30%, transparent 100%);
+  }
+
+  .liquid-wake.is-on {
+    display: block;
+  }
+
+  .liquid-wake.is-moving {
+    will-change: transform, translate, opacity;
+  }
+
   /* ── 3. Công tắc bật/tắt: núm là một giọt nước ───────────────────────────
      <button role="switch" aria-checked class="liquid-switch …"><span class="liquid-switch-knob"/>.
      Hai mép của núm chạy LỆCH NHỊP: mép phía trước đi ngay, mép sau đi chậm 40ms — giữa đường
@@ -374,6 +486,10 @@
 
 /* Giảm chuyển động: núm công tắc chỉ trượt, không dãn (LiquidGroup tự kiểm tra trong JS). */
 @media (prefers-reduced-motion: reduce) {
+  .liquid-wake {
+    display: none !important;
+  }
+
   .liquid-switch-knob,
   .liquid-switch[aria-checked='true'] > .liquid-switch-knob {
     transition-delay: 0s;
@@ -392,10 +508,26 @@
   display: none;
 }
 
+.glass-lite .liquid-wake {
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: linear-gradient(
+    var(--wake-to, to top),
+    color-mix(in srgb, var(--prism-1) 55%, transparent) 0%,
+    color-mix(in srgb, var(--prism-2) 55%, transparent) 20%,
+    color-mix(in srgb, var(--prism-3) 55%, transparent) 42%,
+    color-mix(in srgb, var(--prism-4) 55%, transparent) 62%,
+    color-mix(in srgb, var(--prism-5) 55%, transparent) 80%,
+    transparent 100%
+  );
+}
+
 .glass-lite .liquid-pill {
   box-shadow:
     inset 0 1px 0 var(--drop-spec-top),
     inset 0 -1px 0 var(--drop-spec-bottom),
+    inset 1.5px 1.5px 2px -1.5px var(--prism-2),
+    inset -1.5px -1.5px 2px -1.5px var(--prism-w2),
     0 0 0 0.5px var(--drop-hairline),
     0 1px 3px rgb(var(--drop-shadow-rgb) / var(--drop-shadow-alpha));
 }
@@ -404,6 +536,7 @@
 @media (forced-colors: active) {
   .glass-edge,
   .liquid-lens,
+  .liquid-wake,
   :is(.glass-strong, .glass-dark)::after {
     display: none;
   }

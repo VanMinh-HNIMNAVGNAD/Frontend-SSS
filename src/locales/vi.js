@@ -97,6 +97,12 @@ const vi = {
   'nav.sharedWithMe': 'cloudSSS được chia sẻ với tôi',
   'nav.recent': 'Đã mở gần đây',
   'nav.starred': 'Mục được đánh dấu',
+  // Thanh tab dưới đáy trên điện thoại (MobileNav) — nhãn ngắn vì mỗi tab chỉ rộng ~70px.
+  'mobileNav.aria': 'Điều hướng chính',
+  'mobileNav.myDrive': 'Của tôi',
+  'mobileNav.shared': 'Chia sẻ',
+  'mobileNav.starred': 'Đánh dấu',
+  'mobileNav.menu': 'Menu',
   'nav.spam': 'Nội dung rác',
   'nav.trash': 'Thùng rác',
   'nav.backups': 'Sao lưu',

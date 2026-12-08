@@ -91,7 +91,7 @@ export default function ResumeUploads() {
   if (dismissed || sessions.length === 0) return null;
 
   return (
-    <div className="glass-strong fixed bottom-6 left-6 z-40 w-[360px] max-w-[calc(100vw-3rem)] rounded-[20px] overflow-hidden">
+    <div className="glass-strong fixed bottom-24 left-4 lg:bottom-6 lg:left-6 z-40 w-[360px] max-w-[calc(100vw-2rem)] rounded-[20px] overflow-hidden">
       <input
         type="file"
         ref={fileInputRef}

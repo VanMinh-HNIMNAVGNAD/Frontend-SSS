@@ -160,21 +160,43 @@ function OwnerCell({ item, activeTab }) {
     );
 }
 
-/** Cột "Sửa đổi" (tab Được chia sẻ: ngày được chia sẻ) — dạng gọn, đầy đủ trong tooltip. */
-function DateCell({ item, activeTab }) {
+/** Nhãn ngày của một hàng (tab Được chia sẻ: ngày được chia sẻ) — dạng gọn + bản đầy đủ cho tooltip. */
+function useDateLabel(item, activeTab) {
     const { language } = useLanguage();
     const locale = localeTagOf(language);
     const shared = activeTab === 'shared-with-me' && item.sharedAt;
     const label = shared
         ? formatListDate(item.sharedAtMs, locale) || item.sharedAt
         : formatListDate(item.updatedAtMs, locale) || item.updatedAt;
+    return { label, full: shared ? item.sharedAt : item.updatedAt };
+}
+
+/** Cột "Sửa đổi" (tab Được chia sẻ: ngày được chia sẻ) — dạng gọn, đầy đủ trong tooltip. */
+function DateCell({ item, activeTab }) {
+    const { label, full } = useDateLabel(item, activeTab);
     return (
         <td
             className="py-2.5 px-3 text-[var(--ink-muted)] tabular-nums whitespace-nowrap hidden sm:table-cell"
-            title={shared ? item.sharedAt : item.updatedAt}
+            title={full}
         >
             {label}
         </td>
+    );
+}
+
+/**
+ * Dòng phụ dưới tên — CHỈ điện thoại (< 640px). Ở đó bảng không đủ chỗ cho cột Kích thước và
+ * Sửa đổi (trước đây bảng `min-w-[560px]` bị đẩy ngang, nút ⋮ và hai cột này nằm ngoài mép màn hình
+ * mà không có gì báo là còn cuộn được), nên gộp chúng thành một dòng nhỏ: "2,4 MB · 7 thg 12".
+ */
+function MobileMeta({ item, activeTab, showSize }) {
+    const { label } = useDateLabel(item, activeTab);
+    const parts = [showSize ? formatBytes(item.size) : null, label].filter(Boolean);
+    if (parts.length === 0) return null;
+    return (
+        <div className="sm:hidden text-[11.5px] leading-tight text-[var(--ink-muted)] tabular-nums truncate mt-0.5">
+            {parts.join(' · ')}
+        </div>
     );
 }
 
@@ -244,13 +266,14 @@ const FolderTableRow = memo(function FolderTableRow({
                             {/* Nhãn riêng của người xem (##91) */}
                             <TagChips tags={folder.tags} max={2} className="shrink-0" />
                         </div>
+                        <MobileMeta item={folder} activeTab={activeTab} />
                         {/* Kết quả tìm kiếm: thư mục này nằm ở đâu (##90) */}
                         <ItemLocation item={folder} onOpen={onOpenLocation} className="max-w-[280px]" />
                     </div>
                 </div>
             </td>
 
-            <td className="py-2.5 px-3 text-[var(--ink-subtle)]">—</td>
+            <td className="py-2.5 px-3 text-[var(--ink-subtle)] hidden sm:table-cell">—</td>
 
             <td className="py-2.5 px-3 text-[var(--ink-muted)] whitespace-nowrap hidden lg:table-cell">
                 {t('fileType.folder')}
@@ -324,13 +347,14 @@ const FileTableRow = memo(function FileTableRow({
                             {/* Nhãn riêng của người xem (##91) */}
                             <TagChips tags={file.tags} max={2} className="shrink-0" />
                         </div>
+                        <MobileMeta item={file} activeTab={activeTab} showSize />
                         {/* Kết quả tìm kiếm: tệp này nằm ở đâu (##90) */}
                         <ItemLocation item={file} onOpen={onOpenLocation} className="max-w-[280px]" />
                     </div>
                 </div>
             </td>
 
-            <td className="py-2.5 px-3 text-[var(--ink-muted)] tabular-nums whitespace-nowrap">
+            <td className="py-2.5 px-3 text-[var(--ink-muted)] tabular-nums whitespace-nowrap hidden sm:table-cell">
                 {formatBytes(file.size)}
             </td>
 
@@ -682,7 +706,7 @@ export default function FileListView() {
     return (
         <div
             onContextMenu={openBlankContextMenu}
-            className="w-full flex flex-col min-h-full select-none text-xs sm:text-sm relative"
+            className="w-full flex flex-col min-h-full select-none text-xs sm:text-sm relative pb-20 lg:pb-0"
         >
             <input type="file" ref={fileInputRef} onChange={handleFileInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFiles')} />
             <input type="file" ref={setFolderInputRef} onChange={handleFolderInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFolder')} />
@@ -696,12 +720,12 @@ export default function FileListView() {
                 `h-full` nên bảng cuộn TRONG một ô riêng, còn bên dưới luôn chừa 96px trống —
                 danh sách dừng cách đáy màn hình một đoạn, và thẻ trắng bao quanh làm rối mắt. */}
             <div
-                className={`w-full overflow-x-auto border-b transition-opacity duration-150 border-glass-divider ${
+                className={`w-full overflow-x-auto sm:border-b transition-opacity duration-150 border-glass-divider ${
                     isRefreshing ? 'opacity-50 pointer-events-none' : ''
                 }`}
                 aria-busy={isRefreshing}
             >
-                <table className="w-full text-left border-collapse min-w-[560px] lg:min-w-[850px]">
+                <table className="file-table w-full text-left border-collapse table-fixed sm:table-auto sm:min-w-[560px] lg:min-w-[850px]">
                     <thead>
                         <tr className="border-b text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider select-none border-glass-divider">
                             {/* Checkbox Header */}
@@ -728,7 +752,7 @@ export default function FileListView() {
 
                             {/* Tiêu đề cột bấm để sắp xếp — xem `SortHeader`. */}
                             <SortHeader field="name" label={t('list.col.name')} {...sortProps} />
-                            <SortHeader field="size" label={t('list.col.size')} {...sortProps} />
+                            <SortHeader field="size" label={t('list.col.size')} className="hidden sm:table-cell" {...sortProps} />
                             <SortHeader field="type" label={t('list.col.type')} className="hidden lg:table-cell" {...sortProps} />
                             <SortHeader field="owner" label={t('list.col.owner')} className="hidden lg:table-cell" {...sortProps} />
                             <SortHeader field="updatedAt" label={t('list.col.modified')} className="hidden sm:table-cell" {...sortProps} />
@@ -738,7 +762,7 @@ export default function FileListView() {
                         </tr>
                     </thead>
 
-                    <tbody ref={rowsRef} className="divide-y divide-[var(--glass-divider)] text-[13px]">
+                    <tbody ref={rowsRef} className="file-rows divide-y divide-[var(--glass-divider)] text-[13px]">
                         {/* Render Folders */}
                         {sortedFolders.map((folder) => (
                             <FolderTableRow

@@ -93,6 +93,12 @@ const en = {
   'nav.sharedWithMe': 'cloudSSS shared with me',
   'nav.recent': 'Recent',
   'nav.starred': 'Starred',
+  // Bottom tab bar on phones (MobileNav) — short labels: each tab is only ~70px wide.
+  'mobileNav.aria': 'Main navigation',
+  'mobileNav.myDrive': 'Mine',
+  'mobileNav.shared': 'Shared',
+  'mobileNav.starred': 'Starred',
+  'mobileNav.menu': 'Menu',
   'nav.spam': 'Spam',
   'nav.trash': 'Trash',
   'nav.backups': 'Backups',

@@ -140,7 +140,7 @@ export default function FileFilterBar({
     };
 
     return (
-        <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-3 border-b border-glass-divider select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto px-1 -mx-1 pb-3 border-b border-glass-divider select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="flex shrink-0 items-center gap-2">
                 {/* Bộ lọc — thu hẹp danh sách */}
                 <SelectDropdown

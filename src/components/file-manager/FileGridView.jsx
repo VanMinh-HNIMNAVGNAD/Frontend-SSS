@@ -286,7 +286,7 @@ export default function FileGridView() {
     return (
         <div
             onContextMenu={openBlankContextMenu}
-            className="flex flex-col h-full justify-between pb-4 select-none"
+            className="flex flex-col h-full justify-between pb-20 lg:pb-4 select-none"
         >
             <input type="file" ref={fileInputRef} onChange={handleFileInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFiles')} />
             <input type="file" ref={setFolderInputRef} onChange={handleFolderInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFolder')} />

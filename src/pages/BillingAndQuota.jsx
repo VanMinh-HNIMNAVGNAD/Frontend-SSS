@@ -511,7 +511,7 @@ export default function BillingAndQuota() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
           <div className="flex items-center gap-4 min-w-0">
             <div className="min-w-0 flex flex-col justify-center">
-              <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 dark:text-gray-100 truncate tracking-tight">
+              <h1 className="text-[22px] leading-tight sm:text-[28px] font-bold text-gray-900 dark:text-gray-100 sm:truncate tracking-tight">
                 {t('billing.page.title')}
               </h1>
             </div>
@@ -530,7 +530,7 @@ export default function BillingAndQuota() {
                 khối xám đặc `bg-gray-700` ở bản Tối, lạc tông với các nhóm chọn khác. */}
             <LiquidGroup
               activeKey={activeSection}
-              className="flex-1 sm:flex-none grid grid-cols-2 gap-1 min-w-max"
+              className="flex-1 sm:flex-none grid grid-cols-2 gap-1 min-w-0 sm:min-w-max"
             >
               {[
                 { id: 'pricing', labelKey: 'billing.tab.pricing' },
@@ -541,7 +541,7 @@ export default function BillingAndQuota() {
                   data-liquid-key={tab.id}
                   onClick={() => setActiveSection(tab.id)}
                   aria-pressed={activeSection === tab.id}
-                  className={`px-4 sm:px-5 py-2.5 sm:py-2 text-[14px] font-semibold rounded-xl transition-colors cursor-pointer text-center whitespace-nowrap ${
+                  className={`px-2 sm:px-5 py-2 text-[13px] sm:text-[14px] leading-tight font-semibold rounded-xl transition-colors cursor-pointer text-center sm:whitespace-nowrap ${
                     activeSection === tab.id
                       ? 'text-gray-900 dark:text-gray-100'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
@@ -558,10 +558,11 @@ export default function BillingAndQuota() {
               onClick={handleRefresh}
               disabled={isSyncing || (activeSection === 'history' && txLoading)}
               title={t('billing.quota.syncTitle')}
-              className="shrink-0 px-4 sm:px-5 py-2.5 sm:py-2 text-[14px] font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 active:bg-gray-100 dark:active:bg-gray-700 transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label={t('info.refresh')}
+              className="shrink-0 px-3 sm:px-5 py-2.5 sm:py-2 text-[14px] font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 active:bg-gray-100 dark:active:bg-gray-700 transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing || (activeSection === 'history' && txLoading) ? 'animate-spin' : ''}`} />
-              <span>{t('info.refresh')}</span>
+              <span className="hidden sm:inline">{t('info.refresh')}</span>
             </button>
           </div>
         </div>
@@ -780,7 +781,7 @@ export default function BillingAndQuota() {
               {/* Billing Cycle Selector Tabs — viên kính "đang chọn" trượt giữa các chu kỳ (LiquidGroup). */}
               <LiquidGroup
                 activeKey={billingCycle}
-                className="glass-soft flex items-center gap-1.5 p-1.5 rounded-2xl border w-full lg:w-auto overflow-x-auto"
+                className="glass-soft grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1.5 rounded-2xl border w-full lg:w-auto overflow-x-auto"
               >
                 {CYCLES.map((cycle) => {
                   const isSelected = billingCycle === cycle.id;

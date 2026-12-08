@@ -297,7 +297,7 @@ export default memo(function UploadProgress({ queue, onDismissError, onRetry }) 
 
     return (
         <div
-            className="glass-strong fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-90 rounded-[20px] border overflow-hidden"
+            className="glass-strong fixed bottom-24 right-4 sm:right-6 lg:bottom-6 z-50 w-[calc(100vw-2rem)] max-w-90 rounded-[20px] border overflow-hidden"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onFocus={(e) => setHasKeyboardFocus(Boolean(e.target.matches?.(':focus-visible')))}

@@ -7,7 +7,15 @@ import { Plus, FolderSimplePlus, FileArrowUp, UploadSimple, CircleNotch } from '
 import { collectInputEntries } from '../../utils/uploadTree';
 import { alertDialog, promptDialog } from '../../utils/dialog';
 
-export default function NewButton({ isCollapsed }) {
+/**
+ * @param {object}  props
+ * @param {boolean} [props.isCollapsed] thanh bên thu gọn (chỉ dấu +)
+ * @param {'sidebar'|'fab'} [props.variant] `fab` = nút tròn nổi ở góc màn hình điện thoại (MobileNav):
+ *   trước đây muốn tải lên hay tạo thư mục từ điện thoại phải mở ngăn kéo thanh bên trước. Menu xổ
+ *   LÊN và neo bên phải vì nút nằm sát đáy-phải màn hình.
+ */
+export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
+  const isFab = variant === 'fab';
   const [isOpen, setIsOpen] = useState(false);
   const [isBuildingTree, setIsBuildingTree] = useState(false); // đang tạo sub-folders
 
@@ -148,19 +156,31 @@ export default function NewButton({ isCollapsed }) {
       <button
         onClick={() => setIsOpen(!isOpen)}
         // Nút trắng nổi trên nền trang như nút "Mới" của Google Drive (`shell-raised`, index.css).
-        className={`shell-raised flex items-center justify-center gap-3 text-[var(--ink)] rounded-2xl active:scale-[0.98] font-medium text-sm transition-[box-shadow,transform] duration-200 cursor-pointer ${
-          // Mở rộng: lề trái 15px + viền 1px = lề trái 16px của mục thanh bên → dấu + thẳng cột với icon bên dưới.
-          isCollapsed ? 'w-12 h-12 p-0 rounded-full' : 'pl-[15px] pr-6 py-3'
+        className={`flex items-center justify-center gap-3 rounded-2xl active:scale-[0.98] font-medium text-sm transition-[box-shadow,transform] duration-200 cursor-pointer ${
+          isFab
+            // Đảo màu mực/nền (đen trên sáng, trắng trên tối): nút duy nhất trên màn hình có độ tương phản
+            // cao nhất, nên là hành động chính. Bóng đổ nhiều lớp để nổi hẳn lên khỏi các thẻ phía sau.
+            ? 'w-14 h-14 p-0 bg-[var(--ink)] text-[var(--shell-main)] shadow-[0_6px_16px_rgba(15,23,42,0.28),0_2px_4px_rgba(15,23,42,0.18)]'
+            : `shell-raised text-[var(--ink)] ${
+                // Mở rộng: lề trái 15px + viền 1px = lề trái 16px của mục thanh bên → dấu + thẳng cột với icon bên dưới.
+                isCollapsed ? 'w-12 h-12 p-0 rounded-full' : 'pl-[15px] pr-6 py-3'
+              }`
         }`}
         title={t('newBtn.title')}
+        aria-label={t('newBtn.title')}
+        aria-expanded={isOpen}
       >
-        <Plus size={22} weight="bold" className="text-[var(--ink)] shrink-0" />
-        {!isCollapsed && <span className="font-semibold tracking-wide text-[15px]">{t('newBtn.label')}</span>}
+        <Plus size={isFab ? 26 : 22} weight="bold" className={`shrink-0 ${isFab ? '' : 'text-[var(--ink)]'}`} />
+        {!isCollapsed && !isFab && <span className="font-semibold tracking-wide text-[15px]">{t('newBtn.label')}</span>}
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="glass-strong absolute top-full mt-2 rounded-[20px] p-1.5 w-64 z-50 left-0 animate-glass-in origin-top-left">
+        <div
+          className={`glass-strong absolute rounded-[20px] p-1.5 w-64 max-w-[calc(100vw-2rem)] z-50 animate-glass-in ${
+            isFab ? 'bottom-full mb-3 right-0 origin-bottom-right' : 'top-full mt-2 left-0 origin-top-left'
+          }`}
+        >
           {/* Thư mục người khác chia sẻ: nói lý do NGAY trong menu và khoá ba lệnh — không để
               người dùng chọn tệp, tải lên rồi mới bị từ chối (##78). */}
           {isWriteLocked && (

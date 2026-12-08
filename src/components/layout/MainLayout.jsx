@@ -7,6 +7,7 @@ import useGlobalShortcuts from '../../hooks/useGlobalShortcuts';
 import Sidebar from './SideBar';
 import RightSidebar from './RightSideBar';
 import Header from './Header';
+import MobileNav from './MobileNav';
 import { confirmDialog, promptDialog } from '../../utils/dialog';
 import { pageIn } from '../../utils/motion';
 import FileInfoDrawer from '../file-manager/FileInfoDrawer';
@@ -306,6 +307,9 @@ export default function MainLayout() {
                         </ErrorBoundary>
                     </div>
                 </main>
+
+                {/* Thanh tab + nút "+" nổi — chỉ điện thoại / tablet dọc (< lg), xem MobileNav. */}
+                <MobileNav />
             </div>
 
             {/* Sidebar thông tin bên phải */}

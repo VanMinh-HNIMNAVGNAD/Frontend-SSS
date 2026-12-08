@@ -42,11 +42,16 @@ import ViewModeToggle from '../components/common/ViewModeToggle';
 function SectionHeader({ icon: Icon, title, meta, onViewAll }) {
     const { t } = useLanguage();
     return (
-        <div className="flex items-center justify-between pb-1.5 border-b border-glass-divider">
-            <div className="flex items-baseline gap-2 min-w-0">
-                <Icon className="w-[18px] h-[18px] shrink-0 self-center text-[var(--ink-muted)]" />
-                <h2 className="text-base font-semibold text-[var(--ink)]">{title}</h2>
-                <span className="text-xs text-[var(--ink-subtle)] truncate">{meta}</span>
+        <div className="flex items-center justify-between gap-3 pb-1.5 border-b border-glass-divider">
+            {/* Điện thoại: tên mục trên một dòng, chữ phụ xuống dòng dưới (đủ chỗ, không bị cắt).
+                Trước đây cả ba (icon, tên, chữ phụ) ép chung một hàng với "Xem tất cả": tên xuống
+                dòng, chữ phụ cụt "(6 mục hay mở nh…" và đè sát nút bên phải. */}
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0">
+                <div className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-[18px] h-[18px] shrink-0 text-[var(--ink-muted)]" />
+                    <h2 className="text-base font-semibold text-[var(--ink)] whitespace-nowrap truncate">{title}</h2>
+                </div>
+                <span className="w-full sm:w-auto pl-[26px] sm:pl-0 text-xs text-[var(--ink-subtle)] truncate">{meta}</span>
             </div>
             <button
                 onClick={onViewAll}
@@ -427,7 +432,7 @@ export default function HomePage() {
         // `isRefreshing`: đang đồng bộ lại nhưng nội dung cũ vẫn đúng chỗ này —
         // làm mờ thay vì thay bằng skeleton (xem `scopeKey` trong FileContext).
         <div
-            className={`flex flex-col h-full space-y-7 overflow-y-auto pr-1 transition-opacity duration-150 ${
+            className={`flex flex-col h-full space-y-7 overflow-y-auto pr-1 pb-20 lg:pb-0 transition-opacity duration-150 ${
                 isRefreshing ? 'opacity-50 pointer-events-none' : ''
             }`}
             aria-busy={isRefreshing}

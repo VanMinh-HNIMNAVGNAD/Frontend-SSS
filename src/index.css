@@ -1337,3 +1337,54 @@ button:hover > [data-nav-icon] > .nav-icon.is-idle {
     0 1px 3px rgba(0, 0, 0, 0.55),
     0 4px 8px 3px rgba(0, 0, 0, 0.3);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DANH SÁCH TỆP TRÊN ĐIỆN THOẠI (< 640px)
+
+   Trước đây danh sách là dải phẳng chạy hết mép, và bảng `min-w-[560px]` rộng hơn màn hình nên
+   cột Kích thước / Sửa đổi / nút ⋮ nằm ngoài mép phải. Nay mỗi hàng là một thẻ bo góc có nền khác
+   tấm trắng phía sau (tạo lớp, không còn "phẳng"), cách nhau một khe. Vẫn là `<table>` — chỉ đổi
+   cách vẽ — nên chọn nhiều, phím tắt, menu chuột phải, cuộn ảo… giữ nguyên.
+
+   Nền thẻ và viền ở BỐN cạnh từng ô (không phải trên <tr>): bo góc và nền của <tr> không vẽ được
+   ổn định khi `border-collapse: separate`, còn bóng đổ theo ô thì lộ đường nối giữa các ô.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --row-card: #f6f8fb;
+}
+.dark {
+  --row-card: rgba(255, 255, 255, 0.045);
+}
+@media (width < 40rem) {
+  .file-table {
+    border-collapse: separate;
+    border-spacing: 0 6px;
+  }
+  .file-table thead th {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+  .file-rows > tr > td {
+    background-color: var(--row-card);
+    border-block: 1px solid var(--glass-hairline);
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+  .file-rows > tr > td:first-child {
+    border-inline-start: 1px solid var(--glass-hairline);
+    border-start-start-radius: 14px;
+    border-end-start-radius: 14px;
+  }
+  .file-rows > tr > td:last-child {
+    border-inline-end: 1px solid var(--glass-hairline);
+    border-start-end-radius: 14px;
+    border-end-end-radius: 14px;
+  }
+  .file-rows > tr.row-selected > td {
+    background-color: var(--row-selected);
+  }
+  /* Bấm một hàng phải thấy phản hồi ngay (điện thoại không có :hover). */
+  .file-rows > tr:active > td {
+    background-color: var(--row-selected);
+  }
+}

@@ -187,7 +187,7 @@ export function AuthProvider({ children }) {
    * @param {object} [extraPayload] Field phụ ghép vào body — hiện dùng cho
    *   `{ captchaToken }` mà `useTurnstile().payload()` trả về. Nhận nguyên một
    *   object thay vì thêm tham số `captchaToken` riêng: backend còn hai endpoint
-   *   nữa sẽ bắt CAPTCHA (docs/sercurity.md mục 5), và cách này không phải sửa
+   *   nữa sẽ bắt CAPTCHA (docs/security.md mục 5), và cách này không phải sửa
    *   lại chữ ký mỗi lần thêm field.
    */
   // Người dùng mà TRANG NÀY đã nạp dữ liệu cho (id), kể cả sau khi `user` về null. Chỉ một

@@ -22,7 +22,7 @@ if (!IS_TURNSTILE_ENABLED && import.meta.env.PROD) {
 
 /**
  * Tên field gửi lên backend. Đặt hằng số thay vì gõ chuỗi ở từng form: đây là
- * tên do backend quy định (`captchaToken`, xem docs/sercurity.md mục 10.1 và
+ * tên do backend quy định (`captchaToken`, xem docs/security.md mục 10.1 và
  * 12.1), gõ sai một ký tự thì backend đọc ra undefined và trả 400 — không nơi
  * nào ở frontend báo lỗi giúp.
  */

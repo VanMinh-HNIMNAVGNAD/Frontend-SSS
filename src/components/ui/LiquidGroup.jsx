@@ -93,9 +93,8 @@ function measureBounds(group, { fresh = false } = {}) {
  * giọt phóng nhẹ, vành giọt uốn cong chữ, viền chữ có ánh tán sắc. Trình duyệt khác giữ lớp kính
  * trong không bẻ cong như cũ.
  *
- * VỆT KHÚC XẠ (08/12/2026): giọt nhảy xong để lại phía sau một dải màu quang phổ đậm → nhạt rồi co
- * lại (`.liquid-wake`, chuyển động ở utils/liquidMotion.js, màu ở styles/liquid-glass.css). Chỉ nhóm
- * giọt nước (mục cao từ `DROPLET_MIN_SIZE`) có; chạy cả ở chế độ kính Tiết kiệm vì chỉ dời một lớp GPU.
+ * Vệt quang phổ nằm trong thân giọt, bám theo mép sau khi nhảy hoặc trượt và tan dần lúc dừng.
+ * Lớp màu CSS vẫn hiển thị ở chế độ kính Tiết kiệm.
  *
  * MÀU GIỌT: mục mang `data-liquid-tint="<màu CSS>"` (vd. `var(--hue-blue)`) thì giọt đang chọn ánh
  * màu đó (thanh bên: mỗi mục một màu icon, giọt nhuộm theo mục đang chọn, đổi màu dần khi nhảy).
@@ -140,7 +139,7 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, glassy 
                     ? {
                           wake: wakeRef.current,
                           onBase: (w, h, radius) => refraction.resize(w, h, radius),
-                          onRender: (lift) => refraction.setStrength(lift),
+                          onRender: (optics) => refraction.setStrength(optics),
                       }
                     : { wake: wakeRef.current },
             );
@@ -248,9 +247,10 @@ export default function LiquidGroup({ as: Tag = 'div', activeKey = null, glassy 
 
     return (
         <Tag ref={setGroupRef} data-liquid-group="" className={`liquid-group ${glassy ? 'is-glassy' : ''} ${className}`} {...rest}>
-            <span ref={pillRef} aria-hidden="true" className="liquid-pill" />
+            <span ref={pillRef} aria-hidden="true" className="liquid-pill">
+                <span ref={wakeRef} className="liquid-wake" />
+            </span>
             <span ref={lensRef} aria-hidden="true" className="liquid-lens" />
-            <span ref={wakeRef} aria-hidden="true" className="liquid-wake" />
             {children}
         </Tag>
     );

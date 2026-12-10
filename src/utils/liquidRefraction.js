@@ -1,9 +1,7 @@
 /**
- * KHÚC XẠ THẬT cho giọt kính đang bay (20/11/2026) — người dùng: "giọt nước đi qua text thì text
- * bị khúc xạ ánh sáng, làm như thật".
+ * Khúc xạ nền và chữ nhìn qua giọt kính đang nhảy hoặc trượt.
  *
- * Cách làm: lớp kính trong của LiquidGroup (`.liquid-lens`, nằm TRÊN chữ, chỉ hiện khi giọt đang
- * bay) mang `backdrop-filter: url(#lg-refract-N)` — một bộ lọc SVG `feDisplacementMap` dời từng
+ * Lớp kính trong của LiquidGroup (`.liquid-lens`, nằm trên chữ) mang `backdrop-filter: url(#lg-refract-N)` — một bộ lọc SVG `feDisplacementMap` dời từng
  * điểm ảnh của những gì nằm sau giọt theo một BẢN ĐỒ DỜI vẽ sẵn bằng canvas cho đúng cỡ giọt:
  *
  *   • Thân giọt là một thấu kính lồi: điểm ảnh lấy mẫu gần tâm hơn → chữ dưới giọt PHÓNG TO nhẹ.
@@ -11,8 +9,7 @@
  *     pháp tuyến của mép, càng sát mép càng mạnh → chữ chạy qua vành bị UỐN CONG, kéo giãn.
  *   • Tán sắc: ba kênh R/G/B dời lệch nhau vài phần trăm → viền chữ ở vành có ánh cầu vồng mảnh,
  *     như ánh sáng đi qua lăng kính.
- *   • Độ khúc xạ tăng theo độ nhấc (`lift` 0 → 1) của cú nhảy: giọt vừa rời chỗ còn mỏng, lên cao
- *     dày dần, đáp xuống thì phẳng lại — chữ không giật từ thẳng sang méo trong một khung hình.
+ *   • Độ khúc xạ tăng theo độ nhấc lúc nhảy hoặc cường độ vệt lúc trượt, rồi giảm khi giọt dừng.
  *
  * Lấy mẫu luôn hướng VÀO TRONG nên không bao giờ đọc ra ngoài khung giọt (vùng đó trong suốt) — đó
  * là lỗi của bản khúc xạ số 2 (25/10): chữ các mục nó bay qua bị nén méo và mất mảng.
@@ -56,16 +53,11 @@ function getDefs() {
     return defsHost;
 }
 
-/**
- * Độ lệch kênh màu (tán sắc): đỏ bẻ ít nhất, lam nhiều nhất. Bản 9 (08/12/2026) tách rộng hơn nhiều
- * (cũ 1 / 1,08 / 1,16; nay 0,9 / 1,02 / 1,2) để chữ đi dưới vành giọt có viền đỏ-lam thấy được; ba kênh vẫn dời CÙNG bản đồ
- * nên chi phí không đổi, và đứng yên (`fly = 0`) vẫn không có viền màu.
- */
-const DISPERSION = { r: 0.9, g: 1.02, b: 1.2 };
-/** Phóng đại của thân giọt: lấy mẫu gần tâm hơn chừng này phần (0.11 ≈ phóng 1,12×; bản 7 là 0.07). */
-const MAGNIFY = 0.11;
-/** Lúc bay độ cong vượt 1,2× mức gốc (bản 8 — "khúc xạ mạnh hơn nữa"). */
-const FLY_GAIN = 1.2;
+/** Độ lệch tối đa giữa các kênh màu khi giọt chuyển động mạnh nhất. */
+const DISPERSION = { r: 0.93, g: 1, b: 1.08 };
+/** Thân giọt lấy mẫu gần tâm hơn để phóng đại nền. */
+const MAGNIFY = 0.07;
+const MOTION_GAIN = 1.24;
 /** Độ cong khi đứng yên của nhóm `glassy` (0 → 1 của mức gốc): chữ dưới giọt phóng nhẹ, mép cong khẽ. */
 export const REST_STRENGTH = 0.4;
 
@@ -84,11 +76,10 @@ function buildMap(W, H, R) {
     const halfW = W / 2;
     const halfH = H / 2;
     const r = Math.min(R, halfW, halfH);
-    // Bề dày vành: phần cong của giọt — vẫn MỎNG (mục thanh bên ~40px → vành ~10px). Vành dày (bản
-    // thử đầu: 2/3 nửa chiều cao) thì mép trên và mép dưới cùng ép chữ vào giữa, chữ vỡ thành mảnh.
-    // Bản 8 dày thêm ~15% và cong gắt hơn (edgeMax 0.7 → 0.9 bề dày) cho khúc xạ rõ hơn.
-    const bezel = Math.min(12, Math.max(5, Math.min(halfW, halfH) * 0.48));
-    const edgeMax = bezel * 0.9;
+    // Giới hạn bề dày vành theo cạnh ngắn để phần giữa vẫn đọc được trên nút nhỏ.
+    const bezel = Math.min(12, 0.44 * Math.min(halfW, halfH));
+    // Hạn chế độ dốc để chữ không bị gập và lặp lại gần mép giọt.
+    const edgeMax = 0.56 * bezel;
 
     const dx = new Float32Array(W * H);
     const dy = new Float32Array(W * H);
@@ -122,9 +113,9 @@ function buildMap(W, H, R) {
             const inside = -dist;
             const i = y * W + x;
             if (inside <= 0) continue;
-            // Vành: mặt cắt kiểu "squircle" — dốc gắt sát mép, phẳng dần vào trong.
+            // Vành cong sát mép và chuyển dần sang độ phóng đại nhẹ của thân giọt.
             const t = Math.min(1, inside / bezel);
-            const edge = edgeMax * (1 - t) ** 2.4;
+            const edge = edgeMax * (1 - t) ** 1.2;
             // Lấy mẫu VÀO TRONG (ngược pháp tuyến) + về phía tâm (phóng đại).
             const vx = -nx * edge - px * MAGNIFY;
             const vy = -ny * edge - py * MAGNIFY;
@@ -228,9 +219,9 @@ export function createRefraction(lens, { rest = 0 } = {}) {
     const applyStrength = (s) => {
         // Tán sắc chỉ xuất hiện PHẦN VƯỢT mức nghỉ: đứng yên ba kênh dời đều nhau → chữ không có viền
         // màu (thanh bên giờ là đen/trắng), lúc bay mới loé cầu vồng ở vành.
-        const fly = Math.max(0, s - rest);
+        const motion = Math.max(0, (s - rest) / (MOTION_GAIN - rest));
         for (const ch of ['r', 'g', 'b']) {
-            const k = 1 + (DISPERSION[ch] - 1) * fly;
+            const k = 1 + (DISPERSION[ch] - 1) * motion;
             displacers[ch].setAttribute('scale', (mapScale * s * k).toFixed(2));
         }
     };
@@ -250,10 +241,10 @@ export function createRefraction(lens, { rest = 0 } = {}) {
             mapScale = map.scale;
             if (strength >= 0) applyStrength(strength);
         },
-        /** Độ khúc xạ theo độ nhấc (0 → 1), làm tròn để không ghi thuộc tính mỗi khung vô ích. */
-        setStrength(lift) {
-            // Lên nhanh, hạ chậm: chữ cong ngay khi giọt rời chỗ, phẳng lại mượt lúc đáp.
-            const s = Math.round(Math.max(rest, Math.min(1, lift * 1.6) ** 0.8 * FLY_GAIN) * 50) / 50;
+        /** Cường độ quang học (0 → 1), làm tròn để hạn chế số lần cập nhật bộ lọc. */
+        setStrength(optics) {
+            const motion = 1 - (1 - optics) ** 1.5;
+            const s = Math.round((rest + motion * (MOTION_GAIN - rest)) * 50) / 50;
             if (s === strength) return;
             strength = s;
             applyStrength(s);

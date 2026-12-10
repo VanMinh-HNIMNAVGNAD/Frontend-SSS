@@ -34,19 +34,11 @@
  * Hiệu năng (06/11/2026 — "còn khá lag trên máy yếu"):
  *   • lúc đang chuyển động, giọt mang class `is-moving` (CSS: `will-change` → lớp riêng trên GPU, mỗi
  *     khung chỉ dời lớp chứ không vẽ lại), đứng yên thì gỡ để không giữ bộ nhớ GPU cho hàng chục nhóm;
- *   • `is-flying` chỉ bật khi giọt đang nhấc (`lift` > 0): CSS chỉ gắn `backdrop-filter` của lớp kính
- *     trong và bóng xa vào lúc đó, thay vì để thường trực trên mọi nhóm của trang;
- *   • `--lift` chỉ ghi khi đổi quá 0,01 — bớt tính lại style khi giọt gần như đã đứng;
- *   • mỗi lượt chuyển động báo số khung hình chậm cho utils/glassPerf.js (chế độ Tự động chuyển sang
- *     Tiết kiệm khi đo thấy giật thật).
+ *   • lớp kính trong bật theo độ nhấc của giọt hoặc cường độ vệt khi trượt;
+ *   • mỗi lượt chuyển động báo số khung hình chậm cho utils/glassPerf.js.
  *
- * VỆT KHÚC XẠ (08/12/2026 — "giọt đi qua phải để lại một vệt khúc xạ ánh sáng, màu từ đậm đến nhạt"):
- * giọt nhảy xong để lại phía sau một dải sáng mang màu quang phổ (tím → lam → lục lam → lục → hổ
- * phách, đậm sát giọt, nhạt dần về đuôi), rồi co lại. Dải là MỘT phần tử (`wake`) đi theo hình giọt:
- * "đuôi" của nó đuổi theo mép sau của giọt bằng suy giảm mũ (độ dài ≈ vận tốc × WAKE_LAG, nên nhảy
- * xa → vệt dài, nhảy một bước → vệt ngắn). Mỗi khung hình chỉ ghi `translate` / `transform` /
- * `opacity` — không có bộ lọc, không đổi cỡ thật của phần tử nên không tính lại bố cục — vì vậy chạy
- * được cả ở chế độ Tiết kiệm trên máy yếu (nơi lớp kính trong bị tắt).
+ * Vệt quang phổ nằm trong giọt, bắt từ mép sau và mờ dần về tâm. Cường độ lấy từ độ trễ của
+ * một điểm bám theo tâm giọt, để vệt lên khi giọt tăng tốc và tan dần lúc đáp.
  */
 
 import { reportLiquidFrames } from './glassPerf';
@@ -61,18 +53,12 @@ function appleSpring(response, dampingFraction) {
     return { k: omega * omega, c: 2 * dampingFraction * omega };
 }
 
-/**
- * Thông số một cú nhảy — chọn bằng quét tham số trên mô phỏng (192 bộ, giữ bộ đạt mọi mục tiêu
- * và đứng yên nhanh nhất ở bước 1 mục, thao tác hay gặp nhất):
- *   bước 1 mục (41px)  — dãn 1.33, dẹt 0.91, vượt đích 1.3px, đứng yên sau ~0.43s;
- *   bước 3 mục (123px) — dãn 1.8 (chạm trần), dẹt 0.83, vượt 3.1px, ~0.57s;
- *   bước xa (300px)    — dẹt 0.87, vượt 4.2px, ~0.61s.
- */
+/** Lò xo cho mép trước, mép sau và độ nhấc của cú nhảy. */
 export const DROPLET = {
     /** Mép trước vươn tới: nhanh, nảy nhẹ. */
     lead: appleSpring(0.32, 0.8),
     /** Mép sau bứt ra: cứng hơn mép trước và ít giảm chấn hơn → lao quá đà → giọt dẹt khi đáp. */
-    snap: appleSpring(0.22, 0.65),
+    snap: appleSpring(0.22, 0.74),
     /** Mép sau dính lại bao lâu (ms): 40 + 0.22·quãng đường, trong [40, 110]. */
     holdBase: 40,
     holdPerPx: 0.22,
@@ -86,12 +72,12 @@ export const DROPLET = {
     /** Độ "không nén được": đẩy hai mép ra khi giọt bị ép ngắn (1/s²). */
     firmness: 1200,
     /** Chặn an toàn cuối cùng (hiếm khi chạm tới nhờ hai lực trên): dài tối đa / dẹt tối thiểu. */
-    maxStretch: 1.8,
+    maxStretch: 1.65,
     minSqueeze: 0.72,
     /** Giữ thể tích: dài ra f lần thì bề ngang nhân f^-volume (0.5 = đúng diện tích, 0 = không thắt). */
     volume: 0.4,
     /** Nhấc lên thì phóng thêm chừng này. */
-    liftScale: 0.05,
+    liftScale: 0.035,
     droplet: true,
 };
 
@@ -106,20 +92,9 @@ export const SLIDE = {
     droplet: false,
 };
 
-/** Cạnh dài (px) của phần tử vệt khi chưa co giãn; độ dài thật = `transform: scale` quanh mép dính giọt. */
-const WAKE_BASE = 64;
-/** Hằng số thời gian (giây) để đuôi vệt đuổi theo mép sau giọt: lớn → vệt dài và tan chậm. */
-const WAKE_LAG = 0.1;
-/** Vệt ngắn hơn chừng này (px) thì ẩn hẳn; dài tới đây thì coi như đã co xong. */
-const WAKE_MIN = 1.5;
-/** Chặn trên độ dài vệt (px): nhảy rất xa không kéo ra một vạch dài hết thanh bên. */
-const WAKE_MAX = 140;
-/** Và không dài quá chừng này lần cỡ giọt theo trục nhảy — vệt phủ quá một mục là che chữ mục khác. */
-const WAKE_MAX_RATIO = 1.3;
-/** Vệt chui vào dưới mép giọt chừng này (px) để không hở ở góc bo. */
-const WAKE_OVERLAP = 5;
-/** Vệt đạt độ đậm tối đa khi dài tới chừng này (px) — ngắn hơn thì mờ hơn. */
-const WAKE_FULL_AT = 14;
+/** Độ trễ (giây) của điểm bám theo tâm và ngưỡng tắt vệt (px). */
+const WAKE_LAG = 0.07;
+const WAKE_MIN = 0.6;
 
 /** Bước tích phân cố định — đủ nhỏ để lò xo cứng không mất ổn định khi máy chậm, khung dài. */
 const SUBSTEP = 1 / 240;
@@ -204,7 +179,7 @@ export class LiquidBody {
      *   `transform: scale` để góc bo luôn tròn đúng khi đứng yên.
      * @param {object} [options]
      * @param {typeof DROPLET} [options.params]
-     * @param {(lift: number) => void} [options.onRender] Sau mỗi khung hình (kèm độ nhấc 0 → 1).
+     * @param {(lift: number) => void} [options.onRender] Khi cường độ khúc xạ thay đổi (0 → 1).
      * @param {(w: number, h: number, radius: number) => void} [options.onBase] Khi cỡ gốc của giọt đổi
      *   (bản đồ khúc xạ phải vẽ lại cho đúng cỡ — utils/liquidRefraction.js).
      * @param {HTMLElement | null} [options.wake] Phần tử vệt khúc xạ (xem đầu file). Không có thì bỏ vệt.
@@ -235,15 +210,13 @@ export class LiquidBody {
         this.movingClass = false;
         this.flyingClass = false;
         this.lastLift = -1;
-        /** Vệt khúc xạ: trục ('x' | 'y'), chiều giọt đang đi (+1 xuống/phải, −1 lên/trái), vị trí đuôi. */
+        this.lastOptics = -1;
         this.wake = options.wake ?? null;
         this.wakeAxis = null;
         this.wakeDir = 0;
-        this.wakeKey = '';
-        this.wakeTail = 0;
-        this.wakeLen = 0;
-        this.wakeOn = false;
-        this.lastWakeOpacity = -1;
+        this.wakeAnchor = 0;
+        this.wakeLag = 0;
+        this.lastWakeStrength = 0;
     }
 
     /** `is-moving` trên các phần tử: CSS nâng chúng lên lớp GPU riêng trong lúc chuyển động. */
@@ -251,7 +224,6 @@ export class LiquidBody {
         if (this.movingClass === on) return;
         this.movingClass = on;
         for (const el of this.els) el.classList.toggle('is-moving', on);
-        this.wake?.classList.toggle('is-moving', on);
         if (!on) this.#setFlying(false);
     }
 
@@ -292,8 +264,10 @@ export class LiquidBody {
             return;
         }
         const { l, r, t, b } = this.edges;
-        const dx = (box.l + box.r - (l.x + r.x)) / 2;
-        const dy = (box.t + box.b - (t.x + b.x)) / 2;
+        const cx = (l.x + r.x) / 2;
+        const cy = (t.x + b.x) / 2;
+        const dx = (box.l + box.r) / 2 - cx;
+        const dy = (box.t + box.b) / 2 - cy;
 
         // Mọi mép mặc định đi thẳng tới đích bằng lò xo "vươn" (trục không nhảy: chỉ đổi cỡ).
         for (const [edge, value] of this.#pairs(box)) {
@@ -303,6 +277,7 @@ export class LiquidBody {
         // Trục nhảy chính: mép phía trước dẫn, mép phía sau dính lại rồi bứt ra.
         const vertical = Math.abs(dy) >= Math.abs(dx);
         const d = vertical ? dy : dx;
+        if (Math.abs(d) > 0.5) this.#startWake(vertical ? 'y' : 'x', Math.sign(d), vertical ? cy : cx);
         if (this.p.droplet && Math.abs(d) > 0.5) {
             const [lead, trail, target] = vertical
                 ? d > 0 ? [b, t, box.t] : [t, b, box.b]
@@ -312,7 +287,6 @@ export class LiquidBody {
             this.leadEdge = lead;
             this.trailEdge = trail;
             this.liftSpring.to = 1;
-            this.#startWake(vertical ? 'y' : 'x', d > 0 ? 1 : -1);
         }
 
         this.#setBase(box);
@@ -394,8 +368,7 @@ export class LiquidBody {
         }
 
         this.#stepWake(dt);
-        // Vệt còn đang co lại thì vòng lặp vẫn chạy dù lò xo đã yên (xem `#stepWake`).
-        const settled = edges.every(atRest) && atRest(this.liftSpring) && this.wakeLen < WAKE_MIN;
+        const settled = edges.every(atRest) && atRest(this.liftSpring) && this.wakeLag < WAKE_MIN;
         if (settled) {
             for (const e of edges) Object.assign(e, { x: e.to, v: 0 });
             Object.assign(this.liftSpring, { x: 0, v: 0 });
@@ -431,12 +404,15 @@ export class LiquidBody {
     }
 
     render() {
-        const shape = this.shape();
-        const { cx, cy, sx, sy, lift } = shape;
+        const { cx, cy, sx, sy, lift } = this.shape();
+        const wakeStrength = this.#paintWake();
+        const optics = Math.round(Math.max(lift, this.p.droplet ? 0 : 0.65 * wakeStrength) * 100) / 100;
+        const opticsChanged = optics !== this.lastOptics;
+        this.lastOptics = optics;
         const x = cx - this.baseW / 2;
         const y = cy - this.baseH / 2;
         const transform = Math.abs(sx - 1) < 1e-3 && Math.abs(sy - 1) < 1e-3 ? '' : `scale(${sx}, ${sy})`;
-        // `--lift` đổi kéo theo tính lại style (bóng xa, lớp kính trong): chỉ ghi khi đổi đáng kể,
+        // `--lift` đổi kéo theo tính lại style của bóng đổ: chỉ ghi khi đổi đáng kể,
         // và luôn ghi đúng 0 khi hạ xuống hẳn.
         const liftChanged = Math.abs(lift - this.lastLift) >= 0.01 || (lift === 0 && this.lastLift !== 0);
         if (liftChanged) this.lastLift = lift;
@@ -444,10 +420,10 @@ export class LiquidBody {
             el.style.translate = `${x}px ${y}px`;
             el.style.transform = transform;
             if (liftChanged) el.style.setProperty('--lift', lift.toFixed(2));
+            if (opticsChanged) el.style.setProperty('--optics', optics);
         }
-        if (this.movingClass) this.#setFlying(lift > 0.01);
-        this.#paintWake(shape);
-        this.hooks.onRender?.(lift);
+        if (this.movingClass) this.#setFlying(optics > 0.01);
+        if (opticsChanged) this.hooks.onRender?.(optics);
     }
 
     #pairs(box) {
@@ -469,119 +445,52 @@ export class LiquidBody {
             el.style.height = `${h}px`;
             el.style.borderRadius = `${radius}px`;
         }
-        this.#sizeWake();
         this.hooks.onBase?.(w, h, radius);
     }
 
     // ── Vệt khúc xạ ─────────────────────────────────────────────────────────
 
-    /** Vị trí (px) mép sau của giọt NHƯ ĐANG VẼ (đã tính độ dãn/dẹt quanh tâm) trên trục của vệt. */
-    #trailPos(s) {
-        const vertical = this.wakeAxis === 'y';
-        const half = ((vertical ? this.baseH * s.sy : this.baseW * s.sx) / 2);
-        return (vertical ? s.cy : s.cx) - this.wakeDir * half;
-    }
-
-    /** Phần tử vệt: cạnh ngang = bề ngang giọt (trục dọc) hoặc cạnh dọc = bề cao giọt (trục ngang). */
-    #sizeWake() {
-        if (!this.wake || !this.wakeAxis) return;
-        const vertical = this.wakeAxis === 'y';
-        this.wake.style.width = `${vertical ? this.baseW : WAKE_BASE}px`;
-        this.wake.style.height = `${vertical ? WAKE_BASE : this.baseH}px`;
-    }
-
-    /**
-     * Bắt đầu vệt cho một cú nhảy theo trục `axis`, chiều `dir`. Nhảy tiếp CÙNG chiều khi vệt cũ chưa
-     * tan (bấm liên tục) thì giữ nguyên đuôi cũ — vệt nối liền; đổi chiều thì đặt lại từ mép sau.
-     */
-    #startWake(axis, dir) {
-        if (!this.wake) return;
-        const key = `${axis}${dir}`;
-        if (key === this.wakeKey) return;
-        this.wakeKey = key;
+    #startWake(axis, dir, center) {
+        if (!this.wake || (axis === this.wakeAxis && dir === this.wakeDir)) return;
         this.wakeAxis = axis;
         this.wakeDir = dir;
-        this.wakeTail = this.#trailPos(this.shape());
-        this.wakeLen = 0;
-        // Gradient chạy từ phía giọt (đậm) về đuôi (nhạt): "to top" = từ dưới lên, v.v.
-        const toward = axis === 'y' ? (dir > 0 ? 'top' : 'bottom') : dir > 0 ? 'left' : 'right';
-        this.wake.style.setProperty('--wake-to', `to ${toward}`);
-        this.wake.style.setProperty('--wake-cross', axis === 'y' ? 'to right' : 'to bottom');
-        // Co giãn quanh mép dính giọt để mép đó không dời khi độ dài đổi.
-        const at = dir > 0 ? '100%' : '0%';
-        this.wake.style.transformOrigin = axis === 'y' ? `50% ${at}` : `${at} 50%`;
-        this.#sizeWake();
+        this.wakeAnchor = center;
+        this.wakeLag = 0;
+
+        const vertical = axis === 'y';
+        this.wake.dataset.axis = axis;
+        const edge = dir > 0 ? '0%' : '100%';
+        this.wake.style.setProperty('--wake-origin', vertical ? `50% ${edge}` : `${edge} 50%`);
+        for (const el of this.els) {
+            el.style.setProperty('--shine-x', vertical ? '0%' : `${dir * 28}%`);
+            el.style.setProperty('--shine-y', vertical ? `${dir * 8}%` : '0%');
+        }
     }
 
-    /** Đuôi vệt đuổi theo mép sau của giọt; độ dài vệt = khoảng cách giữa hai bên. */
     #stepWake(dt) {
-        if (!this.wake || !this.wakeAxis) return;
-        const dir = this.wakeDir;
-        const pos = this.#trailPos(this.shape());
-        let tail = this.wakeTail + (pos - this.wakeTail) * (1 - Math.exp(-dt / WAKE_LAG));
-        // Không đi lệch ra ngoài khung cuộn của nhóm (phần thò ra bị cắt, lại kéo dài vùng cuộn).
-        if (this.bounds) {
-            const lo = this.wakeAxis === 'y' ? this.bounds.t : this.bounds.l;
-            const hi = this.wakeAxis === 'y' ? this.bounds.b : this.bounds.r;
-            tail = Math.min(hi, Math.max(lo, tail));
-        }
-        let len = (pos - tail) * dir;
-        const max = Math.min(WAKE_MAX, (this.wakeAxis === 'y' ? this.baseH : this.baseW) * WAKE_MAX_RATIO);
-        if (len < 0) {
-            // Đuôi không bao giờ vượt lên trước mép sau.
-            tail = pos;
-            len = 0;
-        } else if (len > max) {
-            len = max;
-            tail = pos - dir * len;
-        }
-        this.wakeTail = tail;
-        this.wakeLen = len;
+        if (!this.wakeAxis) return;
+        const { l, r, t, b } = this.edges;
+        const vertical = this.wakeAxis === 'y';
+        const center = vertical ? (t.x + b.x) / 2 : (l.x + r.x) / 2;
+        const lag = (center - this.wakeAnchor) * this.wakeDir * Math.exp(-dt / WAKE_LAG);
+        this.wakeLag = Math.min(Math.max(lag, 0), vertical ? this.baseH : this.baseW);
+        this.wakeAnchor = center - this.wakeDir * this.wakeLag;
     }
 
-    #paintWake(s) {
-        const w = this.wake;
-        if (!w) return;
-        const len = this.wakeLen;
-        if (!this.wakeAxis || len < WAKE_MIN) {
-            if (this.wakeOn) {
-                w.classList.remove('is-on');
-                this.wakeOn = false;
-            }
-            return;
+    #paintWake() {
+        const fullAt = Math.min(24, (this.wakeAxis === 'y' ? this.baseH : this.baseW) * 0.45);
+        const strength = this.wakeLag >= WAKE_MIN ? Math.round(Math.min(1, this.wakeLag / fullAt) * 50) / 50 : 0;
+        if (strength !== this.lastWakeStrength) {
+            this.lastWakeStrength = strength;
+            this.wake.style.setProperty('--wake-strength', strength);
+            this.wake.classList.toggle('is-on', strength > 0);
         }
-        if (!this.wakeOn) {
-            w.classList.add('is-on');
-            this.wakeOn = true;
-        }
-        const dir = this.wakeDir;
-        // Đầu vệt chui vào dưới mép giọt WAKE_OVERLAP px; từ đó kéo ra phía đuôi `len` px.
-        const head = this.#trailPos(s) + dir * WAKE_OVERLAP;
-        const k = (len + WAKE_OVERLAP) / WAKE_BASE;
-        const from = dir > 0 ? head - WAKE_BASE : head;
-        if (this.wakeAxis === 'y') {
-            w.style.translate = `${s.cx - this.baseW / 2}px ${from}px`;
-            w.style.transform = `scale(${s.sx}, ${k})`;
-        } else {
-            w.style.translate = `${from}px ${s.cy - this.baseH / 2}px`;
-            w.style.transform = `scale(${k}, ${s.sy})`;
-        }
-        const opacity = Math.round(Math.min(1, len / WAKE_FULL_AT) * 25) / 25;
-        if (opacity !== this.lastWakeOpacity) {
-            this.lastWakeOpacity = opacity;
-            w.style.opacity = String(opacity);
-        }
+        return strength;
     }
 
     #clearWake() {
         this.wakeAxis = null;
-        this.wakeKey = '';
-        this.wakeLen = 0;
-        this.lastWakeOpacity = -1;
-        if (this.wake && this.wakeOn) {
-            this.wake.classList.remove('is-on');
-            this.wakeOn = false;
-        }
+        this.wakeLag = 0;
     }
 
     /** Sức căng bề mặt + độ không nén được giữa hai mép của mỗi trục (xem đầu file). */

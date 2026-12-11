@@ -159,7 +159,7 @@ const SectionGrid = ({ itemList, emptyMessage, onItemOpen, onToggleStar, onConte
                     onDoubleClick={() => onItemOpen && onItemOpen(item, itemList)}
                     onContextMenu={(e) => onContextMenu && onContextMenu(e, item)}
                     title={t('home.doubleClickToOpen')}
-                    className="glass-soft rounded-[18px] p-2 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer flex flex-col group h-44 select-none"
+                    className="glass-soft rounded-[18px] p-2 hover:shadow-md transition-all cursor-pointer flex flex-col group h-44 select-none"
                 >
                     {/* Hàng đầu: icon loại tệp và tên tệp nâng cao, nút sao đã bỏ vì có trong context menu */}
                     <div className="flex items-center justify-between gap-1 mb-1 h-4.5">

@@ -61,7 +61,7 @@ function getCatIcon(cat, size = 'w-5 h-5') {
     }
 }
 
-function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = false, onToggleSelect, onSelectRange, onOpenLocation }) {
+function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = false, isDraggable, onToggleSelect, onSelectRange, onOpenLocation }) {
     const { t } = useLanguage();
     const cat = getFileTypeCategory(file?.name);
 
@@ -84,10 +84,12 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
     return (
         <div
             ref={viewportRef}
+            draggable={isDraggable}
+            data-file-item={isDraggable ? file.id : undefined}
             onDoubleClick={() => onDoubleClick && onDoubleClick(file)}
             onContextMenu={(e) => onContextMenu && onContextMenu(e, file)}
             style={colorVars}
-            className={`group relative flex flex-col px-2.5 phone:px-2 pt-1.5 pb-1.5 rounded-[18px] cursor-pointer transition-all duration-200 border shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-12px_rgba(15,23,42,0.28)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.7)] hover:-translate-y-0.5 ${FILE_CARD_HEIGHT_CLASS}
+            className={`group relative flex flex-col px-2.5 phone:px-2 pt-1.5 pb-1.5 rounded-[18px] cursor-pointer transition-all duration-200 border shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-12px_rgba(15,23,42,0.28)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.7)] ${FILE_CARD_HEIGHT_CLASS}
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${
@@ -157,11 +159,12 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
                 {thumbType === 'image' && thumbUrl ? (
                     /* ── Ảnh ── */
                     <img
+                        draggable={false}
                         src={thumbUrl}
                         alt={file.name}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover"
                     />
 
                 ) : thumbType === 'video' && thumbUrl ? (

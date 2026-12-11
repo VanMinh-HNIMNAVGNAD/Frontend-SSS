@@ -47,21 +47,6 @@ export function bounceIcon(el) {
 }
 
 /**
- * Rê chuột lên icon: nhấc nhẹ lên 1,5px và phóng 8%, rời chuột thì hạ về — lò xo nên đổi hướng
- * giữa chừng vẫn mượt (anime.js thay tween đang chạy trên cùng thuộc tính).
- * @param {Element|null} el
- * @param {boolean} on
- */
-export function hoverIcon(el, on) {
-    if (!canAnimate(el)) return;
-    animate(el, {
-        y: on ? -1.5 : 0,
-        scale: on ? 1.08 : 1,
-        ease: spring({ bounce: on ? 0.45 : 0.2, duration: 320 }),
-    });
-}
-
-/**
  * Viên số đếm vừa tăng: bật ra từ nhỏ với một cú nảy.
  * @param {Element|null} el
  */

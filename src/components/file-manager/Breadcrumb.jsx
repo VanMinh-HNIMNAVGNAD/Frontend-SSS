@@ -14,8 +14,9 @@ import { slideInEnd } from '../../utils/motion';
  * @param {(id: string|null) => void} onNavigate null = về gốc
  * @param {string} [rootLabel] Tên gốc — mặc định "cloudSSS của tôi"
  * @param {React.ComponentType} [rootIcon] Icon gốc — mặc định ổ đĩa như ở thanh bên
+ * @param {boolean} [allowDrop] Cho phép thả mục vào gốc hoặc thư mục trên đường dẫn
  */
-export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon: RootIcon = HardDrive }) {
+export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon: RootIcon = HardDrive, allowDrop = false }) {
     const { t } = useLanguage();
     const atRoot = path.length === 0;
 
@@ -36,6 +37,7 @@ export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon:
         <nav ref={navRef} className="flex items-center gap-1 min-w-0 overflow-x-auto py-0.5">
             <button
                 onClick={() => onNavigate && onNavigate(null)}
+                data-file-drop={allowDrop ? 'root' : undefined}
                 aria-current={atRoot ? 'page' : undefined}
                 className={`flex items-center gap-2.5 shrink-0 transition-colors cursor-pointer ${
                     atRoot ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
@@ -54,6 +56,8 @@ export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon:
                         <ChevronRight className="w-4 h-4 shrink-0 text-[var(--ink-subtle)]" />
                         <button
                             onClick={() => onNavigate && onNavigate(item.id)}
+                            data-file-drop={allowDrop ? 'crumb' : undefined}
+                            data-folder-id={allowDrop ? item.id : undefined}
                             aria-current={isLast ? 'page' : undefined}
                             title={item.nameKey ? t(item.nameKey) : item.name}
                             className={`truncate max-w-[16rem] transition-colors cursor-pointer ${

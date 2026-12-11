@@ -272,7 +272,7 @@ export default function ColorPickerPanel({ item, currentColor, onSelectColor, on
                             className={`w-7 h-7 rounded-full transition-transform duration-100 flex items-center justify-center ring-offset-2 ring-offset-white dark:ring-offset-[#2a2a2e] ${
                                 isActive
                                     ? 'ring-2 ring-blue-500'
-                                    : 'hover:scale-110 hover:ring-2 hover:ring-gray-300 dark:hover:ring-gray-500'
+                                    : 'hover:ring-2 hover:ring-gray-300 dark:hover:ring-gray-500'
                             }`}
                             style={{ backgroundColor: hex }}
                         >

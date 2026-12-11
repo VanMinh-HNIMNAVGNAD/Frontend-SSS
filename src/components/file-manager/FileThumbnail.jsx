@@ -29,7 +29,7 @@ function FileThumbnail({ file, className = '', fallback = null, fit = 'cover' })
             className={`relative overflow-hidden flex items-center justify-center shrink-0 ${className}`}
         >
             {thumbType === 'image' && thumbUrl ? (
-                <img src={thumbUrl} alt={file?.name || ''} loading="lazy" className={mediaClass} />
+                <img src={thumbUrl} alt={file?.name || ''} loading="lazy" draggable={false} className={mediaClass} />
             ) : thumbType === 'video' && thumbUrl ? (
                 <video
                     src={thumbUrl}

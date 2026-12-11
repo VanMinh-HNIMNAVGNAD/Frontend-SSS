@@ -666,7 +666,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
                       e.stopPropagation();
                       fileInputRef.current?.click();
                     }}
-                    className="absolute -bottom-1 -right-1 p-2 btn-accent hover:brightness-105 rounded-full shadow-md border-2 border-white transition-all group-hover:scale-110 disabled:opacity-50"
+                    className="absolute -bottom-1 -right-1 p-2 btn-accent hover:brightness-105 rounded-full shadow-md border-2 border-white transition-all disabled:opacity-50"
                     title={t('profile.avatar.upload')}
                   >
                     <Camera className="w-4 h-4" />

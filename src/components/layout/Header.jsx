@@ -35,9 +35,8 @@ import {
     Sparkle as Sparkles,
     DotsThreeVertical as MoreVertical,
 } from '@phosphor-icons/react';
-import { bounceIcon, hoverIcon, tickNumber } from '../../utils/motion';
+import { bounceIcon, tickNumber } from '../../utils/motion';
 import FramedAvatar from '../ui/FramedAvatar';
-import AnimatedBrand from './AnimatedBrand';
 import cloudLogo from '../../assets/icon/cloud-acceleration-svgrepo-com.svg';
 
 function HeaderBar({ toggleRightSidebar }) {
@@ -360,8 +359,6 @@ function HeaderBar({ toggleRightSidebar }) {
             // Thanh chọn nhiều: viên đặc nổi trên nền trang (`shell-raised`, 20/11/2026) để người dùng
             // biết đang ở chế độ chọn — header thường thì nằm phẳng trên nền, không có khung.
             <header
-                onPointerOver={(e) => onIconHover(e, true)}
-                onPointerOut={(e) => onIconHover(e, false)}
                 onClickCapture={onIconPress}
                 className="relative h-14 sm:h-16 my-1 sm:my-0 flex items-center justify-between px-2 sm:px-3 md:px-4 shell-raised rounded-[20px] sm:rounded-full text-[var(--ink)] shrink-0 gap-2 sm:gap-3 animate-fade-in">
 
@@ -444,10 +441,8 @@ function HeaderBar({ toggleRightSidebar }) {
         // kiếm có nền riêng. Đừng thêm backdrop-filter / transform: header chứa modal Cài đặt + ngăn
         // Lịch sử (`fixed inset-0`), chúng sẽ bị nhốt vào thanh này.
         <header
-            onPointerOver={(e) => onIconHover(e, true)}
-            onPointerOut={(e) => onIconHover(e, false)}
             onClickCapture={onIconPress}
-            className="relative h-14 sm:h-16 flex items-center justify-between px-0.5 sm:px-1 shrink-0 gap-1.5 sm:gap-3">
+            className="relative h-14 sm:h-16 flex items-center justify-between px-0.5 sm:px-1 shrink-0 gap-1 sm:gap-3">
             {/* Header KHÔNG được là stacking context: popover tài khoản, bộ lọc tìm kiếm… (`z-50`
                 bên trong) đang so z-index trực tiếp với <main> (`z-0`) — nhốt chúng vào header là
                 chúng chui xuống dưới vùng nội dung. */}
@@ -463,16 +458,26 @@ function HeaderBar({ toggleRightSidebar }) {
                     <Menu className="w-5 h-5 text-gray-800 dark:text-gray-200" />
                 </button>
 
-                {/* Tên web "cloudSSS" (Clicking resets to My Drive).
+                {/* Tên web "cloudSSS" (bấm để về Trang chủ).
                     Ẩn trên điện thoại: chỗ đó dành cho ô tìm kiếm. Nút ☰ bên cạnh vẫn mở
                     được sidebar, và breadcrumb ngay dưới đã nói người dùng đang ở đâu. */}
-                <AnimatedBrand logoSrc={cloudLogo} onClick={handleLogoClick} title={t('header.logo.title')} />
+                <button
+                    type="button"
+                    onClick={handleLogoClick}
+                    title={t('header.logo.title')}
+                    className="hidden sm:flex items-center gap-1 pr-2 cursor-pointer select-none"
+                >
+                    <img src={cloudLogo} alt="" draggable={false} className="w-8 h-8" />
+                    <span className="sr-only md:not-sr-only text-xl font-extrabold tracking-tight text-[var(--ink)]">
+                        cloud<span className="font-black text-2xl text-blue-600 dark:text-blue-400">SSS</span>
+                    </span>
+                </button>
             </div>
 
             {/* VÙNG TÌM KIẾM TO + BỘ LỌC TÌM KIẾM */}
-            <div className="flex-1 min-w-0 max-w-2xl relative sm:mx-2">
-                <div className="flex items-center h-12 bg-[var(--shell-search)] hover:bg-[var(--shell-search-hover)] focus-within:bg-[var(--shell-main)]! focus-within:shadow-[var(--shell-raised-shadow)] rounded-full pl-3 pr-1.5 sm:pl-4 sm:pr-2 transition-all duration-200">
-                    <Search className="w-5 h-5 text-[var(--ink-muted)] mr-2 sm:mr-3 shrink-0" />
+            <div className="flex-1 min-w-0 max-w-3xl relative sm:mx-2">
+                <div className="flex items-center h-12 bg-[var(--shell-search)] hover:bg-[var(--shell-search-hover)] focus-within:bg-[var(--shell-main)]! focus-within:shadow-[var(--shell-raised-shadow)] rounded-full pl-2.5 pr-1.5 sm:pl-4 sm:pr-2 transition-all duration-200">
+                    <Search className="hidden sm:block w-5 h-5 text-[var(--ink-muted)] mr-3 shrink-0" />
                     <input
                         id="global-search-input"
                         ref={searchInputRef}
@@ -704,18 +709,6 @@ function HeaderBar({ toggleRightSidebar }) {
 
 /** Icon nằm ngay trong nút tròn của header (không tính icon trong menu thả xuống / ô tìm kiếm). */
 const headerIconOf = (target) => target?.closest?.('button')?.querySelector(':scope > svg') ?? null;
-
-/**
- * Rê chuột vào một nút của header: icon nhấc nhẹ (anime.js, utils/motion.js). Gắn MỘT lần ở
- * <header> thay vì từng nút; `relatedTarget` vẫn nằm trong cùng nút là chuột chỉ đi qua phần
- * tử con — bỏ qua để icon không giật lên xuống.
- */
-function onIconHover(e, on) {
-    if (e.pointerType !== 'mouse') return;
-    const btn = e.target.closest?.('button');
-    if (!btn || btn.contains(e.relatedTarget)) return;
-    hoverIcon(headerIconOf(btn), on);
-}
 
 /** Bấm nút: icon nảy kiểu thạch như thanh bên. */
 function onIconPress(e) {

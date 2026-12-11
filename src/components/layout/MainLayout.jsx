@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useFiles, useFilePreview, useDriveAccess } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import useGlobalShortcuts from '../../hooks/useGlobalShortcuts';
+import useFileDrag from '../../hooks/useFileDrag';
 import Sidebar from './SideBar';
 import RightSidebar from './RightSideBar';
 import Header from './Header';
@@ -30,6 +31,11 @@ import ResumeUploads from '../file-manager/ResumeUploads';
 
 // id của ô tìm kiếm trên Header — dùng cho phím tắt Ctrl + Win + K
 export const SEARCH_INPUT_ID = 'global-search-input';
+
+function FileDragArea({ pageKey, ref, children }) {
+    const dragEvents = useFileDrag(pageKey);
+    return <div ref={ref} className="h-full" {...dragEvents}>{children}</div>;
+}
 
 export default function MainLayout() {
     const { t } = useLanguage();
@@ -301,11 +307,11 @@ export default function MainLayout() {
                     {/* Lớp chuyển cảnh: đổi trang là nội dung trồi lên (anime.js, pageIn). Không dùng
                         `key` để dựng lại trang — mất trạng thái và gọi API lại; chỉ diễn hoạt ảnh
                         trên chính phần tử này. `h-full` để trang con vẫn đo được chiều cao <main>. */}
-                    <div ref={pageRef} className="h-full">
+                    <FileDragArea ref={pageRef} pageKey={location.key}>
                         <ErrorBoundary variant="inline" resetKey={location.pathname}>
                             <Outlet />
                         </ErrorBoundary>
-                    </div>
+                    </FileDragArea>
                 </main>
 
                 {/* Thanh tab + nút "+" nổi — chỉ điện thoại / tablet dọc (< lg), xem MobileNav. */}

@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { formatBytes } from '../../utils/formatFileSize';
 import FileSkeleton from '../common/FileSkeleton';
 import useListMotion from '../../hooks/useListMotion';
+import { canDragFile } from '../../hooks/useFileDrag';
 import ContextMenu from './ContextMenu';
 import RenameModal from './RenameModal';
 import ShareModal from './ShareModal';
@@ -142,7 +143,7 @@ function OwnerCell({ item, activeTab }) {
             {activeTab === 'shared-with-me' && item.sharedOwner ? (
                 <div className="flex items-center gap-2 min-w-0">
                     {item.sharedOwner.avatarUrl ? (
-                        <img src={item.sharedOwner.avatarUrl} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" />
+                        <img src={item.sharedOwner.avatarUrl} alt="" draggable={false} className="w-5 h-5 rounded-full object-cover shrink-0" />
                     ) : (
                         <div className="w-5 h-5 rounded-full bg-gradient-to-br from-zinc-400 to-zinc-600 flex items-center justify-center text-white text-[9px] font-bold shrink-0">
                             {item.sharedOwner.fullName?.charAt(0)?.toUpperCase() || '?'}
@@ -218,6 +219,7 @@ function MoreCell({ item, onContextMenu }) {
 
 const FolderTableRow = memo(function FolderTableRow({
     folder,
+    isDraggable,
     isSelected,
     isCut,
     activeTab,
@@ -233,6 +235,10 @@ const FolderTableRow = memo(function FolderTableRow({
     return (
         <tr
             tabIndex={0}
+            draggable={isDraggable}
+            data-file-item={folder.id}
+            data-file-drop={isDraggable ? 'folder' : undefined}
+            data-folder-id={isDraggable ? folder.id : undefined}
             onKeyDown={(e) => onKeyDown(e, folder)}
             onDoubleClick={() => onDoubleClick(folder)}
             onContextMenu={(e) => onContextMenu(e, folder)}
@@ -288,6 +294,7 @@ const FolderTableRow = memo(function FolderTableRow({
 
 const FileTableRow = memo(function FileTableRow({
     file,
+    isDraggable,
     isSelected,
     isCut,
     activeTab,
@@ -303,6 +310,8 @@ const FileTableRow = memo(function FileTableRow({
     return (
         <tr
             tabIndex={0}
+            draggable={isDraggable}
+            data-file-item={file.id}
             onKeyDown={(e) => onKeyDown(e, file)}
             onDoubleClick={() => onDoubleClick(file)}
             onContextMenu={(e) => onContextMenu(e, file)}
@@ -551,7 +560,7 @@ export default function FileListView() {
 
     // Thư mục người khác chia sẻ (##78) hoặc Bộ nhớ chung mình chỉ là VIEWER (##79): menu chuột phải
     // không có nhóm tạo mới / Dán — backend không nhận ghi vào đó; nút "Mới" ở thanh bên nói lý do.
-    const { isDriveReadOnly } = useDriveAccess();
+    const { driveRoleOf, isDriveReadOnly } = useDriveAccess();
     const createActions = isInForeignFolder || isDriveReadOnly
         ? {}
         : {
@@ -768,6 +777,7 @@ export default function FileListView() {
                             <FolderTableRow
                                 key={folder.id}
                                 folder={folder}
+                                isDraggable={canDragFile(folder, activeTab, driveRoleOf)}
                                 isSelected={isSelected(folder.id)}
                                 isCut={clipboard.mode === 'cut' && clipboard.items.some((e) => e.id === folder.id)}
                                 activeTab={activeTab}
@@ -786,6 +796,7 @@ export default function FileListView() {
                             <FileTableRow
                                 key={file.id}
                                 file={file}
+                                isDraggable={canDragFile(file, activeTab, driveRoleOf)}
                                 isSelected={isSelected(file.id)}
                                 isCut={clipboard.mode === 'cut' && clipboard.items.some((e) => e.id === file.id)}
                                 activeTab={activeTab}

@@ -67,7 +67,7 @@ export default function SharedDrivesPage() {
 
     // Tên drive khi vào THẲNG một drive (mở thư mục / "nơi chứa" từ kết quả tìm kiếm, ##90): danh
     // sách `drives` bên dưới chỉ nạp ở trang danh sách, nên trước đây tiêu đề rơi về câu chung chung.
-    const { driveNameOf } = useDriveAccess();
+    const { driveNameOf, isDriveReadOnly } = useDriveAccess();
 
     // Ở trang danh sách drive mà đang TÌM hoặc LỌC thì hiện kết quả trên mọi drive (##83).
     // Trước đây trang này chỉ vẽ thẻ drive: gõ tìm kiếm ở đây, hay chọn "Vị trí: Bộ nhớ dùng
@@ -298,10 +298,12 @@ export default function SharedDrivesPage() {
                                 setCurrentFolderId(null);
                                 setCurrentSharedDriveId(null);
                             }, t('drives.back'))}
-                            <FolderGit2 className="w-[22px] h-[22px] shrink-0 text-[var(--ink-muted)]" />
-                            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">
-                                {currentDrive?.name || driveNameOf(currentSharedDriveId) || t('drives.contentTitle')}
-                            </h1>
+                            <div className="flex items-center gap-2 min-w-0" data-file-drop={currentSharedDriveId && !isDriveReadOnly ? 'root' : undefined}>
+                                <FolderGit2 className="w-[22px] h-[22px] shrink-0 text-[var(--ink-muted)]" />
+                                <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">
+                                    {currentDrive?.name || driveNameOf(currentSharedDriveId) || t('drives.contentTitle')}
+                                </h1>
+                            </div>
                         </div>
                     }
                     subtitle={<span className="pl-16 block">{currentDrive?.description || t('drives.contentHint')}</span>}
@@ -400,7 +402,7 @@ export default function SharedDrivesPage() {
                                 setCurrentFolderId(null);
                             }}
                             onContextMenu={(e) => openDriveMenu(e, drive)}
-                            className="glass-soft p-4 rounded-[22px] hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer group flex flex-col"
+                            className="glass-soft p-4 rounded-[22px] hover:shadow-md transition-all cursor-pointer group flex flex-col"
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[var(--chip-fill)] text-[var(--ink-muted)]">

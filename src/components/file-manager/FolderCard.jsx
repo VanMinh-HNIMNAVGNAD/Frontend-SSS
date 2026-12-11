@@ -6,7 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import ItemLocation from './ItemLocation';
 import { TagIcons } from '../common/TagChips';
 
-function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSelected, isCut = false, onToggleSelect, onSelectRange, onOpenLocation }) {
+function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSelected, isCut = false, isDraggable, onToggleSelect, onSelectRange, onOpenLocation }) {
     const { t } = useLanguage();
     // Cả thẻ ăn theo màu hiệu lực (customColor, hoặc xám mặc định của thư mục):
     // nền, viền, tên và icon đều đọc từ cùng một bộ biến CSS đã cân tương phản.
@@ -31,10 +31,14 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
     // cắt còn vài chữ. Thẻ nào cũng chỉ còn [icon] tên ⋮ nên chiều cao đều nhau.
     return (
         <div
+            draggable={isDraggable}
+            data-file-item={isDraggable ? folder.id : undefined}
+            data-file-drop={isDraggable ? 'folder' : undefined}
+            data-folder-id={isDraggable ? folder.id : undefined}
             onDoubleClick={() => onDoubleClick && onDoubleClick(folder)}
             onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
             style={colorVars}
-            className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-3.5 tablet:p-2.5 phone:p-2 compact:min-h-16 rounded-[18px] cursor-pointer transition-all duration-200 border shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-12px_rgba(15,23,42,0.28)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.7)] hover:-translate-y-0.5
+            className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-3.5 tablet:p-2.5 phone:p-2 compact:min-h-16 rounded-[18px] cursor-pointer transition-all duration-200 border shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-12px_rgba(15,23,42,0.28)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.7)]
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${

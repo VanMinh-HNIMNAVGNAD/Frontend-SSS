@@ -852,7 +852,7 @@ export default function BillingAndQuota() {
                   return (
                     <div
                       key={plan.id}
-                      className={`@container glass-soft flex flex-col rounded-[28px] p-5 sm:p-6 transition-all duration-300 h-full relative hover:-translate-y-1 ${
+                      className={`@container glass-soft flex flex-col rounded-[28px] p-5 sm:p-6 transition-all duration-300 h-full relative ${
                         plan.isPopular
                           ? 'bg-white/80! dark:bg-white/[0.09]! ring-2 ring-black/15 dark:ring-white/25 shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)]'
                           : 'hover:bg-white/65! dark:hover:bg-white/[0.07]! hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.3)]'
@@ -1269,7 +1269,7 @@ export default function BillingAndQuota() {
                 // Khoá luôn trong lúc chờ báo giá: bấm sớm là tạo hoá đơn cho một con số mà
                 // khách chưa kịp nhìn thấy.
                 disabled={isCreatingLink || quoteLoading || !canPurchase}
-                className="w-full py-4 rounded-xl btn-accent hover:brightness-105 font-semibold text-[15px] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                className="w-full py-4 rounded-xl btn-accent hover:brightness-105 font-semibold text-[15px] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isCreatingLink ? (
                   <>

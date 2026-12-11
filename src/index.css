@@ -1255,6 +1255,24 @@ button:hover > [data-nav-icon] > .nav-icon.is-idle {
   opacity: 1;
 }
 
+[data-file-item][draggable="true"] {
+  cursor: grab;
+}
+
+[data-file-dragging] {
+  opacity: 0.55;
+}
+
+[data-file-drop-active] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  background-color: var(--row-selected);
+}
+
+[data-file-drop-active]:not([data-file-item]) {
+  border-radius: 8px;
+}
+
 /* Số chưa đọc trên chuông (NotificationBell.jsx): viên đỏ có ánh đỉnh và quầng đỏ nhẹ. */
 .badge-red {
   background-image: var(--badge-red);

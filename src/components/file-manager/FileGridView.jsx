@@ -6,6 +6,7 @@ import { sharingApi } from '../../services/api';
 import toast from 'react-hot-toast';
 import FileSkeleton from '../common/FileSkeleton';
 import useListMotion from '../../hooks/useListMotion';
+import { canDragFile } from '../../hooks/useFileDrag';
 import FolderCard from './FolderCard';
 import FileCard from './FileCard';
 import ContextMenu from './ContextMenu';
@@ -184,7 +185,7 @@ export default function FileGridView() {
 
     // Thư mục người khác chia sẻ (##78) hoặc Bộ nhớ chung mình chỉ là VIEWER (##79): menu chuột phải
     // không có nhóm tạo mới / Dán — backend không nhận ghi vào đó; nút "Mới" ở thanh bên nói lý do.
-    const { isDriveReadOnly } = useDriveAccess();
+    const { driveRoleOf, isDriveReadOnly } = useDriveAccess();
     const createActions = isInForeignFolder || isDriveReadOnly
         ? {}
         : {
@@ -311,6 +312,7 @@ export default function FileGridView() {
                                 <FolderCard
                                     key={folder.id}
                                     folder={folder}
+                                    isDraggable={canDragFile(folder, activeTab, driveRoleOf)}
                                     onDoubleClick={handleItemDoubleClick}
                                     onContextMenu={openContextMenu}
                                     onStarToggle={toggleStar}
@@ -337,6 +339,7 @@ export default function FileGridView() {
                                 <FileCard
                                     key={file.id}
                                     file={file}
+                                    isDraggable={canDragFile(file, activeTab, driveRoleOf)}
                                     onDoubleClick={handleItemDoubleClick}
                                     onContextMenu={openContextMenu}
                                     isSelected={isSelected(file.id)}

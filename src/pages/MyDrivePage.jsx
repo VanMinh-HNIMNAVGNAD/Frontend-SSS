@@ -9,6 +9,8 @@ import PageHeader from '../components/common/PageHeader';
 import { CloudArrowUp as UploadCloud, ArrowSquareIn as FolderInput, CircleNotch as Loader2 } from '@phosphor-icons/react';
 import { collectDropEntries } from '../utils/uploadTree';
 
+const isUploadDrag = (event) => event.dataTransfer.types.includes('Files');
+
 export default function MyDrivePage() {
     const { t } = useLanguage();
   const {
@@ -34,15 +36,19 @@ export default function MyDrivePage() {
   const [isReadingDrop, setIsReadingDrop] = useState(false);
 
   const handleDragOver = (e) => {
+    if (!isUploadDrag(e)) return;
     e.preventDefault();
     e.stopPropagation();
+    e.dataTransfer.dropEffect = 'copy';
     if (!isDragging) setIsDragging(true);
   };
 
   const handleDragLeave = (e) => {
+    if (!isUploadDrag(e)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (e.currentTarget.contains(e.relatedTarget)) return;
+    const next = e.relatedTarget ?? document.elementFromPoint(e.clientX, e.clientY);
+    if (e.currentTarget.contains(next)) return;
     setIsDragging(false);
   };
 
@@ -56,6 +62,7 @@ export default function MyDrivePage() {
    * chọn một thư mục mỗi lần.
    */
   const handleDrop = async (e) => {
+    if (!isUploadDrag(e)) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
@@ -108,6 +115,7 @@ export default function MyDrivePage() {
           <Breadcrumb
             path={breadcrumb.filter((crumb) => crumb.id !== null)}
             onNavigate={(id) => openFolder({ id })}
+            allowDrop
           />
         }
         actions={clipboard?.items?.length > 0 && (

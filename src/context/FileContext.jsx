@@ -2672,17 +2672,17 @@ export function FileProvider({ children }) {
 
     const moved = toMove.length - rejected.length;
     if (moved > 0) {
-      // Như Dán, di chuyển không tự sửa `items` tại chỗ: phải làm cũ ô cache của nguồn lẫn đích
-      // trước lượt đồng bộ, nếu không trong 60 giây đầu màn hình đứng nguyên (xem `pasteItems`).
+      // Làm cũ nguồn và đích để khi mở lại sẽ tải dữ liệu mới. Đồng bộ cả khung nhìn hiện tại:
+      // người dùng có thể đã chuyển trang hoặc đang xem kết quả tìm kiếm từ nhiều thư mục con.
       staleListViewsForFolders([folderId, ...toMove.map((entry) => entry.parentId ?? null)]);
       try {
-        await fetchFiles();
+        await fetchFilesRef.current(1, { silent: true });
       } catch (syncErr) {
         console.warn('Lỗi đồng bộ danh sách sau khi di chuyển:', syncErr);
       }
     }
     return { moved, failed: rejected.length };
-  }, [fetchFiles, staleListViewsForFolders, t]);
+  }, [staleListViewsForFolders, t]);
 
   // ── Global Keyboard Shortcuts Listener ──
   useEffect(() => {

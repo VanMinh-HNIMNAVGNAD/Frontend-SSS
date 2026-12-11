@@ -9,7 +9,7 @@ import QuickCleanupModal from '../modals/QuickCleanupModal';
 import LiquidGroup from '../ui/LiquidGroup';
 import { formatBytes } from '../../utils/formatFileSize';
 import { getStorageStatus } from '../../utils/storageStatus';
-import { bounceIcon, hoverIcon, staggerIn } from '../../utils/motion';
+import { bounceIcon, staggerIn } from '../../utils/motion';
 /*
  * Icon Phosphor (20/11/2026) thay lucide ở thanh bên: lucide vẽ mỗi icon một "khối" khác nhau
  * (ổ cứng / thẻ tín dụng bẹt và rộng, nhóm người lệch phải) nên cùng hộp 20px mà cột icon NHÌN
@@ -48,7 +48,7 @@ const SIDEBAR_TAG_LIMIT = 8;
  * (nét + lòng nhạt), đang chọn = đặc, nên trạng thái đọc ra bằng ĐỘ ĐẶC chứ không bằng màu. Giọt kính
  * đang chọn cũng không ánh màu nữa — chỉ là kính trong (liquid-glass.css).
  *
- * Hoạt ảnh (anime.js, utils/motion.js): rê chuột icon nhấc nhẹ, bấm thì icon nảy kiểu thạch.
+ * Icon nảy nhẹ khi bấm.
  *
  * Khai báo ở cấp module: trước đây NavItem nằm TRONG thân Sidebar, nên mỗi lần Sidebar render
  * (FileContext đổi là đổi) React thấy một kiểu component mới và gỡ/dựng lại toàn bộ nút menu.
@@ -71,8 +71,6 @@ function NavItem({
         bounceIcon(iconRef.current);
         onSelect(id);
       }}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && hoverIcon(iconRef.current, true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && hoverIcon(iconRef.current, false)}
       title={isCollapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}
       className={`w-full flex items-center gap-4 px-4 py-2.5 short:py-2 rounded-[14px] transition-colors duration-150 text-[14px] font-medium text-left group relative cursor-pointer ${

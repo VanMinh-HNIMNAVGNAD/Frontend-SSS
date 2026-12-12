@@ -741,17 +741,16 @@ export default function UserProfileModal({ isOpen, onClose }) {
                             disabled={Boolean(savingFrame)}
                             title={locked ? `${label} · ${t('profile.frame.paidOnly')}` : label}
                             aria-pressed={selected}
-                            className={`group/frame relative flex flex-col items-center gap-1 rounded-xl px-1 pt-2.5 pb-1.5 transition ${
+                            className={`af-option relative flex flex-col items-center gap-1 rounded-xl px-1 pt-2.5 pb-1.5 transition ${
                               selected ? 'glass-active' : 'hover:bg-[var(--row-hover)]'
                             } disabled:cursor-wait`}
                           >
-                            <span className={`relative ${locked ? 'opacity-60' : ''}`}>
+                            <span className="relative">
                               <FramedAvatar
                                 src={user.avatarUrl}
                                 name={initialLetter}
                                 frame={id}
-                                size={44}
-                                still={!selected}
+                                size={48}
                               />
                               {id === null && (
                                 <Prohibit

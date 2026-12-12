@@ -1,29 +1,10 @@
-/* ── Viền ảnh đại diện (21/11/2026) — `components/ui/FramedAvatar.jsx`, danh mục ở
-   `constants/avatarFrames.js`.
-
-   Mọi kích thước tính bằng `em`: khung đặt `font-size` = cỡ ảnh (px), nên một bộ quy tắc vẽ đúng
-   từ avatar 32px trên thanh đầu trang tới 96px trong hồ sơ. Vòng viền là MỘT phần tử tròn tô
-   gradient rồi khoét ruột bằng `mask` — xoay được (viền động) mà không lệch, vì mask tròn không đổi
-   khi xoay. Ảnh lùi vào trong một khe hở mỏng (`--af-gap`) để viền không dính vào ảnh.
-
-   30/11/2026 — "viền hơi đơn điệu, như phối màu đơn giản": (1) mọi viền có thêm lớp vát khối
-   `.af__bevel` (mép trong tối, mép ngoài sáng, vệt phản chiếu) nên vòng viền trông như một ống kim
-   loại / thuỷ tinh chứ không phải một dải màu phẳng; (2) viền màu miễn phí đổi từ gradient hai điểm
-   sang gradient chéo nhiều điểm sáng–tối xen kẽ (kiểu kim loại); (3) viền trả phí vẽ bằng shader
-   (`constants/avatarFrameShaders.js`, thư viện Paper Shaders) khi avatar đang "sống".
-
-   Chuyển động chỉ dùng transform/opacity (không animate box-shadow). Tắt hết dưới
-   `prefers-reduced-motion` và chế độ kính Tiết kiệm (`html.glass-lite`). */
-
 .af {
-  --af-w: max(2px, 0.075em);
-  --af-gap: max(1.5px, 0.035em);
   position: relative;
   display: inline-block;
   width: 1em;
   height: 1em;
   flex-shrink: 0;
-  border-radius: 9999px;
+  border-radius: 50%;
   line-height: 1;
   vertical-align: middle;
 }
@@ -50,335 +31,116 @@
   display: block;
 }
 
+/* Bán kính 41 trong hệ toạ độ SVG 100 × 100. */
 .af[data-frame] .af__photo {
-  inset: calc(var(--af-w) + var(--af-gap));
-  /* Đường chân ảnh: một nét tối ngoài + một nét sáng trong, để ảnh "nằm" trong vòng chứ không dán lên. */
-  box-shadow:
-    0 0 0 max(1px, 0.012em) rgba(0, 0, 0, 0.3),
-    inset 0 0 0 max(1px, 0.012em) rgba(255, 255, 255, 0.3);
+  inset: 9%;
+  box-shadow: 0 0 0 1px #64748b44;
 }
 
-.af__ring {
+.af__art {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--af-ring, #d4d4d8);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
+  filter: drop-shadow(0 .012em .012em #17264838);
 }
 
-/* Ruột shader (AvatarShaderRing) nằm trong vòng nên bị mask khoét theo vòng. Canvas do thư viện tạo. */
-.af__ring > [data-paper-shader] {
-  border-radius: inherit;
-}
+/* Mỗi nhóm SVG chuyển động theo gốc cục bộ. Giữ transform đặt vị trí ở nhóm cha. */
+.af-orbit { animation: af-turn 4s linear infinite; }
+.af-drift { animation: af-turn 24s linear infinite; }
+.af-scan { animation: af-turn 10s linear infinite reverse; }
+.af-spark { animation: af-glint 2.8s ease-in-out infinite; }
+.af-wave { animation: af-wave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.af-echo { animation: af-echo 2.2s ease-out infinite; }
+.af-trace { animation: af-trace 2.2s ease-in-out infinite; stroke-dasharray: 100; }
+.af-current { animation: af-current 2.8s linear infinite; stroke-dasharray: 30 70; }
+.af-sway { animation: af-sway 4.6s ease-in-out alternate infinite; }
+.af-petal { animation: af-fall 3.3s ease-in-out infinite; }
+.af-fire { animation: af-fire 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+.af-ember { animation: af-rise 1.7s ease-out infinite; }
+.af-bob { animation: af-bob 3.6s ease-in-out infinite; }
+.af-crystal { animation: af-shine 3.6s ease-in-out infinite; }
+.af-bolt { animation: af-flash 3.5s ease-out infinite; }
+.af-beat { animation: af-beat 1.9s ease-in-out infinite; }
+.af-wing { animation: af-flap 1.8s ease-in-out infinite; }
 
-/* Lớp vát khối — cùng mask với vòng. Hai lớp nền: vệt phản chiếu (conic) và độ tròn của ống (radial:
-   tối ở mép trong, sáng ở mép ngoài). Không xoay: ánh sáng đứng yên dù viền quay. */
-.af__bevel {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    conic-gradient(
-      from 205deg,
-      rgba(255, 255, 255, 0) 0deg,
-      rgba(255, 255, 255, 0.7) 26deg,
-      rgba(255, 255, 255, 0) 62deg,
-      rgba(255, 255, 255, 0) 190deg,
-      rgba(255, 255, 255, 0.3) 232deg,
-      rgba(255, 255, 255, 0) 268deg
-    ),
-    radial-gradient(
-      farthest-side,
-      rgba(0, 0, 0, 0.34) calc(100% - var(--af-w)),
-      rgba(0, 0, 0, 0) calc(100% - var(--af-w) * 0.62),
-      rgba(255, 255, 255, 0) calc(100% - var(--af-w) * 0.3),
-      rgba(255, 255, 255, 0.5) calc(100% - 0.5px)
-    );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w)), #000 calc(100% - var(--af-w) + 0.6px));
-}
-
-/* Viền hoa văn có khe hở (đứt nét, chấm, kẹo, sao chổi, cyber, đôi): lớp vát sẽ lấp khe → bỏ. */
-.af[data-frame='dashed'] .af__bevel,
-.af[data-frame='dots'] .af__bevel,
-.af[data-frame='candy'] .af__bevel,
-.af[data-frame='comet'] .af__bevel,
-.af[data-frame='cyber'] .af__bevel,
-.af[data-frame='twin'] .af__bevel {
-  display: none;
-}
-
-/* Quầng sáng: một lớp riêng chỉ đổi opacity (nhịp thở của viền Neon / Lửa). */
-.af__glow {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 0.16em 0.02em var(--af-glow, transparent);
-  pointer-events: none;
-}
-
-.af__decor {
-  position: absolute;
-  pointer-events: none;
-  line-height: 0;
-  filter: drop-shadow(0 0.02em 0.03em rgba(0, 0, 0, 0.28));
-}
-
-/* ── Miễn phí ─────────────────────────────────────────────────────────── */
-/* Gradient chéo nhiều điểm sáng–tối xen kẽ (kiểu kim loại) thay cho hai điểm màu phẳng. */
-.af[data-frame='classic'] { --af-ring: conic-gradient(from 40deg, #fafafa, #a1a1aa 20%, #f4f4f5 38%, #71717a 60%, #e4e4e7 80%, #fafafa); }
-.dark .af[data-frame='classic'] { --af-ring: conic-gradient(from 40deg, #f4f4f5, #71717a 20%, #d4d4d8 38%, #52525b 60%, #e4e4e7 80%, #f4f4f5); }
-.af[data-frame='ocean'] { --af-ring: conic-gradient(from 30deg, #a5f3fc, #2563eb 22%, #67e8f9 42%, #1e40af 64%, #38bdf8 84%, #a5f3fc); }
-.af[data-frame='mint'] { --af-ring: conic-gradient(from 30deg, #d1fae5, #059669 22%, #6ee7b7 42%, #065f46 64%, #34d399 84%, #d1fae5); }
-.af[data-frame='sunset'] { --af-ring: conic-gradient(from 30deg, #fde68a, #f97316 24%, #ec4899 48%, #c026d3 66%, #fb923c 86%, #fde68a); }
-.af[data-frame='lavender'] { --af-ring: conic-gradient(from 30deg, #ede9fe, #7c3aed 22%, #c4b5fd 44%, #5b21b6 66%, #a78bfa 86%, #ede9fe); }
-.af[data-frame='rose'] { --af-ring: conic-gradient(from 30deg, #ffe4e6, #e11d48 22%, #fda4af 44%, #9f1239 66%, #fb7185 86%, #ffe4e6); }
-.af[data-frame='citrus'] { --af-ring: conic-gradient(from 30deg, #fef9c3, #f59e0b 24%, #fde047 46%, #ea580c 68%, #facc15 88%, #fef9c3); }
-.af[data-frame='mono'] { --af-ring: conic-gradient(from 45deg, #18181b 0 50%, #d4d4d8 0); }
-.dark .af[data-frame='mono'] { --af-ring: conic-gradient(from 45deg, #52525b 0 50%, #fafafa 0); }
-.af[data-frame='dashed'] { --af-ring: repeating-conic-gradient(#71717a 0 7deg, transparent 7deg 15deg); }
-.dark .af[data-frame='dashed'] { --af-ring: repeating-conic-gradient(#d4d4d8 0 7deg, transparent 7deg 15deg); }
-.af[data-frame='twin'] {
-  --af-w: max(3px, 0.1em);
-  --af-ring: radial-gradient(
-    farthest-side,
-    transparent calc(100% - var(--af-w)),
-    #14b8a6 calc(100% - var(--af-w)) calc(100% - var(--af-w) * 0.62),
-    transparent calc(100% - var(--af-w) * 0.62) calc(100% - var(--af-w) * 0.38),
-    #5eead4 calc(100% - var(--af-w) * 0.38)
-  );
-}
-
-/* Thêm 24/11/2026 — miễn phí cũng có viền động (Chấm bi, Nhịp đập, Vòng xoay). */
-.af[data-frame='forest'] { --af-ring: conic-gradient(from 30deg, #dcfce7, #16a34a 24%, #86efac 46%, #14532d 68%, #22c55e 88%, #dcfce7); }
-.af[data-frame='candy'] { --af-ring: repeating-conic-gradient(#f472b6 0 12deg, #fdf2f8 12deg 24deg); }
-.dark .af[data-frame='candy'] { --af-ring: repeating-conic-gradient(#f472b6 0 12deg, #fce7f3 12deg 24deg); }
-.af[data-frame='dots'] {
-  --af-w: max(2.5px, 0.09em);
-  --af-ring: repeating-conic-gradient(#6366f1 0 5deg, transparent 5deg 15deg);
-}
-.dark .af[data-frame='dots'] { --af-ring: repeating-conic-gradient(#a5b4fc 0 5deg, transparent 5deg 15deg); }
-.af[data-frame='pulse'] {
-  --af-ring: conic-gradient(from 30deg, #99f6e4, #0d9488 30%, #5eead4 55%, #0f766e 80%, #99f6e4);
-  --af-glow: rgba(20, 184, 166, 0.8);
-}
-.af[data-frame='spinner'] { --af-ring: conic-gradient(#e4e4e7 0 30%, #93c5fd 55%, #2563eb); }
-.dark .af[data-frame='spinner'] { --af-ring: conic-gradient(#3f3f46 0 30%, #60a5fa 55%, #bfdbfe); }
-
-/* ── Trả phí ──────────────────────────────────────────────────────────── */
-.af[data-frame='aurora'] {
-  --af-w: max(2.5px, 0.085em);
-  --af-ring: conic-gradient(#22d3ee, #818cf8, #e879f9, #f472b6, #34d399, #22d3ee);
-  --af-glow: rgba(129, 140, 248, 0.45);
-}
-.af[data-frame='neon'] {
-  --af-ring: linear-gradient(#67e8f9, #22d3ee);
-  --af-glow: rgba(34, 211, 238, 0.85);
-}
-.af[data-frame='gold'] {
-  --af-w: max(3px, 0.09em);
-  --af-ring: conic-gradient(#fde68a, #d97706, #fef3c7, #b45309, #fcd34d, #fffbeb, #d97706, #fde68a);
-  --af-glow: rgba(245, 158, 11, 0.35);
-}
-.af[data-frame='galaxy'] {
-  --af-w: max(3px, 0.09em);
-  --af-ring: conic-gradient(#2e1065, #7c3aed, #db2777, #312e81, #a855f7, #2e1065);
-  --af-glow: rgba(168, 85, 247, 0.4);
-}
-.af[data-frame='sakura'] {
-  --af-ring: linear-gradient(135deg, #fce7f3, #f9a8d4 45%, #ec4899);
-  --af-glow: rgba(244, 114, 182, 0.35);
-}
-.af[data-frame='flame'] {
-  --af-w: max(3px, 0.09em);
-  --af-ring: conic-gradient(#ef4444, #f97316, #facc15, #f97316, #dc2626, #fb923c, #ef4444);
-  --af-glow: rgba(249, 115, 22, 0.7);
-}
-.af[data-frame='diamond'] {
-  --af-w: max(3px, 0.09em);
-  --af-ring: conic-gradient(#e0f2fe, #c4b5fd, #ffffff, #fbcfe8, #bae6fd, #ffffff, #ddd6fe, #e0f2fe);
-  --af-glow: rgba(186, 230, 253, 0.75);
-}
-.dark .af[data-frame='diamond'] { --af-glow: rgba(224, 242, 254, 0.5); }
-.af[data-frame='rainbow'] {
-  --af-ring: conic-gradient(#ef4444, #f97316, #facc15, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444);
-}
-
-/* Thêm 24/11/2026. Sao chổi có thêm "đầu sao" (`::before` xoay cùng nhịp với vòng); Cyber có vòng
-   trong quay ngược (`::after`, vòng ngoài khi đó chỉ chiếm nửa ngoài của bề dày viền). */
-.af[data-frame='comet'] {
-  --af-w: max(3px, 0.09em);
-  --af-ring: conic-gradient(transparent 0 50%, rgba(251, 191, 36, 0.15) 65%, #fbbf24 92%, #fffbeb);
-  --af-glow: rgba(251, 191, 36, 0.4);
-}
-.af[data-frame='comet']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    circle at 50% calc(var(--af-w) / 2),
-    #fff 0 calc(var(--af-w) * 0.62),
-    rgba(253, 230, 138, 0.7) calc(var(--af-w) * 0.7),
-    transparent calc(var(--af-w) * 1.3)
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-.af[data-frame='frost'] {
-  --af-w: max(2.5px, 0.085em);
-  --af-ring: conic-gradient(#f0f9ff, #7dd3fc, #0ea5e9, #e0f2fe, #bae6fd, #38bdf8, #f0f9ff);
-  --af-glow: rgba(125, 211, 252, 0.6);
-}
-.af[data-frame='thunder'] {
-  --af-w: max(2.5px, 0.085em);
-  --af-ring: conic-gradient(#facc15, #a855f7, #fde047, #6366f1, #facc15, #c084fc, #facc15);
-  --af-glow: rgba(168, 85, 247, 0.85);
-}
-.af[data-frame='heart'] {
-  --af-ring: linear-gradient(135deg, #fecdd3, #f43f5e 55%, #be123c);
-  --af-glow: rgba(244, 63, 94, 0.7);
-}
-.af[data-frame='cyber'] {
-  --af-w: max(4px, 0.12em);
-  --af-ring: repeating-conic-gradient(#22d3ee 0 22deg, transparent 22deg 30deg, #f0abfc 30deg 40deg, transparent 40deg 60deg);
-  --af-glow: rgba(34, 211, 238, 0.45);
-}
-.af[data-frame='cyber'] .af__ring {
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w) * 0.45), #000 calc(100% - var(--af-w) * 0.45 + 0.6px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--af-w) * 0.45), #000 calc(100% - var(--af-w) * 0.45 + 0.6px));
-}
-.af[data-frame='cyber']::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: repeating-conic-gradient(#a3e635 0 8deg, transparent 8deg 20deg);
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - var(--af-w)),
-    #000 calc(100% - var(--af-w) + 0.6px) calc(100% - var(--af-w) * 0.62),
-    transparent calc(100% - var(--af-w) * 0.62 + 0.6px)
-  );
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - var(--af-w)),
-    #000 calc(100% - var(--af-w) + 0.6px) calc(100% - var(--af-w) * 0.62),
-    transparent calc(100% - var(--af-w) * 0.62 + 0.6px)
-  );
-  pointer-events: none;
-}
-.af[data-frame='sun'] {
-  --af-w: max(3px, 0.09em);
-  --af-ring: repeating-conic-gradient(#fbbf24 0 10deg, #f97316 10deg 20deg);
-  --af-glow: rgba(251, 146, 60, 0.5);
-}
-.af[data-frame='moon'] {
-  --af-ring: conic-gradient(#1e1b4b, #4338ca, #a5b4fc, #e0e7ff, #6366f1, #1e1b4b);
-  --af-glow: rgba(99, 102, 241, 0.45);
-}
-.af[data-frame='butterfly'] {
-  --af-ring: conic-gradient(#a78bfa, #f472b6, #38bdf8, #34d399, #a78bfa);
-  --af-glow: rgba(244, 114, 182, 0.35);
-}
-
-/* Chuyển động — chậm, chỉ transform/opacity. */
-.af[data-frame='aurora'] .af__ring { animation: af-spin 9s linear infinite; }
-.af[data-frame='gold'] .af__ring { animation: af-spin 14s linear infinite; }
-.af[data-frame='galaxy'] .af__ring { animation: af-spin 18s linear infinite reverse; }
-.af[data-frame='flame'] .af__ring { animation: af-spin 4s linear infinite; }
-.af[data-frame='diamond'] .af__ring { animation: af-spin 11s linear infinite; }
-.af[data-frame='rainbow'] .af__ring { animation: af-spin 7s linear infinite; }
-.af[data-frame='neon'] .af__glow { animation: af-breathe 2.6s ease-in-out infinite; }
-.af[data-frame='flame'] .af__glow { animation: af-breathe 1.6s ease-in-out infinite; }
-.af__decor.is-twinkle { animation: af-twinkle 2.4s ease-in-out infinite; }
-.af__decor.is-twinkle.is-late { animation-delay: 1.2s; }
-.af__decor.is-sway { animation: af-sway 3.2s ease-in-out infinite; }
-.af[data-frame='dots'] .af__ring { animation: af-spin 20s linear infinite; }
-.af[data-frame='pulse'] .af__glow { animation: af-breathe 2s ease-in-out infinite; }
-.af[data-frame='spinner'] .af__ring { animation: af-spin 2.4s linear infinite; }
-.af[data-frame='comet'] .af__ring,
-.af[data-frame='comet']::before { animation: af-spin 2.2s linear infinite; }
-.af[data-frame='frost'] .af__ring { animation: af-spin 16s linear infinite; }
-.af[data-frame='thunder'] .af__ring { animation: af-spin 5s linear infinite; }
-.af[data-frame='thunder'] .af__glow { animation: af-flicker 3.4s linear infinite; }
-.af[data-frame='heart'] .af__glow { animation: af-beat-glow 1.3s ease-in-out infinite; }
-.af[data-frame='cyber'] .af__ring { animation: af-spin 6s linear infinite; }
-.af[data-frame='cyber']::after { animation: af-spin 4s linear infinite reverse; }
-.af[data-frame='sun'] .af__ring { animation: af-spin 20s linear infinite; }
-.af[data-frame='moon'] .af__ring { animation: af-spin 24s linear infinite; }
-.af[data-frame='butterfly'] .af__ring { animation: af-spin 10s linear infinite; }
-.af[data-shader] .af__ring { animation: none; }
-.af__decor.is-beat { animation: af-beat 1.3s ease-in-out infinite; }
-.af__decor.is-flicker { animation: af-flicker 3.4s linear infinite; }
-.af__decor.is-flutter { animation: af-flutter 0.9s ease-in-out infinite; }
-.af__decor.is-turn { animation: af-spin 12s linear infinite; }
-.af__decor.is-float { animation: af-float 3s ease-in-out infinite; }
-
-@keyframes af-spin {
+@keyframes af-turn {
   to { transform: rotate(1turn); }
 }
-@keyframes af-breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+@keyframes af-glint {
+  0%, 65%, 100% { transform: scale(.68); opacity: .7; }
+  32% { transform: scale(1.16) rotate(12deg); opacity: 1; }
 }
-@keyframes af-twinkle {
-  0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
-  50% { opacity: 0.35; transform: scale(0.7) rotate(25deg); }
+@keyframes af-wave {
+  0%, 30%, 100% { transform: scale(.82); }
+  15% { transform: scale(1.38); }
+}
+@keyframes af-echo {
+  from { opacity: 1; transform: scale(.96); }
+  75%, to { opacity: 0; transform: scale(1.24); }
+}
+@keyframes af-trace {
+  0% { stroke-dashoffset: 100; }
+  48%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes af-current {
+  to { stroke-dashoffset: -100; }
 }
 @keyframes af-sway {
-  0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(10deg); }
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(16deg); }
 }
-/* Tim đập hai nhịp rồi nghỉ. */
+@keyframes af-fall {
+  0% { opacity: 0; transform: translate(-5px,-7px) rotate(-45deg); }
+  28%, 65% { opacity: 1; }
+  52% { transform: translate(4px,0) rotate(30deg); }
+  100% { opacity: 0; transform: translate(1px,10px) rotate(115deg); }
+}
+@keyframes af-fire {
+  0%, 100% { transform: scaleY(.95); }
+  30% { transform: scaleY(1.09) skewX(3deg); }
+  60% { transform: scaleY(.9) skewX(-2deg); }
+  80% { transform: scaleY(1.02); }
+}
+@keyframes af-rise {
+  0% { opacity: 0; transform: translate(6px,9px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-7px,-12px); }
+}
+@keyframes af-bob {
+  0%, 100% { transform: translateY(1.5px); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes af-shine {
+  0%, 30%, 100% { transform: scale(.96); opacity: .85; }
+  15% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes af-flash {
+  0%, 62%, 80%, 100% { opacity: .15; }
+  66%, 72% { opacity: 1; }
+  69% { opacity: .5; }
+}
 @keyframes af-beat {
-  0%, 40%, 100% { transform: scale(1); }
-  12% { transform: scale(1.22); }
-  26% { transform: scale(1.1); }
+  0%, 28%, 55%, 100% { transform: scale(1); }
+  15% { transform: scale(1.17); }
+  39% { transform: scale(1.09); }
 }
-@keyframes af-beat-glow {
-  0%, 40%, 100% { opacity: 0.45; }
-  12% { opacity: 1; }
-  26% { opacity: 0.8; }
-}
-/* Chớp kiểu tia sét: lặng phần lớn thời gian, chớp hai cái thật nhanh. */
-@keyframes af-flicker {
-  0%, 60%, 68%, 100% { opacity: 0.5; }
-  62%, 66% { opacity: 1; }
-  64% { opacity: 0.2; }
-}
-/* Cánh bướm vỗ: bóp ngang + nhấp nhô. */
-@keyframes af-flutter {
-  0%, 100% { transform: scaleX(1) translateY(0); }
-  50% { transform: scaleX(0.55) translateY(-0.03em); }
-}
-@keyframes af-float {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-0.05em) rotate(6deg); }
+@keyframes af-flap {
+  0%, 36%, 71%, 100% { transform: scaleX(1); }
+  18% { transform: scaleX(.38); }
+  52% { transform: scaleX(.58); }
 }
 
-.af.is-static .af__ring,
-.af.is-static .af__glow,
-.af.is-static .af__decor,
-.af.is-static::before,
-.af.is-static::after,
-.glass-lite .af .af__ring,
-.glass-lite .af .af__glow,
-.glass-lite .af .af__decor,
-.glass-lite .af::before,
-.glass-lite .af::after {
+/* Lưới chỉ chạy mẫu đang chọn hoặc được xem thử. Khi tắt hiệu ứng, dùng bản vẽ gốc. */
+.af-option[aria-pressed="false"]:not(:hover, :focus-visible, :active) .af__art *,
+.af.is-static .af__art *,
+.glass-lite .af__art * {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .af .af__ring,
-  .af .af__glow,
-  .af .af__decor,
-  .af::before,
-  .af::after {
-    animation: none;
-  }
+  .af .af__art * { animation: none; }
 }

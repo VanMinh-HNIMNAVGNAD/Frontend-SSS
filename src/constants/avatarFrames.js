@@ -1,8 +1,8 @@
 /**
  * Viền ảnh đại diện (21/11/2026). Id phải khớp `backend/src/users/avatar-frames.ts` — backend chỉ
  * nhận id có trong danh sách và chặn viền `paid` với người chưa có gói trả phí.
- * Hình vẽ của từng viền nằm ở `styles/avatar-frames.css` (`.af[data-frame='<id>']`), đồ trang trí
- * (vương miện, cánh hoa…) ở `components/ui/FramedAvatar.jsx`. Tên hiển thị: `avatarFrame.name.<id>`.
+ * Hình vẽ SVG nằm ở components/ui/frames, chuyển động ở styles/avatar-frames.css.
+ * Tên hiển thị: profile.frame.name.<id>.
  */
 export const FREE_AVATAR_FRAMES = [
   'classic',

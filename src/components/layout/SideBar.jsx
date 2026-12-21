@@ -1,21 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTags } from '../../context/TagsContext';
 import { DEFAULT_TAG_COLOR } from '../../constants/tags';
 import NewButton from './NewButton';
-import QuickCleanupModal from '../modals/QuickCleanupModal';
-import LiquidGroup from '../ui/LiquidGroup';
+import LazyPanel from '../common/LazyPanel';
 import { formatBytes } from '../../utils/formatFileSize';
 import { getStorageStatus } from '../../utils/storageStatus';
-import { bounceIcon, staggerIn } from '../../utils/motion';
-/*
- * Icon Phosphor (20/11/2026) thay lucide ở thanh bên: lucide vẽ mỗi icon một "khối" khác nhau
- * (ổ cứng / thẻ tín dụng bẹt và rộng, nhóm người lệch phải) nên cùng hộp 20px mà cột icon NHÌN
- * vẫn so le. Phosphor cân thị giác trên cùng lưới 256 và có sẵn kiểu hai tông (`duotone`) lẫn
- * kiểu đặc (`fill`) — đúng hai trạng thái thường / đang chọn mà thanh bên cần.
- */
 import {
   House,
   HardDrives,
@@ -30,87 +22,53 @@ import {
   Cloud,
   Tag,
   SlidersHorizontal,
+  X,
 } from '@phosphor-icons/react';
 
-/** Cạnh của mọi icon thanh bên. Phosphor chừa lề trong khung nhiều hơn lucide nên 22px ≈ 20px cũ. */
-const NAV_ICON_SIZE = 22;
+const QuickCleanupModal = lazy(() => import('../modals/QuickCleanupModal'));
+
+const NAV_ICON_SIZE = 20;
 
 /** Thanh bên hiện chừng này nhãn đầu (theo tên) — còn lại xem/sửa trong hộp quản lý. */
 const SIDEBAR_TAG_LIMIT = 8;
 
-/**
- * Một mục menu của thanh bên. Nền "đang chọn" KHÔNG nằm ở đây: giọt kính đang chọn do
- * <LiquidGroup> bọc ngoài vẽ, nối với mục qua `data-liquid-key`. Mục chỉ còn đổi màu chữ/icon
- * (rê chuột cũng chỉ đổi màu, không có nền).
- *
- * Đơn sắc đen/trắng (30/11/2026 — "icon bên sidebar màu mè quá, cho về trắng đen, tương phản rõ"; đảo
- * lại bản màu 20/11): icon luôn màu mực (`--ink`) — đen ở bản Sáng, trắng ở bản Tối. Thường = hai tông
- * (nét + lòng nhạt), đang chọn = đặc, nên trạng thái đọc ra bằng ĐỘ ĐẶC chứ không bằng màu. Giọt kính
- * đang chọn cũng không ánh màu nữa — chỉ là kính trong (liquid-glass.css).
- *
- * Icon nảy nhẹ khi bấm.
- *
- * Khai báo ở cấp module: trước đây NavItem nằm TRONG thân Sidebar, nên mỗi lần Sidebar render
- * (FileContext đổi là đổi) React thấy một kiểu component mới và gỡ/dựng lại toàn bộ nút menu.
- */
-function NavItem({
-  id,
-  label,
-  icon: Icon,
-  badge,
-  isActive,
-  isCollapsed,
-  onSelect,
-}) {
-  const iconRef = useRef(null);
+function NavItem({ id, label, icon: Icon, badge, isActive, isCollapsed, onSelect }) {
   return (
     <button
       type="button"
-      data-liquid-key={id}
-      onClick={() => {
-        bounceIcon(iconRef.current);
-        onSelect(id);
-      }}
+      onClick={() => onSelect(id)}
       title={isCollapsed ? label : undefined}
+      aria-label={label}
       aria-current={isActive ? 'page' : undefined}
-      className={`w-full flex items-center gap-4 px-4 py-2.5 short:py-2 rounded-[14px] transition-colors duration-150 text-[14px] font-medium text-left group relative cursor-pointer ${
-        isCollapsed ? 'justify-center px-0 py-3 short:py-2.5' : 'justify-start'
-      } ${isActive ? 'text-[var(--ink)] font-semibold' : 'text-[var(--ink)]/85 hover:text-[var(--ink)]'}`}
+      className="nav-item"
     >
-      <span ref={iconRef} data-nav-icon="" className="shrink-0 inline-flex w-[22px] h-[22px] items-center justify-center">
-        <Icon className={`nav-icon ${isActive ? '' : 'is-idle'}`} size={NAV_ICON_SIZE} weight={isActive ? 'fill' : 'duotone'} />
-      </span>
-
+      <Icon size={NAV_ICON_SIZE} weight={isActive ? 'fill' : 'regular'} className="shrink-0" />
       {!isCollapsed && <span className="truncate flex-1">{label}</span>}
-
-      {!isCollapsed && badge > 0 && (
-        <span className="text-xs font-medium tabular-nums text-[var(--ink-subtle)]">{badge}</span>
-      )}
-
-      {isCollapsed && badge > 0 && (
-        <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[var(--hue-red)] ring-2 ring-white/80 dark:ring-[#2a2a2e]" />
-      )}
+      {badge > 0 && (isCollapsed ? (
+        <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[var(--hue-red)]" />
+      ) : (
+        <span className="text-xs tabular-nums">{badge}</span>
+      ))}
     </button>
   );
 }
 
-export default function Sidebar() {
-  const { activeTab, setActiveTab, isSidebarCollapsed, toggleSidebar, storageInfo, items, currentTagId } = useFiles();
+export default function Sidebar({ isSidebarCollapsed, drawerOpen, closeDrawer }) {
+  const { activeTab, setActiveTab, storageInfo, items, currentTagId } = useFiles();
   // Nhãn riêng của người dùng (##91) — `null` khi ngoài TagsProvider.
   const tagsCtx = useTags();
   const navigate = useNavigate();
   const tags = tagsCtx?.tags ?? [];
   const [isCleanupOpen, setIsCleanupOpen] = useState(false);
-  const asideRef = useRef(null);
+  const closeRef = useRef(null);
 
-  // Lần đầu dựng thanh bên: icon bật ra lần lượt từ trên xuống (anime.js) — chỉ một lần mỗi lần
-  // tải trang, không lặp lại khi đổi trang.
   useEffect(() => {
-    staggerIn(asideRef.current?.querySelectorAll('[data-nav-icon]'));
-  }, []);
+    if (!drawerOpen) return;
+    const previous = document.activeElement;
+    closeRef.current?.focus();
+    return () => previous?.focus();
+  }, [drawerOpen]);
 
-  // Nhãn menu và khối bộ nhớ lấy qua t() — NavItem ở dưới nằm trong cùng
-  // component nên dùng được t() qua closure, không cần truyền prop
   const { t } = useLanguage();
 
   // Counts for badges
@@ -121,14 +79,10 @@ export default function Sidebar() {
   // gói, đang dùng 600% hạn mức Miễn phí, trước đây chỉ đọc được "Gần đầy!".
   const storageStatus = getStorageStatus(storageInfo.usedBytes, storageInfo.limitBytes);
 
-  // Màu thanh theo MỨC chứ không theo con số: bình thường là thanh xám (dải cầu vồng xanh → ngọc →
-  // lục cũ không nói thêm gì); gần đầy chuyển hổ phách dịu, đầy / vượt mức là đỏ — không tải lên
-  // được nữa. Chỉ hai mức cuối mới được phép có màu.
   const getProgressBarColor = (level) => {
     if (level === 'over' || level === 'full') return 'bg-[var(--tone-danger)]';
     if (level === 'almostFull' || level === 'warning') return 'bg-[var(--tone-warn)]';
-    // Bình thường: thanh mực đặc (đen / trắng theo giao diện) — đơn sắc như icon.
-    return 'bg-[var(--ink)]';
+    return 'bg-[var(--accent)]';
   };
 
   const storageBadge = {
@@ -138,48 +92,41 @@ export default function Sidebar() {
     warning: { labelKey: 'sidebar.storage.warning', tone: 'text-[var(--tone-warn)] bg-[var(--tone-warn-soft)]' },
   }[storageStatus.level];
 
-  // Ba thứ mọi NavItem đều cần — gom lại để mỗi dòng bên dưới chỉ còn phần riêng của nó.
-  const navProps = (id) => ({ id, isActive: activeTab === id, isCollapsed: isSidebarCollapsed, onSelect: setActiveTab });
-
-  // Khoá của viên kính "đang chọn": trang Nhãn thì là nhãn đang mở, còn lại là tab.
-  const activeNavKey = activeTab === 'tags' ? `tag:${currentTagId}` : activeTab;
+  const selectTab = (id) => {
+    closeDrawer();
+    setActiveTab(id);
+  };
+  const manageTags = () => {
+    closeDrawer();
+    tagsCtx.openManager();
+  };
+  const navProps = (id) => ({ id, isActive: activeTab === id, isCollapsed: isSidebarCollapsed, onSelect: selectTab });
 
   return (
     <>
-      {/* Mobile Backdrop */}
-      {!isSidebarCollapsed && (
-        <div 
-          className="lg:hidden fixed inset-0 glass-overlay z-40 transition-opacity animate-fade-in"
-          onClick={() => toggleSidebar()} 
-        />
-      )}
-      {/* Kiểu Google Drive (20/11/2026): máy tính thì thanh bên KHÔNG có khung — đứng thẳng trên nền
-          trang như header; điện thoại là ngăn kéo đè lên nội dung nên là tấm đặc màu nền trang có
-          bóng đổ. */}
+      {drawerOpen && <div className="fixed inset-0 modal-overlay z-40 lg:hidden" onClick={closeDrawer} />}
       <aside
-        ref={asideRef}
-        className={`bg-[var(--shell-drawer)] shadow-[var(--glass-shadow-pop)] lg:bg-transparent lg:shadow-none rounded-[26px] lg:rounded-none flex flex-col pt-3 short:pt-2 select-none transition-all duration-300 ease-in-out shrink-0
-          fixed lg:relative z-50 lg:z-0 top-2 bottom-2 left-2 lg:top-auto lg:bottom-auto lg:left-auto lg:my-1 lg:ml-1
-          ${isSidebarCollapsed ? '-translate-x-[110%] lg:translate-x-0 lg:w-20 px-2' : 'translate-x-0 w-76 max-w-[calc(100vw-1rem)] px-3'}
+        id="drive-sidebar"
+        aria-label={t('mobileNav.aria')}
+        className={`fixed inset-y-0 left-0 z-50 lg:static lg:z-auto lg:flex flex-col shrink-0 bg-[var(--app-sidebar)] border-r border-divider select-none
+          ${drawerOpen ? 'flex' : 'hidden'}
+          ${isSidebarCollapsed ? 'w-[72px] is-collapsed' : 'w-72 max-w-[calc(100vw-2rem)] lg:w-64'}
         `}
       >
-
-        {/* Rộng 304px cả điện thoại lẫn desktop: nhãn dài nhất ("cloudSSS được chia sẻ với
-            tôi") in đậm lúc đang chọn cần ~198px, bản 256px cũ chỉ cho 159px nên bị cắt
-            thành "...". Thêm mục mới thì đo lại, đừng để nhãn nào phải cắt. */}
-        {/* NÚT + MỚI */}
-        {/* Không thụt lề: dấu + của nút phải đứng đúng cột icon của các mục bên dưới (NewButton.jsx). */}
-        <div className={`mb-5 short:mb-2.5 flex ${isSidebarCollapsed ? 'justify-center' : 'justify-start'}`}>
+        <div className="flex items-center h-16 shrink-0 gap-2 px-4 border-b border-divider">
           <NewButton isCollapsed={isSidebarCollapsed} />
+          <button
+            type="button"
+            ref={closeRef}
+            onClick={closeDrawer}
+            aria-label={t('common.close')}
+            className="toolbar-button lg:hidden"
+          >
+            <X size={20} />
+          </button>
         </div>
 
-        {/* DANH SÁCH MENU SIDEBAR
-            `short:` thu mật độ ở màn thấp (xem src/index.css) để cả menu nằm gọn ở
-            zoom 100% trên laptop 768px/720px. `overflow-y-auto` chỉ còn là lưới an
-            toàn cho màn thấp hơn nữa.
-            LiquidGroup: giọt kính "đang chọn" nhảy giữa các mục khi đổi trang
-            (components/ui/LiquidGroup.jsx). */}
-        <LiquidGroup as="nav" activeKey={activeNavKey} glassy className="flex-1 overflow-y-auto space-y-1 short:space-y-0.5 pr-1 custom-scrollbar">
+        <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 short:py-1.5 space-y-1 short:space-y-0.5">
           <NavItem {...navProps('home')} label={t('nav.home')} icon={House} />
           <NavItem {...navProps('my-drive')} label={t('nav.myDrive')} icon={HardDrives} />
           <NavItem {...navProps('shared-drives')} label={t('nav.sharedDrives')} icon={FolderSimpleUser} />
@@ -189,13 +136,13 @@ export default function Sidebar() {
 
           {/* NHÃN (##91) — mỗi nhãn mở trang "Nhãn" của nó: mọi mục gắn nhãn đó, ở bất cứ đâu. */}
           {tagsCtx && (
-            <div className="pt-2 short:pt-1">
+            <div className="mt-3 pt-3 short:mt-2 short:pt-2 border-t border-divider">
               {!isSidebarCollapsed && (
-                <div className="flex items-center justify-between pl-4 pr-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)]">
+                <div className="flex items-center justify-between pl-3 pr-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)]">
                   <span title={t('tags.page.about')}>{t('tags.sidebar.title')}</span>
                   <button
                     type="button"
-                    onClick={tagsCtx.openManager}
+                    onClick={manageTags}
                     title={t('tags.menu.manage')}
                     aria-label={t('tags.menu.manage')}
                     className="p-1 rounded-full normal-case text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer"
@@ -207,12 +154,10 @@ export default function Sidebar() {
               {tags.length === 0 ? (
                 <button
                   type="button"
-                  data-liquid-key="tags:create"
-                  onClick={tagsCtx.openManager}
-                  title={isSidebarCollapsed ? t('tags.sidebar.create') : undefined}
-                  className={`w-full flex items-center gap-4 px-4 py-2 short:py-1.5 rounded-[14px] text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] text-left cursor-pointer ${
-                    isSidebarCollapsed ? 'justify-center px-0' : ''
-                  }`}
+                  onClick={manageTags}
+                  title={t('tags.sidebar.create')}
+                  aria-label={t('tags.sidebar.create')}
+                  className="nav-item"
                 >
                   <Tag size={NAV_ICON_SIZE} weight="duotone" className="shrink-0 text-[var(--ink)]" />
                   {!isSidebarCollapsed && <span className="truncate">{t('tags.sidebar.create')}</span>}
@@ -225,19 +170,20 @@ export default function Sidebar() {
                     <button
                       key={tag.id}
                       type="button"
-                      data-liquid-key={`tag:${tag.id}`}
-                      onClick={() => navigate(`/app/tags/${tag.id}`)}
-                      title={isSidebarCollapsed ? tag.name : undefined}
+                      onClick={() => {
+                        closeDrawer();
+                        navigate(`/app/tags/${tag.id}`);
+                      }}
+                      title={tag.name}
+                      aria-label={tag.name}
                       aria-current={active ? 'page' : undefined}
-                      className={`w-full flex items-center gap-4 px-4 py-2 short:py-1.5 rounded-[14px] transition-colors duration-150 text-[14px] font-medium text-left cursor-pointer ${
-                        isSidebarCollapsed ? 'justify-center px-0' : ''
-                      } ${active ? 'text-[var(--ink)] font-semibold' : 'text-[var(--ink)]/85'}`}
+                      className="nav-item"
                     >
                       {/* Màu của nhãn là một chấm tròn trong ô icon (như thẻ màu ở Finder) thay cho
                           cả một icon thẻ treo tô màu — bốn năm nhãn là bốn năm mảng màu trên thanh bên. */}
-                      <span className="w-[22px] h-[22px] shrink-0 flex items-center justify-center">
+                      <span className="w-5 h-5 shrink-0 flex items-center justify-center">
                         <span
-                          className={`rounded-full ring-2 ring-white/80 dark:ring-white/10 ${active ? 'w-3 h-3' : 'w-2.5 h-2.5'}`}
+                          className={`rounded-full ${active ? 'w-3 h-3' : 'w-2.5 h-2.5'}`}
                           style={{ backgroundColor: color }}
                         />
                       </span>
@@ -252,8 +198,8 @@ export default function Sidebar() {
               {!isSidebarCollapsed && tags.length > SIDEBAR_TAG_LIMIT && (
                 <button
                   type="button"
-                  onClick={tagsCtx.openManager}
-                  className="w-full pl-[3.25rem] pr-4 py-1.5 text-left text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
+                  onClick={manageTags}
+                  className="w-full pl-11 pr-4 py-1.5 text-left text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] hover:underline cursor-pointer"
                 >
                   {t('tags.sidebar.more', { count: tags.length - SIDEBAR_TAG_LIMIT })}
                 </button>
@@ -261,23 +207,19 @@ export default function Sidebar() {
             </div>
           )}
 
-          <div className="my-2 short:my-1 mx-2 border-t border-glass-divider" />
-
+          <div className="my-3 short:my-2 border-t border-divider" />
+          <NavItem {...navProps('backups')} label={t('nav.backups')} icon={Archive} />
           <NavItem {...navProps('spam')} label={t('nav.spam')} icon={ShieldWarning} badge={spamCount} />
           <NavItem {...navProps('trash')} label={t('nav.trash')} icon={Trash} badge={trashCount} />
-          <NavItem {...navProps('backups')} label={t('nav.backups')} icon={Archive} />
-
-          <div className="my-2 short:my-1 mx-2 border-t border-glass-divider" />
-
           <NavItem {...navProps('billing')} label={t('nav.billing')} icon={CreditCard} />
-        </LiquidGroup>
+        </nav>
 
-        {/* KHỐI THANH LƯU TRỮ DYNAMIC COLOR */}
-        <div className="mt-auto pt-3 pb-3 short:pt-2 short:pb-2">
+        <div className="border-t border-divider shrink-0 px-3 py-3 short:py-2 max-h-[42dvh] overflow-y-auto">
           {isSidebarCollapsed ? (
-            <div
-              onClick={() => setActiveTab('billing')}
-              className="flex flex-col items-center justify-center cursor-pointer p-2 rounded-2xl transition-colors"
+            <button
+              type="button"
+              onClick={() => selectTab('billing')}
+              className="w-full flex flex-col items-center justify-center cursor-pointer p-1 rounded-lg hover:bg-[var(--nav-hover)]"
               title={t('sidebar.storage.tooltip', {
                 used: storageInfo.usedGB,
                 total: storageInfo.totalGB,
@@ -298,27 +240,29 @@ export default function Sidebar() {
               >
                 {storageStatus.percent}%
               </span>
-            </div>
+            </button>
           ) : (
-            <div className="px-3 py-2.5 glass-soft rounded-[20px]">
-              <div className="flex items-center justify-between mb-2 text-xs font-semibold text-[var(--ink)]">
+            <div className="px-2 py-1">
+              <div className="flex items-center justify-between mb-2 text-[13px] font-semibold text-[var(--ink)]">
                 <div className="flex items-center gap-2">
                   <Cloud size={17} weight="duotone" className="text-[var(--ink)]" />
                   <span>{t('sidebar.storage.title')}</span>
                 </div>
                 {/* Nhãn cảnh báo theo mức: "Đã đầy!" khi dùng ≥ hạn mức (kể cả vượt xa sau khi
                     gói hết hạn) — trước ##87 mọi mức ≥ 90% đều là "Gần đầy!". */}
-                {storageBadge && (
+                {storageBadge ? (
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${storageBadge.tone}`}>
                     {t(storageBadge.labelKey)}
                   </span>
+                ) : (
+                  <span className="tabular-nums text-xs">{storageStatus.percent}%</span>
                 )}
               </div>
 
               {/* Dynamic Color Progress Bar */}
-              <div className="w-full bg-black/[0.07] dark:bg-white/10 rounded-full h-1.5 mb-2 overflow-hidden">
+              <div className="w-full bg-[var(--app-border)] rounded-full h-1.5 mb-2 overflow-hidden">
                 <div
-                  className={`${getProgressBarColor(storageStatus.level)} h-full rounded-full transition-all duration-500`}
+                  className={`${getProgressBarColor(storageStatus.level)} h-full rounded-full`}
                   style={{ width: `${storageStatus.barPercent}%` }}
                 />
               </div>
@@ -346,14 +290,14 @@ export default function Sidebar() {
               {/* Action Buttons: Mua thêm & Quick Cleanup */}
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setActiveTab('billing')}
-                  className="flex-1 py-1.5 px-2 rounded-full text-xs font-semibold btn-accent hover:brightness-105 transition truncate cursor-pointer"
+                  onClick={() => selectTab('billing')}
+                  className="flex-1 py-2 px-2 rounded-lg text-xs font-semibold bg-[var(--row-selected)] text-[var(--selected-ink)] hover:underline truncate cursor-pointer"
                 >
                   {t('sidebar.storage.buy')}
                 </button>
                 <button
-                  onClick={() => setIsCleanupOpen(true)}
-                  className="py-1.5 px-3 glass-soft text-[var(--ink)] rounded-full text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                  onClick={() => { closeDrawer(); setIsCleanupOpen(true); }}
+                  className="py-2 px-3 border border-[var(--control-border)] hover:bg-[var(--nav-hover)] text-[var(--ink)] rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer"
                   title={t('sidebar.storage.cleanupTitle')}
                 >
                   {t('sidebar.storage.cleanup')}
@@ -365,7 +309,7 @@ export default function Sidebar() {
       </aside>
 
       {/* Quick Cleanup Modal */}
-      <QuickCleanupModal isOpen={isCleanupOpen} onClose={() => setIsCleanupOpen(false)} />
+      <LazyPanel component={QuickCleanupModal} isOpen={isCleanupOpen} onClose={() => setIsCleanupOpen(false)} />
     </>
   );
 }

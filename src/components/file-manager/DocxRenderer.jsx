@@ -121,7 +121,7 @@ export default function DocxRenderer({ url, onDownload }) {
 
       {status === 'error' && (
         <div className="flex flex-col items-center justify-center gap-3 p-6 text-center max-w-md mx-auto">
-          <p className="text-sm text-red-300 font-medium">{message}</p>
+          <p className="max-w-full wrap-anywhere text-sm text-red-300 font-medium">{message}</p>
           {onDownload && (
             <button
               onClick={onDownload}

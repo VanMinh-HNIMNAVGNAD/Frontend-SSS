@@ -23,7 +23,7 @@ function Avatar({ author }) {
     );
   }
   return (
-    <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center bg-gradient-to-br from-zinc-400 to-zinc-600 text-white text-sm font-semibold uppercase">
+    <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center bg-[var(--avatar)] text-white text-sm font-semibold uppercase">
       {name.trim().charAt(0)}
     </span>
   );
@@ -113,15 +113,13 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
 
   return (
     <aside
-      // Kính tối nổi trên "phòng tối" của trình xem (`glass-dark`, index.css). Chỗ gọi phải định
-      // vị cột (absolute / relative) để lớp blur `::before` phủ đúng khung — xem FilePreviewModal.
-      className={`flex flex-col glass-dark bg-[rgba(36,36,40,0.78)]! text-white border-white/10 ${className}`}
+      className={`flex flex-col preview-panel text-[var(--ink)] ${className}`}
       aria-label={t('preview.comments.title')}
     >
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/10">
         <h3 className="text-sm font-semibold">
           {t('preview.comments.title')}
-          {comments.count > 0 && <span className="ml-2 text-white/50 font-normal">{comments.count}</span>}
+          {comments.count > 0 && <span className="ml-2 text-[var(--ink-subtle)] font-normal">{comments.count}</span>}
         </h3>
         <button
           type="button"
@@ -155,8 +153,8 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
         )}
 
         {!comments.loading && !comments.error && comments.items.length === 0 && (
-          <div className="py-10 flex flex-col items-center gap-3 text-center text-sm text-white/55">
-            <MessageSquare className="w-8 h-8 text-white/30" />
+          <div className="py-10 flex flex-col items-center gap-3 text-center text-sm text-[var(--ink-subtle)]">
+            <MessageSquare className="w-8 h-8 text-[var(--ink-subtle)]" />
             <p>{t('preview.comments.empty')}</p>
           </div>
         )}
@@ -169,7 +167,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                 <span className="text-sm font-medium truncate max-w-[12rem]">
                   {c.author?.fullName || t('preview.comments.unknownUser')}
                 </span>
-                <span className="text-[11px] text-white/45">
+                <span className="text-[11px] text-[var(--ink-subtle)]">
                   {formatRelativeTime(c.createdAt, t, locale)}
                   {c.edited ? ` · ${t('preview.comments.edited')}` : ''}
                 </span>
@@ -183,7 +181,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                     onKeyDown={(e) => sendOnShortcut(e, saveEdit)}
                     rows={3}
                     autoFocus
-                    className="w-full resize-none rounded-lg bg-white/10 border border-white/20 focus:border-white/40 outline-none px-3 py-2 text-sm"
+                    className="w-full resize-none rounded-lg form-field px-3 py-2 text-sm"
                   />
                   <div className="flex justify-end gap-2">
                     <button
@@ -208,7 +206,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
               )}
 
               {editing?.id !== c.id && (c.canEdit || c.canDelete) && (
-                <div className="mt-1 flex gap-3 text-[11px] text-white/50">
+                <div className="mt-1 flex gap-3 text-[11px] text-[var(--ink-subtle)]">
                   {c.canEdit && (
                     <button
                       type="button"
@@ -222,7 +220,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                     <button
                       type="button"
                       onClick={() => remove(c.id)}
-                      className={`cursor-pointer ${confirmDelete === c.id ? 'text-[#f08a8a] font-medium' : 'hover:text-white'}`}
+                      className={`cursor-pointer ${confirmDelete === c.id ? 'text-[var(--tone-danger)] font-medium' : 'hover:text-white'}`}
                     >
                       {confirmDelete === c.id ? t('preview.comments.confirmDelete') : t('preview.comments.delete')}
                     </button>
@@ -242,11 +240,12 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
           onKeyDown={(e) => sendOnShortcut(e, send)}
           rows={2}
           disabled={Boolean(comments.error)}
+          aria-label={t('preview.comments.placeholder')}
           placeholder={t('preview.comments.placeholder')}
-          className="w-full resize-none rounded-xl bg-white/10 border border-white/15 focus:border-white/40 outline-none px-3 py-2 text-sm placeholder:text-white/40 disabled:opacity-50"
+          className="w-full resize-none rounded-lg form-field px-3 py-2 text-sm placeholder:text-[var(--ink-subtle)] disabled:opacity-50"
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] text-white/40">
+          <span className="text-[11px] text-[var(--ink-subtle)]">
             {draft.length > MAX_LENGTH - 200 ? (
               `${draft.length}/${MAX_LENGTH}`
             ) : (

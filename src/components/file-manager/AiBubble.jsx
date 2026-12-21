@@ -201,7 +201,7 @@ export default function AiBubble({ isThinking, unseenReply, label, onRestore }) 
                 // kéo thì bong bóng chạy sau con trỏ một nhịp, cảm giác như bị trễ.
                 transition: drag ? 'none' : 'left 0.22s ease-out, top 0.22s ease-out',
             }}
-            className={`glass-plain glass-strong fixed z-[60] w-14 h-14 rounded-full flex items-center justify-center text-[var(--ink)] animate-fade-in select-none ${
+            className={`popup-surface fixed z-[60] w-14 h-14 rounded-full flex items-center justify-center text-[var(--ink)] animate-fade-in select-none ${
                 drag ? 'cursor-grabbing scale-105' : 'cursor-grab'
             }`}
         >

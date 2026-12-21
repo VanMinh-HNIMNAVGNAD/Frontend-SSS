@@ -29,10 +29,8 @@ function TagGlyph({ color, className = '' }) {
  * Hiện tối đa `max` chip rồi "+N": một tệp gắn chục nhãn không được đẩy cột tên ra khỏi màn hình.
  * Không có nhãn thì không vẽ gì — kể cả khoảng trống.
  *
- * Đơn sắc (26/10/2026): chip là viên kính xám chữ mực nhạt, màu của nhãn chỉ còn ở icon thẻ treo —
- * bản cũ tô cả chữ, viền lẫn nền theo màu nhãn nên một hàng có hai ba mảng đỏ/xanh/lục. Chip đứng
- * CÙNG DÒNG với tên tệp và không bao giờ xuống dòng (`flex-nowrap`): trước đây chip nằm dưới tên nên
- * hàng có nhãn cao hơn hàng không nhãn, cả bảng lởm chởm.
+ * Các nhãn nằm chung một hàng. Khi không đủ chỗ bên cạnh tên tệp, cả nhóm
+ * xuống dòng. Tên nhãn dài tự rút gọn, tên đầy đủ nằm ở tooltip và aria-label.
  */
 function TagChips({ tags, max = 3, className = '' }) {
     const navigate = useNavigate();
@@ -56,7 +54,8 @@ function TagChips({ tags, max = 3, className = '' }) {
                         }}
                         onDoubleClick={(e) => e.stopPropagation()}
                         title={t('tags.openTag', { name: tag.name })}
-                        className="chip shrink-0 max-w-[120px] h-[18px] pl-1 pr-1.5 text-[10.5px] leading-none hover:text-[var(--ink)] cursor-pointer"
+                        aria-label={t('tags.openTag', { name: tag.name })}
+                        className="chip min-w-0 max-w-[120px] h-[18px] pl-1 pr-1.5 text-[10.5px] leading-none hover:text-[var(--ink)] cursor-pointer"
                     >
                         {/* 10px + khe 2px: chỉ rộng hơn chấm 6px + khe 4px cũ 2px, ba chip vẫn vừa một dòng */}
                         <TagGlyph color={color} className="w-2.5 h-2.5" />

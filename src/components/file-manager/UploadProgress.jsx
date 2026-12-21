@@ -297,7 +297,7 @@ export default memo(function UploadProgress({ queue, onDismissError, onRetry }) 
 
     return (
         <div
-            className="glass-strong fixed bottom-24 right-4 sm:right-6 lg:bottom-6 z-50 w-[calc(100vw-2rem)] max-w-90 rounded-[20px] border overflow-hidden"
+            className="popup-surface fixed bottom-24 right-4 sm:right-6 lg:bottom-6 z-50 w-[calc(100vw-2rem)] max-w-90 rounded-[20px] border overflow-hidden"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onFocus={(e) => setHasKeyboardFocus(Boolean(e.target.matches?.(':focus-visible')))}
@@ -345,7 +345,7 @@ export default memo(function UploadProgress({ queue, onDismissError, onRetry }) 
             </div>
 
             {/* Tổng tiến trình của CẢ ĐỢT — luôn hiện, kể cả khi thu gọn */}
-            <div className="px-4 py-2.5 bg-black/[0.03] dark:bg-white/[0.04] border-y border-glass-divider">
+            <div className="px-4 py-2.5 bg-black/[0.03] dark:bg-white/[0.04] border-y border-divider">
                 <div className="flex items-center justify-between gap-3 mb-1.5">
                     <span className="text-[11px] text-gray-700 dark:text-gray-200 font-semibold truncate" aria-live="polite">
                         {timeLabel}
@@ -390,7 +390,7 @@ export default memo(function UploadProgress({ queue, onDismissError, onRetry }) 
                             <div
                                 key={job.id}
                                 role="listitem"
-                                className="absolute inset-x-0 border-b border-glass-divider"
+                                className="absolute inset-x-0 border-b border-divider"
                                 style={{ top: (firstRow + i) * ROW_HEIGHT, height: ROW_HEIGHT }}
                             >
                                 <FileJobRow

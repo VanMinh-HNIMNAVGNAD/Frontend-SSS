@@ -47,6 +47,7 @@ import { useTags } from '../../context/TagsContext';
 import { DEFAULT_TAG_COLOR, TAG_COLORS, TAG_NAME_MAX } from '../../constants/tags';
 import { SHORTCUT_HINTS } from '../../hooks/useGlobalShortcuts';
 import { useBackupFiles } from '../../hooks/useBackupFiles';
+import { getSwatchInk } from '../../utils/fileColors';
 import ColorPickerPanel from './ColorPickerPanel';
 
 // Bảng phím tắt lấy thẳng từ hook — đã format sẵn theo hệ điều hành đang chạy,
@@ -66,18 +67,14 @@ const RENAME_SHORTCUT_KEYS =
 // `justify-between`, hàng không có dùng `gap-3`, nên nhãn ở hai kiểu hàng không
 // nằm cùng một cột và bề rộng w-60/w-64 lệch nhau giữa các menu. Gom về đây để
 // mọi hàng, mọi menu đều chung một lưới: [icon 16px][gap 12px][nhãn co giãn][phần đuôi].
-//
-// Kính nổi (`glass-strong`, index.css): menu không chứa con `position: fixed` nên được blur.
-// Viền sáng của khung menu do `glass-strong` tự lo (styles/liquid-glass.css).
 const MENU_SHELL =
-    'glass-strong fixed z-50 w-72 max-w-[calc(100vw-16px)] ' +
+    'popup-surface fixed z-50 w-72 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain ' +
     'text-[var(--ink)] rounded-[20px] px-1.5 py-1.5 ' +
-    'text-[13px] font-sans select-none animate-glass-in';
+    'text-[13px] font-sans select-none animate-fade-in';
 
-// Rê chuột không đổi nền hàng; riêng ngón tay thì giữ nền khi đang ấn để chạm vẫn có phản hồi.
 const ROW_BASE =
     'w-full px-2.5 py-2 rounded-[12px] flex items-center gap-3 text-left transition-colors ' +
-    'pointer-coarse:active:bg-black/[0.06] dark:pointer-coarse:active:bg-white/[0.09]';
+    'enabled:hover:bg-[var(--row-hover)] enabled:active:bg-[var(--row-selected)]';
 
 // Đơn sắc (26/10/2026): icon của mọi hàng là màu mực nhạt (bản cũ: AI tím, Xem trước / Tạo mới /
 // Khôi phục xanh, Tải thư mục hổ phách, "Không phải rác" lục…). Chỉ lệnh KHÔNG hoàn tác được còn
@@ -115,7 +112,7 @@ function MenuRow({
             {...buttonProps}
             onClick={onClick}
             disabled={disabled}
-            className={`${ROW_BASE} ${TONE[tone]} ${active ? 'bg-black/[0.06] dark:bg-white/[0.09]' : ''} ${
+            className={`${ROW_BASE} ${TONE[tone]} ${active ? 'bg-[var(--row-hover)]' : ''} ${
                 disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
             }`}
         >
@@ -172,7 +169,7 @@ function MenuRowLocked({ label, hint }) {
 }
 
 function MenuSeparator() {
-    return <div className="h-px bg-[var(--glass-divider)] my-1 mx-1.5" />;
+    return <div className="h-px bg-[var(--app-border)] my-1 mx-1.5" />;
 }
 
 // ── Menu con (▸) ────────────────────────────────────────────────────────────
@@ -181,19 +178,10 @@ function MenuSeparator() {
 // mở "Tạo mới ▸" là bảng màu (đường dẫn 'color') phải đóng — hai tấm cùng bung sang
 // phải thì tấm này đè lên tấm kia. Và một tầng con chỉ mở được khi tầng cha đang mở.
 //
-// Menu con nằm TRONG cây DOM của menu (không dùng portal), cùng lý do với
-// ColorPickerPanel: ContextMenu đóng khi mousedown rơi ra ngoài `menuRef`.
-
-// Khung giống MENU_SHELL nhưng `absolute` (neo vào hàng cha) và nền đặc: một lớp
-// backdrop-blur lồng trong lớp backdrop-blur khác của menu cha là làm mờ hai lần.
-// Bề rộng (`w-56`) truyền riêng qua `SubmenuRow.panelWidth`: menu con "Chỉnh sửa" có hàng mang
-// phím tắt ("Dán vào thư mục này  Ctrl+V") nên cần rộng hơn "Tải lên ▸".
-//
-// Đặc hơn menu cha: menu cha có backdrop-filter nên là "backdrop root" của menu con — phần menu
-// con thò ra ngoài khung menu cha KHÔNG được blur, nền phải tự đủ đặc để chữ đọc được.
+// Các bảng con nằm trong menu để bắt được thao tác bấm ra ngoài. Dùng fixed
+// để menu cha có thể cuộn độc lập khi màn hình thấp mà không cắt bảng con.
 const SUBMENU_SHELL =
-    'glass-strong bg-white/95! dark:bg-[#2a2a2e]/95! absolute z-10 max-w-[calc(100vw-16px)] rounded-[18px] ' +
-    'px-1.5 py-1.5 animate-glass-in';
+    'popup-surface fixed z-10 max-w-[calc(100vw-16px)] rounded-[18px] animate-fade-in';
 
 // Neo của menu con là <div className="relative"> bọc hàng cha — nằm trong padding 6px
 // + viền 1px của menu cha. Lùi lên đúng 7px thì hàng ĐẦU của menu con thẳng hàng với
@@ -370,11 +358,25 @@ function SubmenuPanel({ widthClass, children }) {
         if (overflowBottom > 0) top -= overflowBottom;
         if (rect.top + top < VIEWPORT_MARGIN) top = VIEWPORT_MARGIN - rect.top;
 
-        setPos({ side, beside, left, top, width });
+        setPos({ side, beside, left: rect.left + left, top: rect.top + top, width });
     }, [preferredSide]);
 
     useLayoutEffect(() => {
+        const el = panelRef.current;
+        const onScroll = (event) => {
+            if (event.target.contains?.(el.parentElement)) measure();
+        };
         measure();
+        // Bảng nhãn có thể cao lên khi mở ô tạo mới.
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        window.addEventListener('resize', measure);
+        window.addEventListener('scroll', onScroll, true);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', measure);
+            window.removeEventListener('scroll', onScroll, true);
+        };
     }, [measure]);
 
     const childCtx = useMemo(
@@ -410,7 +412,9 @@ function SubmenuPanel({ widthClass, children }) {
                     }}
                 />
             )}
-            <SubmenuContext.Provider value={childCtx}>{children}</SubmenuContext.Provider>
+            <div className="max-h-[calc(100dvh-18px)] overflow-y-auto overscroll-contain p-1.5">
+                <SubmenuContext.Provider value={childCtx}>{children}</SubmenuContext.Provider>
+            </div>
         </div>
     );
 }
@@ -475,6 +479,7 @@ function TagMenu({ item, closeMenu }) {
             <div className="max-h-64 overflow-y-auto">
                 {tags.map((tag) => {
                     const state = stateOf(tag);
+                    const color = tag.colorHex || DEFAULT_TAG_COLOR;
                     return (
                         <MenuRow
                             key={tag.id}
@@ -484,12 +489,13 @@ function TagMenu({ item, closeMenu }) {
                                 <span
                                     className="w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center"
                                     style={{
-                                        borderColor: tag.colorHex || DEFAULT_TAG_COLOR,
-                                        backgroundColor: state === 'none' ? 'transparent' : tag.colorHex || DEFAULT_TAG_COLOR,
+                                        borderColor: color,
+                                        color: getSwatchInk(color),
+                                        backgroundColor: state === 'none' ? 'transparent' : color,
                                     }}
                                 >
-                                    {state === 'all' && <Check className="w-2.5 h-2.5 text-white" weight="bold" />}
-                                    {state === 'some' && <Minus className="w-2.5 h-2.5 text-white" weight="bold" />}
+                                    {state === 'all' && <Check className="w-2.5 h-2.5" weight="bold" />}
+                                    {state === 'some' && <Minus className="w-2.5 h-2.5" weight="bold" />}
                                 </span>
                             }
                             label={tag.name}
@@ -522,7 +528,7 @@ function TagMenu({ item, closeMenu }) {
                         }}
                         placeholder={t('tags.newPlaceholder')}
                         aria-label={t('tags.name')}
-                        className="glass-input flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border text-[13px] outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/15"
+                        className="form-field flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border text-[13px] outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/15"
                     />
                     <button
                         type="button"
@@ -595,9 +601,6 @@ export default function ContextMenu({
     // chưa nạp xong vai trò ⇒ hiện như cũ, backend vẫn là nơi chặn.
     const { driveRoleOf, currentUserId } = useDriveAccess();
 
-    // Reposition menu to stay inside window bounds
-    const [pos, setPos] = useState({ top: y, left: x });
-
     // Menu con đang mở (bảng màu là 'color', "Tạo mới ▸" là 'create'…) — xem SubmenuRow.
     // Gắn kèm KHOÁ của lần mở menu (mục + toạ độ) chứ không lưu mỗi đường dẫn:
     // component này KHÔNG remount khi bấm chuột phải sang mục khác (mọi trang đều giữ
@@ -631,39 +634,37 @@ export default function ContextMenu({
         onClose?.();
     }, [onClose]);
 
-    // Esc gập từng tầng menu con một, không đóng cả menu. Bảng màu tự lo phím Esc của
-    // nó (ColorPickerPanel). Chặn nổi bọt để Esc không rơi xuống FileContext và xoá mất
-    // bảng tạm Cắt/Sao chép đang chờ dán.
+    // Escape đóng lần lượt từng tầng, không huỷ thao tác cắt/sao chép đang chờ dán.
     useEffect(() => {
-        if (!isOpen || !openPath || openPath === 'color') return undefined;
+        if (!isOpen) return;
         const onKeyDown = (e) => {
             if (e.key !== 'Escape') return;
+            e.preventDefault();
             e.stopPropagation();
-            setOpenPath((current) => (current ? parentOf(current) : current));
+            if (openPath) setOpenPath(parentOf(openPath));
+            else closeMenu();
         };
         document.addEventListener('keydown', onKeyDown, true);
         return () => document.removeEventListener('keydown', onKeyDown, true);
-    }, [isOpen, openPath, setOpenPath]);
+    }, [isOpen, openPath, setOpenPath, closeMenu]);
+
+    useLayoutEffect(() => {
+        const menu = menuRef.current;
+        if (!isOpen || !menu) return;
+        const place = () => {
+            const { width, height } = menu.getBoundingClientRect();
+            const clamp = (value, limit) => Math.max(VIEWPORT_MARGIN, Math.min(value, limit - VIEWPORT_MARGIN));
+            menu.style.left = clamp(x, window.innerWidth - width) + 'px';
+            menu.style.top = clamp(y, window.innerHeight - height) + 'px';
+        };
+        menu.scrollTop = 0;
+        place();
+        window.addEventListener('resize', place);
+        return () => window.removeEventListener('resize', place);
+    }, [isOpen, menuKey, x, y]);
 
     useEffect(() => {
-        if (menuRef.current) {
-            const rect = menuRef.current.getBoundingClientRect();
-            let newTop = y;
-            let newLeft = x;
-
-            if (y + rect.height > window.innerHeight - 10) {
-                newTop = Math.max(10, window.innerHeight - rect.height - 10);
-            }
-            if (x + rect.width > window.innerWidth - 10) {
-                newLeft = Math.max(10, window.innerWidth - rect.width - 10);
-            }
-
-            setPos({ top: newTop, left: newLeft });
-        }
-    }, [x, y]);
-
-    // Handle click outside
-    useEffect(() => {
+        if (!isOpen) return;
         const handleClickOutside = (e) => {
             if (menuRef.current && !menuRef.current.contains(e.target)) {
                 closeMenu();
@@ -671,7 +672,7 @@ export default function ContextMenu({
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [closeMenu]);
+    }, [closeMenu, isOpen]);
 
     // Chỉ FileListView/FileGridView truyền ba lệnh này, nên menu của Trang chủ và của
     // thẻ Bộ nhớ dùng chung không có nhóm tạo mới.
@@ -746,7 +747,6 @@ export default function ContextMenu({
             <div
                 ref={menuRef}
                 className={MENU_SHELL}
-                style={{ top: pos.top, left: pos.left }}
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
@@ -784,12 +784,11 @@ export default function ContextMenu({
             <div
                 ref={menuRef}
                 className={MENU_SHELL}
-                style={{ top: pos.top, left: pos.left }}
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
                 {/* Header */}
-                <div className="px-2.5 pt-1 pb-2 mb-1 border-b text-xs font-semibold text-[var(--ink-muted)] flex items-center gap-2 border-glass-divider">
+                <div className="px-2.5 pt-1 pb-2 mb-1 border-b text-xs font-semibold text-[var(--ink-muted)] flex items-center gap-2 border-divider">
                     <span className="flex-1 min-w-0 truncate">{item.name}</span>
                     {item.userRole && (
                         <span className="chip shrink-0 px-1.5 py-0.5 text-[10px]">
@@ -906,12 +905,11 @@ export default function ContextMenu({
         <div
             ref={menuRef}
             className={MENU_SHELL}
-            style={{ top: pos.top, left: pos.left }}
             onClick={(e) => e.stopPropagation()}
             onContextMenu={(e) => e.preventDefault()}
         >
             {/* Header */}
-            <div className="px-2.5 pt-1 pb-2 mb-1 border-b text-xs font-semibold text-[var(--ink-muted)] flex items-center gap-2 border-glass-divider">
+            <div className="px-2.5 pt-1 pb-2 mb-1 border-b text-xs font-semibold text-[var(--ink-muted)] flex items-center gap-2 border-divider">
                 <span className="flex-1 min-w-0 truncate">{item.name}</span>
                 {isShared && sharedRole && (
                     <span className="chip shrink-0 px-1.5 py-0.5 text-[10px]">
@@ -1134,15 +1132,14 @@ export default function ContextMenu({
                         onClick={() => { onShowInfo?.(item, 'details'); closeMenu(); }}
                     />
 
-                    {/* 7. Đổi màu — chỉ hiện khi owner hoặc EDITOR trong shared.
-                        Bảng màu bung SANG PHẢI (submenu) chứ không chèn vào giữa menu:
-                        ColorPickerPanel định vị `absolute` theo chính div bọc này, nên
-                        div này bắt buộc phải là `relative`. */}
+                    {/* Đổi màu dùng chung cách định vị với các menu con khác. */}
                     {onChangeColor && !item.isSharedWithMe && !isDriveViewer && (
                         <div className="relative">
                             <MenuRow
                                 icon={<Palette className="w-4 h-4 text-gray-700 dark:text-gray-300" />}
                                 label={t('menu.changeColor')}
+                                active={showColorPicker}
+                                aria-expanded={showColorPicker}
                                 onClick={() => setOpenPath((path) => (path === 'color' ? null : 'color'))}
                                 trailing={
                                     <span className="shrink-0 flex items-center gap-1.5">
@@ -1157,13 +1154,15 @@ export default function ContextMenu({
                             />
 
                             {showColorPicker && (
-                                <ColorPickerPanel
-                                    item={item}
-                                    currentColor={item.customColor ?? null}
-                                    onSelectColor={(hex) => onChangeColor(item, hex)}
-                                    onClose={() => setOpenPath(null)}
-                                    onCloseMenu={closeMenu}
-                                />
+                                <SubmenuPanel widthClass="w-64">
+                                    <ColorPickerPanel
+                                        item={item}
+                                        currentColor={item.customColor ?? null}
+                                        onSelectColor={(hex) => onChangeColor(item, hex)}
+                                        onClose={() => setOpenPath(null)}
+                                        onCloseMenu={closeMenu}
+                                    />
+                                </SubmenuPanel>
                             )}
                         </div>
                     )}

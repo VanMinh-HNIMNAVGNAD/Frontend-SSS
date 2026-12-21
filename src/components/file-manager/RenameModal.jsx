@@ -97,15 +97,15 @@ export default function RenameModal({ isOpen, item, onClose, onRename }) {
 
     return (
         <div 
-            className="fixed inset-0 glass-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
+            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
             onClick={() => { if (!isSubmitting) onClose(); }}
         >
             <div 
-                className="glass-strong relative dark:text-gray-100 rounded-[20px] w-full max-w-md border overflow-hidden transform transition-all cursor-default"
+                className="popup-surface relative dark:text-gray-100 rounded-[20px] w-full max-w-md border overflow-hidden transform transition-all cursor-default"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-glass-divider">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-divider">
                     <div className="flex items-center gap-2.5 font-semibold text-lg text-gray-800 dark:text-gray-100">
                         <Pencil className="w-5 h-5 text-[var(--ink-muted)]" />
                         <span>{item.type === 'folder' ? t('rename.titleFolder') : t('rename.titleFile')}</span>
@@ -126,7 +126,7 @@ export default function RenameModal({ isOpen, item, onClose, onRename }) {
                             {t('rename.newNameLabel')}
                         </label>
                         {/* Ô nhập chỉ nhận PHẦN TÊN; phần mở rộng nằm ngoài ô, không sửa được */}
-                        <div className={`glass-input flex items-center w-full rounded-xl text-sm transition-all focus-within:ring-2 ${
+                        <div className={`form-field flex items-center w-full rounded-xl text-sm transition-all focus-within:ring-2 ${
                             extError
                                 ? 'ring-2 ring-[var(--tone-danger-soft)] focus-within:ring-[var(--tone-danger-soft)]'
                                 : 'focus-within:ring-[var(--accent-soft)]'

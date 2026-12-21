@@ -6,21 +6,16 @@ import { useTags } from '../../context/TagsContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_TAG_COLOR, TAG_COLORS, TAG_NAME_MAX } from '../../constants/tags';
 import { confirmDialog } from '../../utils/dialog';
-import LiquidGroup from '../ui/LiquidGroup';
+import { getSwatchInk } from '../../utils/fileColors';
 
 /**
  * Một ô chọn màu — vòng tròn, đánh dấu màu đang chọn.
- *
- * Giọt kính (06/11/2026): mỗi chấm màu nằm trong một ô đệm `p-1`, nên giọt kính của LiquidGroup
- * hiện thành một VÒNG kính quanh chấm đang chọn và trượt sang chấm mới khi đổi màu — cùng một ngôn
- * ngữ "đang chọn" với thanh bên và các tab, thay cho vòng `ring` màu đặc cũ.
  */
 function ColorDots({ value, onChange, disabled }) {
     const { t } = useLanguage();
     const current = (value || DEFAULT_TAG_COLOR).toLowerCase();
     return (
-        <LiquidGroup
-            activeKey={current}
+        <div
             className="flex flex-wrap items-center gap-0.5"
             role="radiogroup"
             aria-label={t('tags.color')}
@@ -35,20 +30,19 @@ function ColorDots({ value, onChange, disabled }) {
                         aria-checked={active}
                         aria-label={color}
                         disabled={disabled}
-                        data-liquid-key={color.toLowerCase()}
                         onClick={() => onChange(color)}
-                        className="p-1 rounded-full cursor-pointer disabled:cursor-not-allowed"
+                        className="choice p-1 rounded-full cursor-pointer disabled:cursor-not-allowed"
                     >
                         <span
                             className="w-5 h-5 rounded-full flex items-center justify-center"
                             style={{ backgroundColor: color }}
                         >
-                            {active && <Check weight="bold" className="w-3 h-3 text-white" />}
+                            {active && <Check weight="bold" className="w-3 h-3" color={getSwatchInk(color)} />}
                         </span>
                     </button>
                 );
             })}
-        </LiquidGroup>
+        </div>
     );
 }
 
@@ -85,7 +79,7 @@ function TagRow({ tag }) {
 
     if (editing) {
         return (
-            <li className="glass-soft px-3 py-2.5 space-y-2 rounded-xl">
+            <li className="surface-muted px-3 py-2.5 space-y-2 rounded-xl">
                 <input
                     autoFocus
                     value={name}
@@ -99,11 +93,11 @@ function TagRow({ tag }) {
                         }
                     }}
                     aria-label={t('tags.name')}
-                    className="w-full px-3 py-1.5 rounded-lg glass-input text-sm text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                    className="w-full px-3 py-1.5 rounded-lg form-field text-sm text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <ColorDots value={color} onChange={setColor} disabled={busy} />
-                    <div className="flex items-center gap-1.5">
+                    <div className="ml-auto flex items-center gap-1.5">
                         <button
                             type="button"
                             onClick={() => setEditing(false)}
@@ -127,7 +121,7 @@ function TagRow({ tag }) {
     }
 
     return (
-        <li className="group flex items-center gap-3 px-3 py-2 rounded-xl">
+        <li className="group flex items-center gap-2 sm:gap-3 sm:px-3 py-2 rounded-xl">
             <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: tag.colorHex || DEFAULT_TAG_COLOR }} />
             <button
                 type="button"
@@ -196,10 +190,10 @@ export default function TagManagerModal() {
 
     return (
         <Modal isOpen={managerOpen} onClose={closeManager} title={t('tags.manager.title')} maxWidth="max-w-lg">
-            <div className="p-5 space-y-4">
+            <div className="space-y-4">
                 <form onSubmit={submit} className="space-y-2.5">
                     <div className="flex items-center gap-2">
-                        <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl glass-input focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+                        <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 rounded-xl form-field focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
                             <Tag className="w-4 h-4 shrink-0" style={{ color }} />
                             <input
                                 value={name}
@@ -207,16 +201,17 @@ export default function TagManagerModal() {
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder={t('tags.newPlaceholder')}
                                 aria-label={t('tags.name')}
-                                className="flex-1 min-w-0 bg-transparent outline-none text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500"
+                                className="flex-1 min-w-0 bg-transparent outline-none text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 text-ellipsis"
                             />
                         </div>
                         <button
                             type="submit"
+                            aria-label={t('tags.create')}
                             disabled={!name.trim() || creating}
                             className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full btn-accent hover:brightness-105 text-sm font-semibold disabled:cursor-not-allowed cursor-pointer"
                         >
                             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                            {t('tags.create')}
+                            <span className="hidden sm:inline">{t('tags.create')}</span>
                         </button>
                     </div>
                     <ColorDots value={color} onChange={setColor} disabled={creating} />

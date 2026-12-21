@@ -110,6 +110,7 @@ Biến `VITE_*` bị nhúng thẳng vào bundle JS, nên chỉ đặt giá trị
 | `pnpm build` | Build production vào `dist/`. Dừng nếu `VITE_API_BASE_URL` thiếu hoặc không kết thúc bằng `/api/v1` |
 | `pnpm preview` | Chạy bản build ở cổng 4173 (Service Worker chỉ đăng ký ở bản build) |
 | `pnpm lint` | ESLint |
+| `pnpm contrast:check` | Kiểm tra độ tương phản ở chế độ sáng và tối với 5.832 màu thẻ |
 | `pnpm i18n:check` | Kiểm `vi.js` và `en.js` có cùng bộ khoá, không khoá nào rỗng |
 
 ## Debug
@@ -152,4 +153,4 @@ docker build --build-arg VITE_API_BASE_URL=https://<backend>/api/v1 -t cloudsss-
 docker run -p 8080:80 cloudsss-frontend
 ```
 
-Trước khi đẩy code: `pnpm lint && pnpm i18n:check && pnpm build`.
+Trước khi đẩy code, chạy `pnpm lint`, `pnpm i18n:check`, `pnpm contrast:check` và `pnpm build`.

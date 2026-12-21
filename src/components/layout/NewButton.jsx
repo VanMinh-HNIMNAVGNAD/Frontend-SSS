@@ -3,19 +3,17 @@ import { useFiles, useDriveAccess } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTags } from '../../context/TagsContext';
 // Phosphor như thanh bên (SideBar.jsx) — nút này đứng đầu cột icon của thanh bên.
-import { Plus, FolderSimplePlus, FileArrowUp, UploadSimple, CircleNotch } from '@phosphor-icons/react';
+import { CaretDown, Plus, FolderSimplePlus, FileArrowUp, UploadSimple, CircleNotch } from '@phosphor-icons/react';
 import { collectInputEntries } from '../../utils/uploadTree';
 import { alertDialog, promptDialog } from '../../utils/dialog';
 
 /**
  * @param {object}  props
  * @param {boolean} [props.isCollapsed] thanh bên thu gọn (chỉ dấu +)
- * @param {'sidebar'|'fab'} [props.variant] `fab` = nút tròn nổi ở góc màn hình điện thoại (MobileNav):
- *   trước đây muốn tải lên hay tạo thư mục từ điện thoại phải mở ngăn kéo thanh bên trước. Menu xổ
- *   LÊN và neo bên phải vì nút nằm sát đáy-phải màn hình.
+ * @param {'sidebar'|'mobile'} [props.variant] Nút ở thanh dưới mở menu hướng lên trên.
  */
 export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
-  const isFab = variant === 'fab';
+  const isMobile = variant === 'mobile';
   const [isOpen, setIsOpen] = useState(false);
   const [isBuildingTree, setIsBuildingTree] = useState(false); // đang tạo sub-folders
 
@@ -59,14 +57,25 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
 
   // Đóng dropdown khi click ra ngoài
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setIsOpen(false);
       }
     };
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setIsOpen(false);
+      dropdownRef.current?.querySelector('button')?.focus();
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const handleCreateFolderPrompt = async () => {
     setIsOpen(false);
@@ -131,7 +140,7 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className={isMobile ? 'relative' : 'relative flex-1'} ref={dropdownRef}>
       {/* Hidden input: chọn nhiều file */}
       <input
         type="file"
@@ -155,30 +164,30 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
       {/* Nút + Mới */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        // Nút trắng nổi trên nền trang như nút "Mới" của Google Drive (`shell-raised`, index.css).
-        className={`flex items-center justify-center gap-3 rounded-2xl active:scale-[0.98] font-medium text-sm transition-[box-shadow,transform] duration-200 cursor-pointer ${
-          isFab
-            // Đảo màu mực/nền (đen trên sáng, trắng trên tối): nút duy nhất trên màn hình có độ tương phản
-            // cao nhất, nên là hành động chính. Bóng đổ nhiều lớp để nổi hẳn lên khỏi các thẻ phía sau.
-            ? 'w-14 h-14 p-0 bg-[var(--ink)] text-[var(--shell-main)] shadow-[0_6px_16px_rgba(15,23,42,0.28),0_2px_4px_rgba(15,23,42,0.18)]'
-            : `shell-raised text-[var(--ink)] ${
-                // Mở rộng: lề trái 15px + viền 1px = lề trái 16px của mục thanh bên → dấu + thẳng cột với icon bên dưới.
-                isCollapsed ? 'w-12 h-12 p-0 rounded-full' : 'pl-[15px] pr-6 py-3'
-              }`
+        type="button"
+        className={`btn-accent flex items-center justify-center gap-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
+          isMobile ? 'w-11 h-11' : isCollapsed ? 'w-10 h-10 mx-auto' : 'w-full h-10 px-3'
         }`}
         title={t('newBtn.title')}
         aria-label={t('newBtn.title')}
         aria-expanded={isOpen}
       >
-        <Plus size={isFab ? 26 : 22} weight="bold" className={`shrink-0 ${isFab ? '' : 'text-[var(--ink)]'}`} />
-        {!isCollapsed && !isFab && <span className="font-semibold tracking-wide text-[15px]">{t('newBtn.label')}</span>}
+        <Plus size={isMobile ? 26 : 20} weight="bold" />
+        {!isCollapsed && !isMobile && (
+          <>
+            <span>{t('newBtn.label')}</span>
+            <CaretDown size={15} weight="bold" className="ml-auto" />
+          </>
+        )}
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className={`glass-strong absolute rounded-[20px] p-1.5 w-64 max-w-[calc(100vw-2rem)] z-50 animate-glass-in ${
-            isFab ? 'bottom-full mb-3 right-0 origin-bottom-right' : 'top-full mt-2 left-0 origin-top-left'
+          className={`popup-surface absolute rounded-xl p-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto z-50 animate-fade-in ${
+            isMobile
+              ? 'bottom-full mb-3 right-0 w-64 max-w-[75vw]'
+              : `top-full mt-2 left-0 max-w-[calc(100vw-2rem)] ${isCollapsed ? 'w-64' : 'w-full min-w-52'}`
           }`}
         >
           {/* Thư mục người khác chia sẻ: nói lý do NGAY trong menu và khoá ba lệnh — không để
@@ -198,13 +207,13 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
           <button
             onClick={handleCreateFolderPrompt}
             disabled={isWriteLocked}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm text-[var(--ink)] cursor-pointer pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08] transition-colors text-left disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[var(--row-hover)] text-sm text-[var(--ink)] cursor-pointer pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08] transition-colors text-left disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <FolderSimplePlus size={20} weight="duotone" className="text-[var(--hue-blue)] shrink-0" />
             <span>{t('newBtn.newFolder')}</span>
           </button>
 
-          <div className="my-1 border-t border-glass-divider" />
+          <div className="my-1 border-t border-divider" />
 
           {/* Tải nhiều file lên */}
           <button
@@ -213,7 +222,7 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
               fileInputRef.current?.click();
             }}
             disabled={isWriteLocked}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm text-[var(--ink)] cursor-pointer pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08] transition-colors text-left disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[var(--row-hover)] text-sm text-[var(--ink)] cursor-pointer pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08] transition-colors text-left disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <FileArrowUp size={20} weight="duotone" className="text-[var(--hue-indigo)] shrink-0" />
             <div className="flex flex-col items-start">
@@ -228,7 +237,7 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
               folderInputRef.current?.click();
             }}
             disabled={isBuildingTree || isWriteLocked}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm text-[var(--ink)] cursor-pointer pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08] transition-colors text-left ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[var(--row-hover)] text-sm text-[var(--ink)] cursor-pointer pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08] transition-colors text-left ${
               isWriteLocked
                 ? 'disabled:opacity-40 disabled:cursor-not-allowed'
                 : 'disabled:opacity-60 disabled:cursor-wait'

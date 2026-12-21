@@ -21,7 +21,6 @@ import {
     X,
 } from '@phosphor-icons/react';
 import { popBadge, ringBell } from '../../utils/motion';
-import useListMotion from '../../hooks/useListMotion';
 import NotificationDetailDialog from './NotificationDetailDialog';
 import { notificationsApi } from '../../services/api';
 import { useLanguage } from '../../context/LanguageContext';
@@ -86,7 +85,7 @@ export default function NotificationBell() {
     const prevUnreadRef = useRef(0);
 
     // Số chưa đọc TĂNG (có thông báo mới, kể cả lần nạp đầu khi đã có sẵn): chuông lắc + viên số bật
-    // ra (anime.js). Giảm (đã đọc) thì đứng yên.
+    // ra. Giảm (đã đọc) thì đứng yên.
     useEffect(() => {
         if (unread > prevUnreadRef.current) {
             ringBell(bellIconRef.current);
@@ -95,10 +94,6 @@ export default function NotificationBell() {
         prevUnreadRef.current = unread;
     }, [unread]);
     const [items, setItems] = useState([]);
-    // Mở bảng: thông báo hiện dần lệch nhịp; xoá một cái thì những cái dưới trượt lên lấp chỗ
-    // (hooks/useListMotion.js).
-    const listRef = useRef(null);
-    useListMotion(listRef, items.map((n) => n.id));
     const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
@@ -349,7 +344,7 @@ export default function NotificationBell() {
                 // Cùng khuôn 40×40 `inline-flex` căn giữa như các nút tròn khác của header (20/11/2026):
                 // bản cũ là nút inline thường bọc một <span inline-flex> — span nằm theo dòng chữ
                 // (line-height 24px) nên nút cao hơn các nút bên cạnh và icon lệch khỏi tâm.
-                className="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 text-gray-700 dark:text-gray-300 rounded-full hover:bg-[var(--row-selected)] transition-colors cursor-pointer"
+                className="relative toolbar-button"
             >
                 <span ref={bellIconRef} className="flex origin-top">
                     <Bell className="w-5 h-5" />
@@ -359,7 +354,7 @@ export default function NotificationBell() {
                 {unread > 0 && (
                     <span
                         ref={badgeRef}
-                        className="badge-red absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold leading-4 text-center tabular-nums ring-2 ring-[var(--app-bg)] pointer-events-none"
+                        className="badge-red absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold leading-4 text-center tabular-nums ring-2 ring-[var(--app-header)] pointer-events-none"
                     >
                         {badge}
                     </span>
@@ -373,9 +368,9 @@ export default function NotificationBell() {
                     <div
                         role="dialog"
                         aria-label={t('notifications.title')}
-                        className="fixed sm:absolute inset-x-2 sm:inset-x-auto top-16 sm:top-full sm:right-0 sm:mt-2 sm:w-[24rem] z-50 flex flex-col max-h-[min(70vh,560px)] glass-strong rounded-[22px] animate-glass-in origin-top-right overflow-hidden"
+                        className="fixed sm:absolute inset-x-2 sm:inset-x-auto top-16 sm:top-full sm:right-0 sm:mt-2 sm:w-[24rem] z-50 flex flex-col max-h-[min(70vh,560px)] popup-surface rounded-[22px] animate-fade-in origin-top-right overflow-hidden"
                     >
-                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-glass-divider">
+                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-divider">
                             <h2 className="text-sm font-semibold text-[var(--ink)]">{t('notifications.title')}</h2>
                             <div className="flex items-center gap-1">
                                 {unread > 0 && (
@@ -414,7 +409,7 @@ export default function NotificationBell() {
                                     <p className="text-[11px] text-[var(--ink-subtle)]">{retentionNote}</p>
                                 </div>
                             ) : (
-                                <ul ref={listRef} className="divide-y divide-[var(--app-border)]">
+                                <ul className="divide-y divide-[var(--app-border)]">
                                     {items.map((n) => {
                                         const { Icon, tone } = TYPE_STYLE[n.type] ?? DEFAULT_STYLE;
                                         return (
@@ -479,7 +474,7 @@ export default function NotificationBell() {
                         </div>
 
                         {items.length > 0 && (
-                            <div className="px-4 py-2 border-t border-glass-divider text-xs">
+                            <div className="px-4 py-2 border-t border-divider text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                                     {hasMore ? (
                                         <button

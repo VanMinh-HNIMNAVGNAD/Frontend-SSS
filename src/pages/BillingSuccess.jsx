@@ -140,7 +140,7 @@ export default function BillingSuccess() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="glass-strong relative w-full max-w-md rounded-[28px] border p-8 text-center">
+      <div className="popup-surface relative w-full max-w-md rounded-[28px] border p-8 text-center">
         {!orderCode ? (
           <MissingOrderCode />
         ) : isChecking ? (

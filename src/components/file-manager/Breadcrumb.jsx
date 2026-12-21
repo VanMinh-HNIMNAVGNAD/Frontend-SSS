@@ -2,17 +2,16 @@ import { CaretRight as ChevronRight, HardDrives as HardDrive } from '@phosphor-i
 
 import { useLayoutEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { slideInEnd } from '../../utils/motion';
 
 /**
  * Đường dẫn thư mục, đồng thời là TIÊU ĐỀ của trang (26/10/2026): chặng đang đứng to và đậm như
  * tiêu đề các trang khác ("Gần đây", "Thùng rác"…), các chặng phía trước nhỏ hơn, màu mực nhạt. Bản
- * cũ là một dòng chữ 14px với icon ngôi nhà, nên "cloudSSS của tôi" trông như một dòng phụ trong khi
+ * cũ là một dòng chữ 14px với icon ngôi nhà, nên "Tệp của tôi" trông như một dòng phụ trong khi
  * trang nào khác cũng có tiêu đề 20px.
  *
  * @param {Array<{id: string, name?: string, nameKey?: string}>} path Các chặng SAU gốc
  * @param {(id: string|null) => void} onNavigate null = về gốc
- * @param {string} [rootLabel] Tên gốc — mặc định "cloudSSS của tôi"
+ * @param {string} [rootLabel] Tên gốc — mặc định "Tệp của tôi"
  * @param {React.ComponentType} [rootIcon] Icon gốc — mặc định ổ đĩa như ở thanh bên
  * @param {boolean} [allowDrop] Cho phép thả mục vào gốc hoặc thư mục trên đường dẫn
  */
@@ -20,18 +19,13 @@ export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon:
     const { t } = useLanguage();
     const atRoot = path.length === 0;
 
-    // Đi sâu thêm một cấp (dãy cũ là phần đầu của dãy mới): chặng mới trượt vào. Đi lên hay nhảy
-    // sang nhánh khác thì không — chỉ hoạt ảnh cho đúng cú "mở thư mục con".
+    // Trên màn hình hẹp, giữ tên thư mục đang mở trong khung nhìn.
     const navRef = useRef(null);
-    const lastIdsRef = useRef(path.map((p) => p.id));
-    const idsKey = path.map((p) => p.id).join('/');
+    const currentId = path.at(-1)?.id;
     useLayoutEffect(() => {
-        const ids = idsKey ? idsKey.split('/') : [];
-        const prev = lastIdsRef.current;
-        lastIdsRef.current = ids;
-        const deeper = ids.length === prev.length + 1 && prev.every((id, i) => ids[i] === id);
-        if (deeper) slideInEnd(navRef.current?.lastElementChild);
-    }, [idsKey]);
+        const nav = navRef.current;
+        if (nav) nav.scrollLeft = nav.scrollWidth;
+    }, [currentId]);
 
     return (
         <nav ref={navRef} className="flex items-center gap-1 min-w-0 overflow-x-auto py-0.5">

@@ -5,23 +5,15 @@ import { useLanguage } from '../../context/LanguageContext';
 import { filesApi } from '../../services/api';
 import { formatBytes } from '../../utils/formatFileSize';
 import { localeTagOf } from '../../utils/locale';
-import LiquidGroup from '../ui/LiquidGroup';
 import { getFileIcon } from '../../utils/getFileIcon';
 import {
     X,
-    User,
-    Clock,
-    HardDrives as HardDrive,
     TreeStructure as FolderTree,
-    Lock,
     ShareNetwork as Share2,
     PencilSimple as Pencil,
-    Sparkle as Sparkles,
     Pulse as ActivityIcon,
     Info as InfoIcon,
     ClockCounterClockwise as History,
-    Shield,
-    UsersThree as Users,
     Eye,
     WarningCircle as AlertCircle,
     ArrowCounterClockwise as RotateCcw,
@@ -34,7 +26,7 @@ import {
     CircleNotch as Loader2,
 } from '@phosphor-icons/react';
 
-export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', onClose, onOpenShare, onOpenRename }) {
+export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', onClose, onOpenShare }) {
     const { openPreview } = useFilePreview();
     const { t, language } = useLanguage();
     const locale = localeTagOf(language);
@@ -109,7 +101,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
     // Icon lớn ở đầu ngăn: cùng màu (đã dịu) với icon ở danh sách/lưới — bản cũ có bảng màu riêng
     // (thư mục hổ phách, PDF hồng, ảnh tím…) lệch với chính tệp đó ở ngoài danh sách.
     const getFileIconLarge = () => (
-        <span className="glass-soft w-12 h-12 rounded-2xl flex items-center justify-center">
+        <span className="surface-muted w-12 h-12 rounded-2xl flex items-center justify-center">
             {getFileIcon(item, 'w-6 h-6')}
         </span>
     );
@@ -273,7 +265,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
 
         // Generic details format
         try {
-            const entries = Object.entries(d).filter(([k, v]) => v !== null && v !== undefined && typeof v !== 'object');
+            const entries = Object.entries(d).filter(([, v]) => v !== null && v !== undefined && typeof v !== 'object');
             if (entries.length > 0) {
                 return entries.map(([k, v]) => `${k}: ${v}`).join(' • ');
             }
@@ -287,15 +279,15 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
         <>
             {/* Transparent backdrop overlay */}
             <div 
-                className="fixed inset-0 glass-overlay z-40 animate-fade-in cursor-pointer"
+                className="fixed inset-0 modal-overlay z-40 animate-fade-in cursor-pointer"
                 onClick={onClose}
             />
             <aside 
-                className="glass-strong fixed right-0 top-0 bottom-0 sm:right-3 sm:top-3 sm:bottom-3 z-50 w-full sm:w-96 sm:rounded-[26px] flex flex-col font-sans animate-slide-left text-xs text-gray-800 dark:text-gray-200 overflow-hidden cursor-default"
+                className="popup-surface fixed right-0 top-0 bottom-0 sm:right-3 sm:top-3 sm:bottom-3 z-50 w-full sm:w-96 sm:rounded-[26px] flex flex-col font-sans animate-slide-left text-xs text-gray-800 dark:text-gray-200 overflow-hidden cursor-default"
                 onClick={(e) => e.stopPropagation()}
             >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-glass-divider">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-divider">
                 <div className="flex items-center gap-2.5 min-w-0 pr-2">
                     {getFileIconLarge() && <div className="shrink-0">{getFileIconLarge()}</div>}
                     <div className="min-w-0">
@@ -317,14 +309,11 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
             </div>
 
             {/* Tab Navigation */}
-            {/* Thanh phân đoạn kính (segmented control) thay cho tab gạch chân trên nền xám. Giọt kính
-                "đang chọn" nhảy giữa các tab (LiquidGroup). */}
-            <LiquidGroup activeKey={currentTab} className="flex gap-1 mx-4 mt-3 mb-1 p-1 rounded-full glass-soft">
+            <div className="flex gap-1 mx-4 mt-3 mb-1 p-1 rounded-full surface-muted">
                 <button
-                    data-liquid-key="details"
                     onClick={() => setCurrentTab('details')}
                     aria-pressed={currentTab === 'details'}
-                    className={`flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`choice flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                         currentTab === 'details'
                             ? 'text-[var(--ink)] font-semibold'
                             : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 font-medium'
@@ -335,10 +324,9 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                 </button>
 
                 <button
-                    data-liquid-key="activity"
                     onClick={() => setCurrentTab('activity')}
                     aria-pressed={currentTab === 'activity'}
-                    className={`flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`choice flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                         currentTab === 'activity'
                             ? 'text-[var(--ink)] font-semibold'
                             : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 font-medium'
@@ -350,10 +338,9 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
 
                 {!isFolder && (
                     <button
-                        data-liquid-key="versions"
                         onClick={() => setCurrentTab('versions')}
                         aria-pressed={currentTab === 'versions'}
-                        className={`flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`choice flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                             currentTab === 'versions'
                                 ? 'text-[var(--ink)] font-semibold'
                                 : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 font-medium'
@@ -363,7 +350,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                         <span>{t('info.tab.versions')}</span>
                     </button>
                 )}
-            </LiquidGroup>
+            </div>
 
             {/* Tab Body Content */}
             <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -374,22 +361,22 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                             <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs uppercase tracking-wider text-[11px]">
                                 {t('info.access.heading')}
                             </h4>
-                            <div className="glass-soft flex items-center justify-between p-3 rounded-2xl">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-zinc-400 to-zinc-600 dark:from-zinc-500 dark:to-zinc-700 text-white font-semibold flex items-center justify-center text-xs">
+                            <div className="surface-muted flex flex-wrap gap-2 items-center justify-between p-3 rounded-2xl">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="shrink-0 w-8 h-8 rounded-full bg-[var(--avatar)] text-white font-semibold flex items-center justify-center text-xs">
                                         {(item.owner || t('list.owner.me')).charAt(0).toUpperCase()}
                                     </div>
-                                    <div>
-                                        <p className="font-semibold text-gray-800 dark:text-gray-200">{item.owner || t('list.owner.me')}</p>
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold text-gray-800 dark:text-gray-200">{item.owner || t('list.owner.me')}</p>
                                         {/* Trước ##81 là dòng giữ chỗ "Group: dev-team" — dữ liệu giả, không dịch được. */}
                                         <p className="text-[10px] text-gray-400">{t('list.col.owner')}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-1.5">
+                                <div className="ml-auto flex items-center gap-1.5">
                                     {!isFolder && (
                                         <button
                                             onClick={() => { openPreview(item); onClose?.(); }}
-                                            className="glass-soft px-2.5 py-1.5 text-[var(--ink)] rounded-full font-semibold flex items-center gap-1 transition-all cursor-pointer"
+                                            className="surface-muted px-2.5 py-1.5 text-[var(--ink)] rounded-full font-semibold flex items-center gap-1 transition-all cursor-pointer"
                                         >
                                             <Eye weight="bold" className="w-3.5 h-3.5 text-[var(--ink-muted)]" /> {t('menu.preview')}
                                         </button>
@@ -421,16 +408,16 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                             </h4>
 
                             {/* Property item: Loại tệp */}
-                            <div className="flex justify-between py-1.5 border-b border-glass-divider">
-                                <span className="text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.type')}</span>
-                                <span className="font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="flex justify-between gap-3 py-1.5 border-b border-divider">
+                                <span className="shrink-0 text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.type')}</span>
+                                <span className="text-right wrap-anywhere font-semibold text-gray-900 dark:text-gray-100">
                                     {isFolder ? t('fileType.folder') : item.mimeType || t('info.type.dataFile')}
                                 </span>
                             </div>
 
                             {/* Property item: Kích thước */}
                             {!isFolder && (
-                                <div className="flex justify-between py-1.5 border-b border-glass-divider">
+                                <div className="flex justify-between py-1.5 border-b border-divider">
                                     <span className="text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.size')}</span>
                                     <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
                                         {formatBytes(item.size)}
@@ -439,7 +426,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                             )}
 
                             {/* Property item: Vị trí */}
-                            <div className="flex justify-between py-1.5 border-b border-glass-divider">
+                            <div className="flex justify-between py-1.5 border-b border-divider">
                                 <span className="text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.location')}</span>
                                 <span className="font-semibold text-[var(--ink)] flex items-center gap-1 min-w-0">
                                     <FolderTree weight="bold" className="w-3.5 h-3.5 shrink-0" />
@@ -451,15 +438,15 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                             </div>
 
                             {/* Property item: Người sở hữu */}
-                            <div className="flex justify-between py-1.5 border-b border-glass-divider">
-                                <span className="text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.owner')}</span>
-                                <span className="font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="flex justify-between gap-3 py-1.5 border-b border-divider">
+                                <span className="shrink-0 text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.owner')}</span>
+                                <span className="text-right wrap-anywhere font-semibold text-gray-900 dark:text-gray-100">
                                     {item.owner || t('list.owner.me')}
                                 </span>
                             </div>
 
                             {/* Property item: Sửa đổi lần cuối */}
-                            <div className="flex justify-between py-1.5 border-b border-glass-divider">
+                            <div className="flex justify-between py-1.5 border-b border-divider">
                                 <span className="text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.modified')}</span>
                                 <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
                                     {item.updatedAt || '—'}
@@ -467,7 +454,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                             </div>
 
                             {/* Property item: Ngày tạo (Created) */}
-                            <div className="flex justify-between py-1.5 border-b border-glass-divider">
+                            <div className="flex justify-between py-1.5 border-b border-divider">
                                 <span className="text-gray-600 dark:text-gray-400 font-semibold">{t('info.field.created')}</span>
                                 <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
                                     {item.createdAt || '—'}
@@ -508,7 +495,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                                 </p>
                                 <button
                                     onClick={fetchActivityLogs}
-                                    className="glass-soft inline-flex items-center gap-1.5 px-3 py-1.5 mt-1 text-[var(--ink)] text-xs font-semibold rounded-full transition-colors cursor-pointer"
+                                    className="surface-muted inline-flex items-center gap-1.5 px-3 py-1.5 mt-1 text-[var(--ink)] text-xs font-semibold rounded-full transition-colors cursor-pointer"
                                 >
                                     <RefreshCw weight="bold" className="w-3.5 h-3.5" /> {t('common.retry')}
                                 </button>
@@ -533,7 +520,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                                     return (
                                         <div
                                             key={log.id || Math.random()}
-                                            className="glass-soft flex gap-3 text-xs p-3 rounded-2xl transition-colors"
+                                            className="surface-muted flex gap-3 text-xs p-3 rounded-2xl transition-colors"
                                         >
                                             <div
                                                 className={`w-7 h-7 rounded-xl ${meta.bgClass} ${meta.colorClass} flex items-center justify-center shrink-0`}
@@ -569,7 +556,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                             </div>
                         ) : (
                             <div className="py-8 px-4 text-center">
-                                <div className="glass-soft w-10 h-10 rounded-2xl flex items-center justify-center mx-auto mb-2 text-[var(--ink-subtle)]">
+                                <div className="surface-muted w-10 h-10 rounded-2xl flex items-center justify-center mx-auto mb-2 text-[var(--ink-subtle)]">
                                     <ActivityIcon className="w-5 h-5 opacity-60" />
                                 </div>
                                 <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">{t('info.activity.empty')}</p>
@@ -589,7 +576,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                         ) : shownVersions ? (
                             <div className="space-y-3">
                                 {/* Current Version */}
-                                <div className="p-3 rounded-2xl glass-active">
+                                <div className="p-3 rounded-2xl control-selected">
                                     <div className="flex items-center justify-between mb-1">
                                         <span className="chip px-2 py-0.5 text-[10.5px]">{t('info.versions.current')}</span>
                                         <span className="text-[10px] tabular-nums text-[var(--ink-muted)]">{formatBytes(shownVersions.currentVersion.sizeBytes)}</span>
@@ -600,7 +587,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                                 {/* Past Versions */}
                                 {shownVersions.pastVersions && shownVersions.pastVersions.length > 0 ? (
                                     shownVersions.pastVersions.map((v) => (
-                                        <div key={v.id} className="glass-soft p-3 rounded-2xl flex items-center justify-between">
+                                        <div key={v.id} className="surface-muted p-3 rounded-2xl flex items-center justify-between">
                                             <div>
                                                 <div className="font-bold text-gray-900 dark:text-gray-100 text-xs">
                                                     {t('info.versions.label', { number: v.versionNumber })}

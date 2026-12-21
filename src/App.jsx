@@ -7,12 +7,8 @@ import { AiPanelProvider } from './context/AiPanelContext';
 import { TagsProvider } from './context/TagsContext';
 import AppRouter from './routes/AppRouter';
 import GlobalProgressBar from './components/common/GlobalProgressBar';
-import GlassToaster from './components/ui/GlassToaster';
+import AppToaster from './components/ui/AppToaster';
 import DialogHost from './components/ui/DialogHost';
-import { initGlassFx } from './utils/glassPerf';
-
-// Mức hiệu ứng kính (Tự động / Đầy đủ / Tiết kiệm) gắn class lên <html> TRƯỚC render đầu tiên.
-initGlassFx();
 
 export default function App() {
     return (
@@ -23,14 +19,13 @@ export default function App() {
                     <UploadProvider>
                         <FileProvider>
                             <AiPanelProvider>
-                            {/* Nhãn (##91) — trong FileProvider vì gắn/gỡ nhãn sửa tại chỗ danh sách tệp. */}
-                            <TagsProvider>
-                            {/* Toast kính + hộp thoại kính (thay alert/confirm/prompt của trình duyệt) */}
-                            <GlassToaster />
-                            <DialogHost />
-                            <GlobalProgressBar />
-                            <AppRouter />
-                            </TagsProvider>
+                                {/* Nhãn nằm trong FileProvider để cập nhật trực tiếp danh sách tệp. */}
+                                <TagsProvider>
+                                    <AppToaster />
+                                    <DialogHost />
+                                    <GlobalProgressBar />
+                                    <AppRouter />
+                                </TagsProvider>
                             </AiPanelProvider>
                         </FileProvider>
                     </UploadProvider>

@@ -351,16 +351,18 @@ export default function SharedDrivesPage() {
                 icon={FolderGit2}
                 title={t('drives.title')}
                 subtitle={t('drives.subtitle')}
-                className="pb-3 border-b border-glass-divider"
-                actions={
+                className="pb-3 border-b border-divider"
+                actions={(loading || error || drives.length > 0) && (
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="btn-accent hover:brightness-105 flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-sm font-semibold transition shrink-0 cursor-pointer"
+                        aria-label={t('drives.create.title')}
+                        title={t('drives.create.title')}
+                        className="btn-accent flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-4 rounded-lg text-sm font-semibold cursor-pointer"
                     >
-                        <Plus className="w-4 h-4" />
-                        {t('drives.createNew')}
+                        <Plus className="w-5 h-5" />
+                        <span className="hidden sm:inline">{t('drives.createNew')}</span>
                     </button>
-                }
+                )}
             />
 
             {loading ? (
@@ -373,7 +375,7 @@ export default function SharedDrivesPage() {
                     {error}
                 </div>
             ) : drives.length === 0 ? (
-                <div className="glass-soft flex flex-col items-center justify-center p-12 text-center rounded-[28px] mt-3">
+                <div className="surface-muted flex flex-col items-center justify-center p-5 sm:p-12 text-center rounded-xl mt-3">
                     <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-[var(--chip-fill)] text-[var(--ink-muted)]">
                         <FolderGit2 className="w-7 h-7" />
                     </div>
@@ -383,7 +385,7 @@ export default function SharedDrivesPage() {
                     </p>
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="btn-accent hover:brightness-105 px-5 py-2.5 rounded-full text-sm font-semibold transition flex items-center gap-2 cursor-pointer"
+                        className="btn-accent px-3 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
                     >
                         <Plus className="w-4 h-4" />
                         {t('drives.createFirst')}
@@ -402,7 +404,7 @@ export default function SharedDrivesPage() {
                                 setCurrentFolderId(null);
                             }}
                             onContextMenu={(e) => openDriveMenu(e, drive)}
-                            className="glass-soft p-4 rounded-[22px] hover:shadow-md transition-all cursor-pointer group flex flex-col"
+                            className="surface-muted p-4 rounded-[22px] hover:shadow-md transition-all cursor-pointer group flex flex-col"
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[var(--chip-fill)] text-[var(--ink-muted)]">
@@ -435,7 +437,7 @@ export default function SharedDrivesPage() {
                                 {drive.description || t('drives.noDescription')}
                             </p>
 
-                            <div className="flex items-center justify-between gap-2 mt-auto pt-3 border-t border-glass-divider">
+                            <div className="flex items-center justify-between gap-2 mt-auto pt-3 border-t border-divider">
                                 <span className="chip px-2 py-0.5 text-[11px]">
                                     {ROLE_LABEL_KEYS[drive.userRole] ? t(ROLE_LABEL_KEYS[drive.userRole]) : drive.userRole}
                                 </span>
@@ -472,9 +474,9 @@ export default function SharedDrivesPage() {
 
             {/* Create Modal */}
             {isCreateModalOpen && (
-                <div className="fixed inset-0 glass-overlay z-50 flex items-center justify-center p-4">
-                    <div className="glass-strong relative rounded-[28px] w-full max-w-md overflow-hidden transform transition-all">
-                        <div className="px-6 py-4 border-b flex items-center justify-between border-glass-divider">
+                <div className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+                    <div className="popup-surface relative rounded-[28px] w-full max-w-md overflow-hidden transform transition-all">
+                        <div className="px-6 py-4 border-b flex items-center justify-between border-divider">
                             <div>
                                 <h2 className="text-[15px] font-semibold text-[var(--ink)] tracking-tight">{t('drives.create.title')}</h2>
                                 <p className="text-xs text-[var(--ink-muted)] mt-0.5">{t('drives.create.subtitle')}</p>
@@ -498,7 +500,7 @@ export default function SharedDrivesPage() {
                                         value={newDriveName}
                                         onChange={e => setNewDriveName(e.target.value)}
                                         placeholder={t('drives.name.placeholder')}
-                                        className="glass-input w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium placeholder:font-normal"
+                                        className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium placeholder:font-normal"
                                     />
                                 </div>
                                 <div>
@@ -510,15 +512,15 @@ export default function SharedDrivesPage() {
                                         onChange={e => setNewDriveDesc(e.target.value)}
                                         placeholder={t('drives.description.placeholder')}
                                         rows={3}
-                                        className="glass-input w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all resize-none font-medium placeholder:font-normal"
+                                        className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all resize-none font-medium placeholder:font-normal"
                                     />
                                 </div>
                             </div>
-                            <div className="flex items-center justify-end gap-2 mt-8 pt-4 border-t border-glass-divider">
+                            <div className="flex items-center justify-end gap-2 mt-8 pt-4 border-t border-divider">
                                 <button
                                     type="button"
                                     onClick={() => setIsCreateModalOpen(false)}
-                                    className="px-4 py-2 text-xs font-semibold glass-soft text-[var(--ink)] rounded-full transition-colors"
+                                    className="px-4 py-2 text-xs font-semibold surface-muted text-[var(--ink)] rounded-full transition-colors"
                                 >
                                     {t('common.cancel')}
                                 </button>
@@ -556,7 +558,7 @@ export default function SharedDrivesPage() {
                             autoFocus
                             value={renameName}
                             onChange={(e) => setRenameName(e.target.value)}
-                            className="glass-input w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium"
+                            className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium"
                         />
                     </div>
                     <div>
@@ -568,14 +570,14 @@ export default function SharedDrivesPage() {
                             onChange={(e) => setRenameDesc(e.target.value)}
                             rows={3}
                             placeholder={t('drives.description.placeholder')}
-                            className="glass-input w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all resize-none font-medium placeholder:font-normal"
+                            className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all resize-none font-medium placeholder:font-normal"
                         />
                     </div>
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-glass-divider">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-divider">
                         <button
                             type="button"
                             onClick={() => setRenameTarget(null)}
-                            className="px-4 py-2 text-xs font-semibold glass-soft text-[var(--ink)] rounded-full transition-colors cursor-pointer"
+                            className="px-4 py-2 text-xs font-semibold surface-muted text-[var(--ink)] rounded-full transition-colors cursor-pointer"
                         >
                             {t('common.cancel')}
                         </button>
@@ -622,11 +624,11 @@ export default function SharedDrivesPage() {
                         {t('drives.delete.membersLose')}
                     </p>
 
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-glass-divider">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-divider">
                         <button
                             type="button"
                             onClick={() => setDeleteTarget(null)}
-                            className="px-4 py-2 text-xs font-semibold glass-soft text-[var(--ink)] rounded-full transition-colors cursor-pointer"
+                            className="px-4 py-2 text-xs font-semibold surface-muted text-[var(--ink)] rounded-full transition-colors cursor-pointer"
                         >
                             {t('common.cancel')}
                         </button>
@@ -669,11 +671,11 @@ export default function SharedDrivesPage() {
                         {t('drives.leave.filesStay')}
                     </p>
 
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-glass-divider">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-divider">
                         <button
                             type="button"
                             onClick={() => setLeaveTarget(null)}
-                            className="px-4 py-2 text-xs font-semibold glass-soft text-[var(--ink)] rounded-full transition-colors cursor-pointer"
+                            className="px-4 py-2 text-xs font-semibold surface-muted text-[var(--ink)] rounded-full transition-colors cursor-pointer"
                         >
                             {t('common.cancel')}
                         </button>

@@ -8,7 +8,6 @@ import { sharingApi } from '../../services/api';
 import toast from 'react-hot-toast';
 import { formatBytes } from '../../utils/formatFileSize';
 import FileSkeleton from '../common/FileSkeleton';
-import useListMotion from '../../hooks/useListMotion';
 import { canDragFile } from '../../hooks/useFileDrag';
 import ContextMenu from './ContextMenu';
 import RenameModal from './RenameModal';
@@ -101,18 +100,18 @@ const getFileIcon = (file) => getSharedFileIcon(file, 'w-4 h-4');
 
 
 /**
- * Hàng của bảng trên kính (26/10/2026): không còn tô nền theo màu loại tệp — hàng trong suốt, rê
- * chuột sáng lên, đang chọn là viên kính sáng hẳn (`row-hover` / `row-selected`, index.css). Màu
+ * Hàng danh sách: không còn tô nền theo màu loại tệp — hàng trong suốt, rê
+ * chuột sáng lên, chọn thì tô nền (`row-hover` / `row-selected`, index.css). Màu
  * của tệp chỉ còn ở icon/ô icon.
  */
 const rowClass = (isSelected, isCut) =>
     `transition-colors group cursor-pointer ${isCut ? 'opacity-50' : ''} ${isSelected ? 'row-selected' : 'row-hover'}`;
 
 /** Ô chọn đầu hàng — chỉ ô này bật/tắt chọn (Shift = chọn dải). */
-function SelectCell({ id, isSelected, onToggleSelect, onSelectRange }) {
+function SelectCell({ id, name, isSelected, onToggleSelect, onSelectRange }) {
     return (
         <td
-            className="py-2.5 pl-3 pr-1 text-center"
+            className="py-2 pl-3 pr-1 text-center"
             onClick={(e) => {
                 e.stopPropagation();
                 if (e.shiftKey) {
@@ -125,11 +124,15 @@ function SelectCell({ id, isSelected, onToggleSelect, onSelectRange }) {
             onDoubleClick={(e) => { e.stopPropagation(); e.preventDefault(); }}
         >
             <button
+                type="button"
+                role="checkbox"
+                aria-label={name}
+                aria-checked={isSelected}
                 className={`flex items-center justify-center transition-colors cursor-pointer ${
-                    isSelected ? 'text-[var(--ink)]' : 'text-[var(--ink-subtle)] opacity-70 group-hover:opacity-100 hover:text-[var(--ink)]'
+                    isSelected ? 'text-[var(--accent)]' : 'text-[var(--ink-subtle)] hover:text-[var(--ink)]'
                 }`}
             >
-                {isSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                {isSelected ? <CheckSquare className="w-4 h-4" weight="fill" /> : <Square className="w-4 h-4" />}
             </button>
         </td>
     );
@@ -139,17 +142,17 @@ function SelectCell({ id, isSelected, onToggleSelect, onSelectRange }) {
 function OwnerCell({ item, activeTab }) {
     const { t } = useLanguage();
     return (
-        <td className="py-2.5 px-3 text-[var(--ink-muted)] truncate max-w-[180px] hidden lg:table-cell">
+        <td className="py-2 px-3 text-[var(--ink-muted)] truncate hidden @min-[960px]:table-cell">
             {activeTab === 'shared-with-me' && item.sharedOwner ? (
                 <div className="flex items-center gap-2 min-w-0">
                     {item.sharedOwner.avatarUrl ? (
                         <img src={item.sharedOwner.avatarUrl} alt="" draggable={false} className="w-5 h-5 rounded-full object-cover shrink-0" />
                     ) : (
-                        <div className="w-5 h-5 rounded-full bg-gradient-to-br from-zinc-400 to-zinc-600 flex items-center justify-center text-white text-[9px] font-bold shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-[var(--avatar)] flex items-center justify-center text-white text-[9px] font-bold shrink-0">
                             {item.sharedOwner.fullName?.charAt(0)?.toUpperCase() || '?'}
                         </div>
                     )}
-                    <span className="truncate">{item.sharedOwner.fullName || item.owner}</span>
+                    <span className="truncate" title={item.sharedOwner.fullName || item.owner}>{item.sharedOwner.fullName || item.owner}</span>
                     <span className="chip shrink-0 px-1.5 py-px text-[10px]">
                         {item.sharedRole === 'EDITOR' ? t('list.role.editor') : t('list.role.viewer')}
                     </span>
@@ -177,7 +180,7 @@ function DateCell({ item, activeTab }) {
     const { label, full } = useDateLabel(item, activeTab);
     return (
         <td
-            className="py-2.5 px-3 text-[var(--ink-muted)] tabular-nums whitespace-nowrap hidden sm:table-cell"
+            className="py-2 px-3 text-[var(--ink-muted)] tabular-nums truncate hidden sm:table-cell"
             title={full}
         >
             {label}
@@ -205,13 +208,13 @@ function MobileMeta({ item, activeTab, showSize }) {
 function MoreCell({ item, onContextMenu }) {
     const { t } = useLanguage();
     return (
-        <td className="py-2.5 px-2 text-center">
+        <td className="py-2 px-1 text-center">
             <button
                 onClick={(e) => onContextMenu(e, item)}
                 title={t('card.fileOptions')}
-                className="p-1 rounded-full text-[var(--ink-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                className="p-1 rounded-md text-[var(--ink-muted)] hover:bg-[var(--chip-fill)] transition-colors cursor-pointer"
             >
-                <MoreVertical className="w-4 h-4" />
+                <MoreVertical weight="bold" className="w-[18px] h-[18px]" />
             </button>
         </td>
     );
@@ -245,11 +248,11 @@ const FolderTableRow = memo(function FolderTableRow({
             style={getCardColorVars(folder)}
             className={rowClass(isSelected, isCut)}
         >
-            <SelectCell id={folder.id} isSelected={isSelected} onToggleSelect={onToggleSelect} onSelectRange={onSelectRange} />
+            <SelectCell id={folder.id} name={folder.name} isSelected={isSelected} onToggleSelect={onToggleSelect} onSelectRange={onSelectRange} />
 
             {/* Tệp người khác chia sẻ: cột is_starred thuộc chủ sở hữu nên chỉ hiển
                 thị trạng thái, không cho bấm (backend chặn non-owner) */}
-            <td className="py-2.5 px-1 text-center">
+            <td className="py-2 px-1 text-center">
                 <StarButton
                     size="sm"
                     isStarred={folder.isStarred}
@@ -259,29 +262,29 @@ const FolderTableRow = memo(function FolderTableRow({
             </td>
 
             {/* Tên — chip nhãn cùng dòng với tên; dòng "nơi chứa" chỉ có ở kết quả tìm kiếm */}
-            <td className="py-2.5 px-3">
+            <td className="py-2 px-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)] border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
                         <Folder weight="fill" className="w-4 h-4 text-[var(--fc-icon-l)] dark:text-[var(--fc-icon-d)]" />
                     </div>
-                    <div className="min-w-0 flex flex-col">
-                        <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-medium truncate max-w-[280px] text-[var(--ink)]" title={folder.name}>
+                    <div className="min-w-0 flex-1 flex flex-col">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                            <span className="font-semibold truncate max-w-full text-[var(--ink)]" title={folder.name}>
                                 {folder.name}
                             </span>
                             {/* Nhãn riêng của người xem (##91) */}
-                            <TagChips tags={folder.tags} max={2} className="shrink-0" />
+                            <TagChips tags={folder.tags} max={2} className="max-w-full" />
                         </div>
                         <MobileMeta item={folder} activeTab={activeTab} />
                         {/* Kết quả tìm kiếm: thư mục này nằm ở đâu (##90) */}
-                        <ItemLocation item={folder} onOpen={onOpenLocation} className="max-w-[280px]" />
+                        <ItemLocation item={folder} onOpen={onOpenLocation} />
                     </div>
                 </div>
             </td>
 
-            <td className="py-2.5 px-3 text-[var(--ink-subtle)] hidden sm:table-cell">—</td>
+            <td className="py-2 px-3 text-[var(--ink-subtle)] hidden sm:table-cell">—</td>
 
-            <td className="py-2.5 px-3 text-[var(--ink-muted)] whitespace-nowrap hidden lg:table-cell">
+            <td className="py-2 px-3 text-[var(--ink-muted)] truncate hidden @min-[810px]:table-cell">
                 {t('fileType.folder')}
             </td>
 
@@ -317,10 +320,10 @@ const FileTableRow = memo(function FileTableRow({
             onContextMenu={(e) => onContextMenu(e, file)}
             className={rowClass(isSelected, isCut)}
         >
-            <SelectCell id={file.id} isSelected={isSelected} onToggleSelect={onToggleSelect} onSelectRange={onSelectRange} />
+            <SelectCell id={file.id} name={file.name} isSelected={isSelected} onToggleSelect={onToggleSelect} onSelectRange={onSelectRange} />
 
             {/* Star Column — xem ghi chú ở hàng thư mục */}
-            <td className="py-2.5 px-1 text-center">
+            <td className="py-2 px-1 text-center">
                 <StarButton
                     size="sm"
                     isStarred={file.isStarred}
@@ -330,18 +333,18 @@ const FileTableRow = memo(function FileTableRow({
             </td>
 
             {/* Tên */}
-            <td className="py-2.5 px-3">
+            <td className="py-2 px-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                     {/* Mini thumbnail (ảnh / video / trang đầu PDF), loại còn lại rơi về
                         icon theo đuôi tệp — giống hàng ở Trang chủ. */}
                     <FileThumbnail
                         file={file}
-                        className="w-8 h-8 rounded-lg glass-soft"
+                        className="w-8 h-8 rounded-lg surface-muted"
                         fallback={getFileIcon(file)}
                     />
-                    <div className="min-w-0 flex flex-col">
-                        <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-medium truncate max-w-[280px] text-[var(--ink)]" title={file.name}>
+                    <div className="min-w-0 flex-1 flex flex-col">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                            <span className="font-semibold truncate max-w-full text-[var(--ink)]" title={file.name}>
                                 {file.name}
                             </span>
                             {/* Lý do bị gắn cờ do Spam Guard — chỉ tệp trong mục Nội dung rác mới có */}
@@ -354,21 +357,21 @@ const FileTableRow = memo(function FileTableRow({
                                 </span>
                             )}
                             {/* Nhãn riêng của người xem (##91) */}
-                            <TagChips tags={file.tags} max={2} className="shrink-0" />
+                            <TagChips tags={file.tags} max={2} className="max-w-full" />
                         </div>
                         <MobileMeta item={file} activeTab={activeTab} showSize />
                         {/* Kết quả tìm kiếm: tệp này nằm ở đâu (##90) */}
-                        <ItemLocation item={file} onOpen={onOpenLocation} className="max-w-[280px]" />
+                        <ItemLocation item={file} onOpen={onOpenLocation} />
                     </div>
                 </div>
             </td>
 
-            <td className="py-2.5 px-3 text-[var(--ink-muted)] tabular-nums whitespace-nowrap hidden sm:table-cell">
+            <td className="py-2 px-3 text-[var(--ink-muted)] tabular-nums truncate hidden sm:table-cell">
                 {formatBytes(file.size)}
             </td>
 
             {/* Loại — chữ xám thường, không còn badge xanh/hổ phách */}
-            <td className="py-2.5 px-3 text-[var(--ink-muted)] whitespace-nowrap hidden lg:table-cell">
+            <td className="py-2 px-3 text-[var(--ink-muted)] truncate hidden @min-[810px]:table-cell" title={t(getFileTypeKey(file))}>
                 {t(getFileTypeKey(file))}
             </td>
 
@@ -386,21 +389,27 @@ const FileTableRow = memo(function FileTableRow({
  */
 function SortHeader({ field, label, className = '', onSort, sortField, sortDirection }) {
     const active = onSort && sortField === field;
+    const ascending = sortDirection === 'asc';
     return (
         <th
-            onClick={onSort ? () => onSort(field) : undefined}
-            className={`py-2.5 px-3 font-semibold transition-colors ${
-                onSort ? 'hover:text-[var(--ink)] cursor-pointer' : ''
-            } ${active ? 'text-[var(--ink)]' : ''} ${className}`}
+            scope="col"
+            aria-sort={active ? (ascending ? 'ascending' : 'descending') : undefined}
+            className={`font-semibold ${active ? 'text-[var(--ink)]' : ''} ${className}`}
         >
-            <div className="flex items-center gap-1">
-                <span>{label}</span>
-                {active && (
-                    sortDirection === 'asc'
+            {onSort ? (
+                <button
+                    type="button"
+                    onClick={() => onSort(field)}
+                    className="flex items-center gap-1 w-full py-2 px-3 uppercase tracking-wider cursor-pointer hover:text-[var(--ink)] focus-visible:-outline-offset-2"
+                >
+                    {label}
+                    {active && (ascending
                         ? <ArrowUp weight="bold" className="w-3 h-3" />
-                        : <ArrowDown weight="bold" className="w-3 h-3" />
-                )}
-            </div>
+                        : <ArrowDown weight="bold" className="w-3 h-3" />)}
+                </button>
+            ) : (
+                <span className="block py-2 px-3">{label}</span>
+            )}
         </th>
     );
 }
@@ -665,11 +674,6 @@ export default function FileListView() {
         selectRange(id, folders, files);
     }, [selectRange, folders, files]);
 
-    // Hoạt ảnh hàng (hooks/useListMotion.js) — thư mục rồi tệp, đúng thứ tự các <tr> trong <tbody>.
-    // Gọi TRƯỚC các nhánh `return` sớm (skeleton, rỗng).
-    const rowsRef = useRef(null);
-    useListMotion(rowsRef, [...sortedFolders, ...sortedFiles].map((item) => item.id));
-
     if (isLoading) {
         return <FileSkeleton count={10} type="table" />;
     }
@@ -680,7 +684,7 @@ export default function FileListView() {
                 onContextMenu={openBlankContextMenu}
                 className="flex flex-col items-center justify-center h-full py-20 select-none"
             >
-                <div className="glass-soft w-16 h-16 rounded-[20px] flex items-center justify-center mb-3 text-[var(--ink-subtle)]">
+                <div className="surface-muted w-16 h-16 rounded-[20px] flex items-center justify-center mb-3 text-[var(--ink-subtle)]">
                     {isQuerying ? <SearchX className="w-7 h-7" /> : <FolderOpen className="w-7 h-7" />}
                 </div>
                 <p className="text-sm font-medium text-[var(--ink)]">
@@ -715,7 +719,7 @@ export default function FileListView() {
     return (
         <div
             onContextMenu={openBlankContextMenu}
-            className="w-full flex flex-col min-h-full select-none text-xs sm:text-sm relative pb-20 lg:pb-0"
+            className="w-full flex flex-col min-h-full select-none text-xs sm:text-sm relative"
         >
             <input type="file" ref={fileInputRef} onChange={handleFileInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFiles')} />
             <input type="file" ref={setFolderInputRef} onChange={handleFolderInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFolder')} />
@@ -729,17 +733,22 @@ export default function FileListView() {
                 `h-full` nên bảng cuộn TRONG một ô riêng, còn bên dưới luôn chừa 96px trống —
                 danh sách dừng cách đáy màn hình một đoạn, và thẻ trắng bao quanh làm rối mắt. */}
             <div
-                className={`w-full overflow-x-auto sm:border-b transition-opacity duration-150 border-glass-divider ${
+                className={`@container w-full overflow-x-auto sm:border-b transition-opacity duration-150 border-divider ${
                     isRefreshing ? 'opacity-50 pointer-events-none' : ''
                 }`}
                 aria-busy={isRefreshing}
             >
-                <table className="file-table w-full text-left border-collapse table-fixed sm:table-auto sm:min-w-[560px] lg:min-w-[850px]">
+                {/* Cột tên nhận phần chiều rộng còn lại. Nhãn tự xuống dòng trước khi đẩy nút ⋮ ra ngoài. */}
+                <table className="file-table w-full text-left border-collapse table-fixed">
                     <thead>
-                        <tr className="border-b text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider select-none border-glass-divider">
+                        <tr className="border-b bg-[var(--panel)] text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider select-none border-divider">
                             {/* Checkbox Header */}
-                            <th className="py-2.5 pl-3 pr-1 w-8 text-center">
+                            <th className="py-2 pl-3 pr-1 w-8 text-center">
                                 <button
+                                    type="button"
+                                    role="checkbox"
+                                    aria-checked={allSelected || (someSelected ? 'mixed' : false)}
+                                    aria-label={allSelected ? t('common.deselectAll') : t('common.selectAll')}
                                     onClick={() => allSelected ? deselectAll() : selectAll(folders, files)}
                                     className={`flex items-center justify-center transition-colors cursor-pointer ${
                                         allSelected || someSelected ? 'text-[var(--ink)]' : 'text-[var(--ink-subtle)] hover:text-[var(--ink)]'
@@ -757,21 +766,21 @@ export default function FileListView() {
                             </th>
 
                             {/* Star Header */}
-                            <th className="py-2.5 px-1 w-8 text-center"></th>
+                            <th className="py-2 px-1 w-8 text-center"></th>
 
                             {/* Tiêu đề cột bấm để sắp xếp — xem `SortHeader`. */}
                             <SortHeader field="name" label={t('list.col.name')} {...sortProps} />
-                            <SortHeader field="size" label={t('list.col.size')} className="hidden sm:table-cell" {...sortProps} />
-                            <SortHeader field="type" label={t('list.col.type')} className="hidden lg:table-cell" {...sortProps} />
-                            <SortHeader field="owner" label={t('list.col.owner')} className="hidden lg:table-cell" {...sortProps} />
-                            <SortHeader field="updatedAt" label={t('list.col.modified')} className="hidden sm:table-cell" {...sortProps} />
+                            <SortHeader field="size" label={t('list.col.size')} className="hidden sm:table-cell w-32" {...sortProps} />
+                            <SortHeader field="type" label={t('list.col.type')} className="hidden @min-[810px]:table-cell w-[164px]" {...sortProps} />
+                            <SortHeader field="owner" label={t('list.col.owner')} className="hidden @min-[960px]:table-cell w-[180px]" {...sortProps} />
+                            <SortHeader field="updatedAt" label={t('list.col.modified')} className="hidden sm:table-cell w-32" {...sortProps} />
 
                             {/* Actions Header */}
-                            <th className="py-2.5 px-2 w-10 text-center"></th>
+                            <th className="py-2 px-1 w-10 text-center"></th>
                         </tr>
                     </thead>
 
-                    <tbody ref={rowsRef} className="file-rows divide-y divide-[var(--glass-divider)] text-[13px]">
+                    <tbody className="file-rows divide-y divide-[var(--app-border)] text-sm">
                         {/* Render Folders */}
                         {sortedFolders.map((folder) => (
                             <FolderTableRow
@@ -835,7 +844,7 @@ export default function FileListView() {
                         <button
                             disabled={currentPage === 1}
                             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                            className="glass-soft p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
+                            className="surface-muted p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -845,7 +854,7 @@ export default function FileListView() {
                         <button
                             disabled={currentPage === totalPages}
                             onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                            className="glass-soft p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
+                            className="surface-muted p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>

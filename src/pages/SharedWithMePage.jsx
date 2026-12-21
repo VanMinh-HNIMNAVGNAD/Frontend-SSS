@@ -63,7 +63,7 @@ export default function SharedWithMePage() {
             {/* Empty state when not loading and no items */}
             {!isLoading && !error && items.length === 0 && (
                 <div className="flex-1 flex flex-col items-center justify-center gap-4 py-16">
-                    <div className="glass-soft p-5 rounded-[22px]">
+                    <div className="surface-muted p-5 rounded-[22px]">
                         <Share2 className="w-10 h-10 text-[var(--ink-subtle)]" />
                     </div>
                     <div className="text-center">

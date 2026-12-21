@@ -60,7 +60,7 @@ function DialogCard({ dialog }) {
 
     return (
         <div
-            className="fixed inset-0 z-[300] glass-overlay flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 z-[300] modal-overlay flex items-center justify-center p-4 animate-fade-in"
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) cancel();
             }}
@@ -71,7 +71,7 @@ function DialogCard({ dialog }) {
                 aria-modal="true"
                 aria-labelledby={title ? `dialog-title-${id}` : undefined}
                 aria-describedby={`dialog-message-${id}`}
-                className="glass-strong relative w-full max-w-sm rounded-[24px] p-5 animate-glass-in"
+                className="popup-surface relative w-full max-w-sm rounded-[24px] p-5 animate-fade-in"
             >
                 <div className="flex items-start gap-3">
                     {danger && (
@@ -105,7 +105,7 @@ function DialogCard({ dialog }) {
                         onChange={(e) => setValue(e.target.value)}
                         aria-label={typeof message === 'string' ? message : undefined}
                         // 16px trên điện thoại: Safari iOS phóng to cả trang khi chạm ô chữ < 16px.
-                        className="glass-input mt-4 w-full rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-sm text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                        className="form-field mt-4 w-full rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-sm text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                     />
                 )}
 
@@ -114,7 +114,7 @@ function DialogCard({ dialog }) {
                         <button
                             type="button"
                             onClick={cancel}
-                            className="glass-soft px-4 py-2 rounded-full text-sm font-medium text-[var(--ink)] cursor-pointer"
+                            className="surface-muted px-4 py-2 rounded-full text-sm font-medium text-[var(--ink)] cursor-pointer"
                         >
                             {dialog.cancelLabel || t('common.cancel')}
                         </button>

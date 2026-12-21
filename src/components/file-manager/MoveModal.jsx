@@ -245,18 +245,18 @@ function MovePanel({ items, onClose, onMoved }) {
 
     return (
         <div
-            className="fixed inset-0 glass-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
+            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
             onClick={() => { if (!isMoving) onClose?.(); }}
         >
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="move-modal-title"
-                className="glass-strong relative dark:text-gray-100 rounded-[20px] w-full max-w-md border overflow-hidden cursor-default flex flex-col max-h-[calc(100dvh-2rem)]"
+                className="popup-surface relative dark:text-gray-100 rounded-[20px] w-full max-w-md border overflow-hidden cursor-default flex flex-col max-h-[calc(100dvh-2rem)]"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-glass-divider">
+                <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-divider">
                     <div className="flex items-center gap-2.5 min-w-0 font-semibold text-lg text-gray-800 dark:text-gray-100">
                         <FolderSymlink className="w-5 h-5 shrink-0 text-[var(--ink-muted)]" />
                         <span id="move-modal-title" className="truncate" title={title}>{title}</span>
@@ -392,7 +392,7 @@ function MovePanel({ items, onClose, onMoved }) {
 
                 {/* Chân: lý do chưa chuyển được + nút. Màn hẹp: lý do một dòng riêng phía trên —
                     chung hàng với hai nút thì ở 390px chỉ còn "Mục đang ...". */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 px-6 py-4 border-t border-glass-divider">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 px-6 py-4 border-t border-divider">
                     <span className="min-w-0 text-xs text-gray-500 dark:text-gray-400 sm:truncate" title={blockedReason}>
                         {blockedReason}
                     </span>

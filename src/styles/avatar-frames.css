@@ -20,7 +20,7 @@
   color: #fff;
   font-weight: 600;
   font-size: 0.4em;
-  background: linear-gradient(135deg, #a1a1aa, #52525b);
+  background: var(--avatar);
   user-select: none;
 }
 
@@ -136,8 +136,7 @@
 
 /* Lưới chỉ chạy mẫu đang chọn hoặc được xem thử. Khi tắt hiệu ứng, dùng bản vẽ gốc. */
 .af-option[aria-pressed="false"]:not(:hover, :focus-visible, :active) .af__art *,
-.af.is-static .af__art *,
-.glass-lite .af__art * {
+.af.is-static .af__art * {
   animation: none;
 }
 

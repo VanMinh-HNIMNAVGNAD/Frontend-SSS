@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { CircleNotch as Loader2 } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 import { buildSheetGrid, MAX_ROWS, MAX_COLS } from '../../utils/sheetGrid';
-import LiquidGroup from '../ui/LiquidGroup';
 
 /**
  * Xem trước bảng tính (.xlsx / .xlsm / .xls / .ods).
@@ -104,9 +103,9 @@ export default function SheetPreview({ url, onDownload }) {
   }
 
   const headerCell =
-    'sticky top-0 z-20 bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 font-semibold text-[11px] px-2 py-1 border-b border-r dark:border-white/10 text-center border-glass-divider';
+    'sticky top-0 z-20 bg-slate-100 dark:bg-[var(--panel)] text-slate-500 dark:text-slate-400 font-semibold text-[11px] px-2 py-1 border-b border-r dark:border-white/10 text-center border-divider';
   const indexCell =
-    'sticky left-0 z-10 bg-slate-100 dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 font-normal text-[11px] px-2 py-1 border-b border-r dark:border-white/10 text-right tabular-nums border-glass-divider';
+    'sticky left-0 z-10 bg-slate-100 dark:bg-[var(--panel)] text-slate-500 dark:text-slate-400 font-normal text-[11px] px-2 py-1 border-b border-r dark:border-white/10 text-right tabular-nums border-divider';
 
   return (
     // `flex-1 min-h-0` chứ không phải `h-full`: cả hai nơi gọi đều đặt component
@@ -150,7 +149,7 @@ export default function SheetPreview({ url, onDownload }) {
                       key={cell.address}
                       rowSpan={cell.rowSpan > 1 ? cell.rowSpan : undefined}
                       colSpan={cell.colSpan > 1 ? cell.colSpan : undefined}
-                      className={`px-2 py-1 border-b border-r dark:border-white/[0.07] whitespace-pre max-w-xs truncate align-top border-glass-divider ${
+                      className={`px-2 py-1 border-b border-r dark:border-white/[0.07] whitespace-pre max-w-xs truncate align-top border-divider ${
                         cell.numeric ? 'text-right tabular-nums' : 'text-left'
                       }`}
                       title={cell.text || undefined}
@@ -168,19 +167,15 @@ export default function SheetPreview({ url, onDownload }) {
       </div>
 
       {book && book.SheetNames.length > 1 && (
-        // Viên kính "đang chọn" trượt giữa các trang tính, cuộn theo hàng tab (LiquidGroup). Khoá
-        // là chỉ số, cùng kiểu với `active`.
-        <LiquidGroup
-          activeKey={String(active)}
-          className="flex items-center gap-1 px-3 py-2 overflow-x-auto border-t dark:border-white/10 bg-slate-100 dark:bg-black/20 shrink-0 border-glass-divider"
+        <div
+          className="flex items-center gap-1 px-3 py-2 overflow-x-auto border-t dark:border-white/10 bg-slate-100 dark:bg-black/20 shrink-0 border-divider"
         >
           {book.SheetNames.map((sheetName, index) => (
             <button
               key={sheetName}
-              data-liquid-key={String(index)}
               onClick={() => setActive(index)}
               aria-pressed={index === active}
-              className={`px-3 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`choice px-3 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 index === active
                   ? 'text-zinc-900 dark:text-white'
                   : 'text-slate-600 dark:text-slate-400 hover:text-zinc-900 dark:hover:text-white'
@@ -189,7 +184,7 @@ export default function SheetPreview({ url, onDownload }) {
               {sheetName}
             </button>
           ))}
-        </LiquidGroup>
+        </div>
       )}
     </div>
   );

@@ -6,35 +6,28 @@ import { useLanguage } from '../../context/LanguageContext';
 import useGlobalShortcuts from '../../hooks/useGlobalShortcuts';
 import useFileDrag from '../../hooks/useFileDrag';
 import Sidebar from './SideBar';
-import RightSidebar from './RightSideBar';
 import Header from './Header';
 import MobileNav from './MobileNav';
 import { confirmDialog, promptDialog } from '../../utils/dialog';
-import { pageIn } from '../../utils/motion';
-import FileInfoDrawer from '../file-manager/FileInfoDrawer';
+import LazyPanel from '../common/LazyPanel';
 import ShareModal from '../file-manager/ShareModal';
 import RenameModal from '../file-manager/RenameModal';
 import TagManagerModal from '../file-manager/TagManagerModal';
-/**
- * Cửa sổ xem trước nạp theo yêu cầu: nó kéo theo pdf.js, mammoth, `marked` và bộ
- * tô màu cú pháp — nhóm nặng nhất trong toàn bộ gói — nhưng chỉ chạy khi người
- * dùng thật sự bấm mở một tệp. Nó vốn đã được render có điều kiện, nên tách ra
- * không đổi hành vi nào.
- */
-const FilePreviewModal = lazy(() => import('../file-manager/FilePreviewModal'));
 import TermsAcceptanceGate from '../security/TermsAcceptanceGate';
 import ErrorBoundary, { ErrorFallback } from '../common/ErrorBoundary';
 import UploadProgress from '../file-manager/UploadProgress';
 import ResumeUploads from '../file-manager/ResumeUploads';
 
-// Pages are now rendered via react-router-dom <Outlet />
+// Xem trước kéo theo bộ đọc PDF, Word và tô cú pháp. Cả hai ngăn chỉ tải khi mở.
+const FileInfoDrawer = lazy(() => import('../file-manager/FileInfoDrawer'));
+const FilePreviewModal = lazy(() => import('../file-manager/FilePreviewModal'));
 
 // id của ô tìm kiếm trên Header — dùng cho phím tắt Ctrl + Win + K
 export const SEARCH_INPUT_ID = 'global-search-input';
 
-function FileDragArea({ pageKey, ref, children }) {
+function FileDragArea({ pageKey, children }) {
     const dragEvents = useFileDrag(pageKey);
-    return <div ref={ref} className="h-full" {...dragEvents}>{children}</div>;
+    return <div className="h-full" {...dragEvents}>{children}</div>;
 }
 
 export default function MainLayout() {
@@ -90,16 +83,32 @@ export default function MainLayout() {
         navigate({ pathname: location.pathname, search: rest ? `?${rest}` : '' }, { replace: true });
     }, [location.search, location.pathname, files, openPreview, navigate]);
 
-    // Chuyển cảnh khi đổi trang / mở thư mục. Bỏ lần dựng đầu: trang vừa tải đã có skeleton hiện dần.
-    const pageRef = useRef(null);
-    const lastPathRef = useRef(location.pathname);
-    useEffect(() => {
-        if (lastPathRef.current === location.pathname) return;
-        lastPathRef.current = location.pathname;
-        pageIn(pageRef.current);
-    }, [location.pathname]);
+    // Thanh thu gọn trên máy tính và ngăn kéo trên màn hẹp có trạng thái riêng.
+    // Đổi kích thước không mở ngăn kéo ngoài ý muốn hoặc làm mất lựa chọn trên máy tính.
+    const [compact, setCompact] = useState(() => window.matchMedia('(width < 64rem)').matches);
+    const [collapsed, setCollapsed] = useState(false);
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const toggleSidebar = () => compact ? setDrawerOpen((open) => !open) : setCollapsed((prev) => !prev);
 
-    const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+    useEffect(() => {
+        const media = window.matchMedia('(width < 64rem)');
+        const onChange = () => {
+            setCompact(media.matches);
+            setDrawerOpen(false);
+        };
+        media.addEventListener('change', onChange);
+        return () => media.removeEventListener('change', onChange);
+    }, []);
+
+    useEffect(() => {
+        if (!drawerOpen) return;
+        const onEscape = (event) => {
+            if (event.key === 'Escape' && !event.defaultPrevented) setDrawerOpen(false);
+        };
+        window.addEventListener('keydown', onEscape);
+        return () => window.removeEventListener('keydown', onEscape);
+    }, [drawerOpen]);
+
     const [shareTargetItem, setShareTargetItem] = useState(null);
     const [renameTargetItem, setRenameTargetItem] = useState(null);
 
@@ -270,13 +279,11 @@ export default function MainLayout() {
             onToggleStar: handleToggleStar,
             onMoveToTrash: handleMoveToTrash,
         },
-        { enabled: !previewItem && !renameTargetItem && !shareTargetItem },
+        { enabled: !drawerOpen && !previewItem && !renameTargetItem && !shareTargetItem },
     );
 
     return (
-        // Nền trong suốt: thứ nằm sau ba tấm kính (thanh bên, header, vùng nội dung) là nền ambient
-        // của <body> (index.css) — tô nền ở đây là che mất nó.
-        <div className="flex h-dvh w-full text-[var(--app-ink)] font-sans overflow-hidden relative">
+        <div className="flex h-dvh w-full overflow-hidden relative text-[var(--ink)]">
             {/* Input ẩn phục vụ phím tắt Ctrl + Win + U */}
             <input
                 type="file"
@@ -287,50 +294,40 @@ export default function MainLayout() {
                 aria-label={t('shortcut.aria.pickFile')}
             />
 
-            {/* Sidebar bên trái */}
-            <Sidebar />
+            <Sidebar
+                isSidebarCollapsed={!compact && collapsed}
+                drawerOpen={drawerOpen}
+                closeDrawer={() => setDrawerOpen(false)}
+            />
 
-            {/* Khu vực nội dung chính kiểu Google Drive (20/11/2026): header nằm thẳng trên nền trang,
-                bên dưới là tấm nội dung đặc cách mép phải / dưới một khe để nền trang lộ ra. */}
-            <div className="flex-1 flex flex-col overflow-hidden min-w-0 px-2 pb-2 sm:pl-2.5 sm:pr-3 sm:pb-3 lg:pl-1 lg:pr-4 lg:pb-4 gap-1">
-                {/* Header Navbar */}
-                <Header 
-                    toggleRightSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)} 
+            <div inert={drawerOpen} className="flex-1 flex flex-col min-w-0 bg-[var(--app-surface)]">
+                <Header
+                    isSidebarCollapsed={compact ? !drawerOpen : collapsed}
+                    compact={compact}
+                    toggleSidebar={toggleSidebar}
                 />
 
-                {/* Body Content — tấm đặc kiểu Google Drive (`shell-main`, index.css; 20/11/2026): không
-                    kính, không viền sáng, tách khỏi nền trang chỉ nhờ khác màu. KHÔNG thêm
-                    backdrop-filter/transform: trang con render menu/modal `fixed` ngay trong <main>. */}
-                <main className="shell-main flex-1 overflow-hidden rounded-[18px] sm:rounded-[20px] px-3 sm:px-4 lg:px-5 py-3 relative z-0">
-                    {/* Lỗi trong một trang chỉ thay phần nội dung — Sidebar/Header vẫn còn để
-                        người dùng bấm sang trang khác. */}
-                    {/* Lớp chuyển cảnh: đổi trang là nội dung trồi lên (anime.js, pageIn). Không dùng
-                        `key` để dựng lại trang — mất trạng thái và gọi API lại; chỉ diễn hoạt ảnh
-                        trên chính phần tử này. `h-full` để trang con vẫn đo được chiều cao <main>. */}
-                    <FileDragArea ref={pageRef} pageKey={location.key}>
+                {/* Các menu và hộp thoại fixed trong trang cần nằm trên cả thanh điều hướng dưới. */}
+                <main className="flex-1 min-h-0 overflow-hidden relative px-3 sm:px-5 lg:px-6 pt-3 sm:pt-5 pb-2 sm:pb-4">
+                    <FileDragArea pageKey={location.key}>
                         <ErrorBoundary variant="inline" resetKey={location.pathname}>
                             <Outlet />
                         </ErrorBoundary>
                     </FileDragArea>
                 </main>
 
-                {/* Thanh tab + nút "+" nổi — chỉ điện thoại / tablet dọc (< lg), xem MobileNav. */}
-                <MobileNav />
+                {/* Thanh tab và nút tạo mới — chỉ điện thoại / tablet dọc (< lg), xem MobileNav. */}
+                <MobileNav toggleSidebar={toggleSidebar} />
             </div>
 
-            {/* Sidebar thông tin bên phải */}
-            {isRightSidebarOpen && (
-                <RightSidebar isOpen={isRightSidebarOpen} />
-            )}
-
             {/* Google Drive Info Drawer Panel */}
-            <FileInfoDrawer
+            <LazyPanel
+                component={FileInfoDrawer}
                 isOpen={isInfoDrawerOpen}
                 item={infoDrawerItem}
                 activeTab={infoDrawerTab}
                 onClose={closeInfoDrawer}
                 onOpenShare={(item) => setShareTargetItem(item)}
-                onOpenRename={(item) => setRenameTargetItem(item)}
             />
 
             {/* Shared Modals if opened from Info Drawer */}

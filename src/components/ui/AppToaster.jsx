@@ -14,15 +14,8 @@ function ToastIcon({ toast: item }) {
     return <Info className="w-4 h-4 text-[var(--ink-muted)]" />;
 }
 
-/**
- * Toast kính (26/10/2026): react-hot-toast chỉ lo hàng đợi/thời gian, phần vẽ là của mình.
- *
- * Bản trước truyền `style` cho toast mặc định: `backdrop-filter` đặt thẳng lên phần tử, icon
- * tròn xanh lục/đỏ đặc của thư viện và không có nút đóng. Nay toast là `glass-strong` như menu
- * (blur ở `::before`), icon nét trong một viên kính nhỏ, có nút ✕, và nằm DƯỚI header (không đè
- * lên chuông thông báo / avatar).
- */
-export default function GlassToaster() {
+/** Thông báo dưới thanh công cụ để người dùng vẫn mở được chuông và tài khoản. */
+export default function AppToaster() {
     const { t } = useLanguage();
 
     return (
@@ -35,8 +28,9 @@ export default function GlassToaster() {
             {(item) => (
                 <div
                     {...item.ariaProps}
-                    className={`glass-strong relative flex items-start gap-2.5 w-max max-w-[min(420px,calc(100vw-2rem))] rounded-[18px] py-2 pl-2 pr-1.5 text-[13px] font-medium leading-snug text-[var(--ink)] pointer-events-auto ${
-                        item.visible ? 'animate-toast-in' : 'animate-toast-out opacity-0'
+                    inert={!item.visible}
+                    className={`popup-surface relative flex items-start gap-2.5 w-max max-w-[min(420px,calc(100vw-2rem))] rounded-[18px] py-2 pl-2 pr-1.5 text-[13px] font-medium leading-snug text-[var(--ink)] ${
+                        item.visible ? 'animate-toast-in pointer-events-auto' : 'animate-toast-out opacity-0 pointer-events-none'
                     }`}
                 >
                     <span

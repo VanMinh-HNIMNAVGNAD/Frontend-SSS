@@ -91,7 +91,7 @@ export default function ResumeUploads() {
   if (dismissed || sessions.length === 0) return null;
 
   return (
-    <div className="glass-strong fixed bottom-24 left-4 lg:bottom-6 lg:left-6 z-40 w-[360px] max-w-[calc(100vw-2rem)] rounded-[20px] overflow-hidden">
+    <div className="popup-surface fixed bottom-24 left-4 lg:bottom-6 lg:left-6 z-40 w-[360px] max-w-[calc(100vw-2rem)] rounded-[20px] overflow-hidden">
       <input
         type="file"
         ref={fileInputRef}
@@ -100,7 +100,7 @@ export default function ResumeUploads() {
         aria-label={t('resume.pickAgainAria')}
       />
 
-      <div className="flex items-center justify-between px-4 py-3 border-b border-glass-divider text-[var(--ink)]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-divider text-[var(--ink)]">
         <div className="flex items-center gap-2 text-xs font-semibold">
           <RotateCcw className="w-4 h-4" />
           <span>{t('resume.pending', { count: sessions.length })}</span>
@@ -151,7 +151,7 @@ export default function ResumeUploads() {
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => openPicker(session)}
-                  className="glass-soft flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                  className="surface-muted flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
                 >
                   <FileUp weight="bold" className="w-3 h-3" />
                   {t('resume.pickAgain')}

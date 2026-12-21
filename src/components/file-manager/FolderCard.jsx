@@ -13,7 +13,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
     // Chi tiết xem đầu file FileCard.jsx và utils/fileColors.js.
     const colorVars = getCardColorVars(folder);
 
-    // Bật/tắt chọn — chung cho ô chọn ở góc (máy tính) và ô chọn đè lên icon (thẻ gọn).
+    // Ô chọn nằm trên biểu tượng thư mục ở mọi cỡ màn hình.
     const handleSelectClick = (e) => {
         e.stopPropagation();
         if (e.shiftKey) {
@@ -25,10 +25,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
     };
     const stopDoubleClick = (e) => { e.stopPropagation(); e.preventDefault(); };
 
-    // Thẻ gọn (`compact:` — điện thoại / tablet, xem index.css): thẻ chỉ rộng ~140–190px nên
-    // bỏ khoảng chừa cho ô chọn ở góc (ô chọn đè lên icon như FileCard), sao / "được chia sẻ"
-    // thu thành huy hiệu ở góc icon (gắn/bỏ sao qua menu ⋮) và tên xuống tối đa 2 dòng thay vì
-    // cắt còn vài chữ. Thẻ nào cũng chỉ còn [icon] tên ⋮ nên chiều cao đều nhau.
+    // Trên thẻ hẹp, nhãn xuống dòng khi thiếu chỗ để tên thư mục vẫn đọc được.
     return (
         <div
             draggable={isDraggable}
@@ -38,42 +35,29 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
             onDoubleClick={() => onDoubleClick && onDoubleClick(folder)}
             onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
             style={colorVars}
-            className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-3.5 tablet:p-2.5 phone:p-2 compact:min-h-16 rounded-[18px] cursor-pointer transition-all duration-200 border shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-12px_rgba(15,23,42,0.28)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.7)]
+            className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-2.5 phone:p-2 compact:min-h-16 rounded-xl cursor-pointer transition-colors border
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${
                 isCut ? 'opacity-50 border-dashed' : ''
-            } ${isSelected ? 'ring-2 ring-black/55 dark:ring-white/60' : ''}`}
+            } ${isSelected ? 'ring-2 ring-[var(--accent)]' : ''}`}
         >
-            {/* Checkbox top-left – only this triggers selection */}
-            <button
-                onClick={handleSelectClick}
-                onDoubleClick={stopDoubleClick}
-                className={`absolute top-2 left-2 z-20 p-0.5 rounded transition-all compact:hidden ${
-                    isSelected
-                        ? 'opacity-100 text-[var(--ink)]'
-                        : 'opacity-0 group-hover:opacity-100 text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)] hover:text-[var(--ink)]'
-                }`}
-                title={isSelected ? t('card.deselect') : t('card.select')}
-            >
-                {isSelected
-                    ? <CheckSquare className="w-4 h-4" />
-                    : <Square className="w-4 h-4" />}
-            </button>
-
-            <div className="flex items-center gap-3 tablet:gap-2 phone:gap-1.5 min-w-0 pr-2 pl-5 compact:pr-0 compact:pl-0">
-                <div className="relative p-2 tablet:p-1.5 phone:p-1 rounded-xl shadow-2xs shrink-0 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)] border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
+            <div className="flex flex-1 items-center gap-2.5 phone:gap-1.5 min-w-0 pr-1 compact:pr-0">
+                <div className="relative p-2 tablet:p-1.5 phone:p-1 rounded-lg shrink-0 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)] border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
                     <Folder weight="fill" className={`w-5 h-5 text-[var(--fc-icon-l)] dark:text-[var(--fc-icon-d)] transition-opacity ${
-                        isSelected ? 'compact:opacity-0' : 'compact:group-hover:opacity-0'
+                        isSelected ? 'opacity-0' : 'group-hover:opacity-0'
                     }`} />
-                    {/* Ô chọn của thẻ gọn: đè lên icon thư mục */}
+                    {/* Ô chọn nằm ngay trên biểu tượng thư mục */}
                     <button
                         onClick={handleSelectClick}
                         onDoubleClick={stopDoubleClick}
-                        className={`hidden compact:flex absolute inset-0 items-center justify-center rounded-xl transition-opacity ${
+                        role="checkbox"
+                        aria-checked={isSelected}
+                        aria-label={folder.name}
+                        className={`flex absolute inset-0 items-center justify-center rounded-xl transition-opacity ${
                             isSelected
                                 ? 'opacity-100 text-[var(--ink)]'
-                                : 'opacity-0 group-hover:opacity-100 text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)] hover:text-[var(--ink)]'
+                                : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:bg-[var(--app-surface)] text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)] hover:text-[var(--ink)]'
                         }`}
                         title={isSelected ? t('card.deselect') : t('card.select')}
                     >
@@ -83,23 +67,26 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
                     </button>
                     {/* Thẻ gọn: sao và "được chia sẻ" thành huy hiệu ở góc icon, nhường chỗ cho tên */}
                     {folder.isStarred && !folder.isSharedWithMe && (
-                        <span role="img" aria-label={t('card.starredBadge')} className="hidden compact:flex absolute -top-1 -right-1 pointer-events-none items-center justify-center w-4 h-4 rounded-full bg-white/90 dark:bg-[#3a3a3e] ring-1 ring-[var(--fc-border-l)] dark:ring-[var(--fc-border-d)]">
+                        <span role="img" aria-label={t('card.starredBadge')} className="hidden compact:flex absolute -top-1 -right-1 pointer-events-none items-center justify-center w-4 h-4 rounded-full bg-[var(--panel)] ring-1 ring-[var(--fc-border-l)] dark:ring-[var(--fc-border-d)]">
                             <Star weight="fill" className="w-2.5 h-2.5 text-[var(--ink)]" />
                         </span>
                     )}
                     {folder.isShared && (
-                        <span role="img" aria-label={t('card.sharedBadge')} className="hidden compact:flex absolute -bottom-1 -right-1 pointer-events-none items-center justify-center w-4 h-4 rounded-full bg-white/90 dark:bg-[#3a3a3e] ring-1 ring-[var(--fc-border-l)] dark:ring-[var(--fc-border-d)]">
+                        <span role="img" aria-label={t('card.sharedBadge')} className="hidden compact:flex absolute -bottom-1 -right-1 pointer-events-none items-center justify-center w-4 h-4 rounded-full bg-[var(--panel)] ring-1 ring-[var(--fc-border-l)] dark:ring-[var(--fc-border-d)]">
                             <Users weight="bold" className="w-2.5 h-2.5 text-[var(--ink-muted)]" />
                         </span>
                     )}
                 </div>
-                <div className="flex flex-col min-w-0">
-                    <span
-                        className="text-sm phone:text-[13px] font-semibold truncate compact:whitespace-normal compact:line-clamp-2 compact:break-words compact:leading-snug text-[var(--fc-ink-l)] dark:text-[var(--fc-ink-d)]"
-                        title={folder.name}
-                    >
-                        {folder.name}
-                    </span>
+                <div className="flex flex-col min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span
+                            className="min-w-0 text-sm phone:text-[13px] font-semibold line-clamp-2 break-words leading-snug text-[var(--fc-ink-l)] dark:text-[var(--fc-ink-d)]"
+                            title={folder.name}
+                        >
+                            {folder.name}
+                        </span>
+                        <TagIcons tags={folder.tags} stacked />
+                    </div>
                     {folder.isShared && (
                         <span className="text-[11px] flex compact:hidden items-center gap-1 text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)]">
                             <Users weight="bold" className="w-3 h-3 shrink-0" />
@@ -111,9 +98,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
                 </div>
             </div>
 
-            <div className="flex items-center gap-1 compact:gap-0 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-                {/* Nhãn riêng của người xem (##91) — icon nhãn, tên trong tooltip */}
-                <TagIcons tags={folder.tags} stacked className="mr-0.5" />
+            <div className="flex items-center gap-1 compact:gap-0 shrink-0">
                 {/* Tep nguoi khac chia se: cot is_starred thuoc chu so huu nen an nut */}
                 {!folder.isSharedWithMe && (
                     <StarButton
@@ -129,7 +114,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
                     className="p-1 rounded-full transition-colors text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)] hover:text-[var(--fc-ink-l)] dark:hover:text-[var(--fc-ink-d)]"
                     title={t('home.moreActions')}
                 >
-                    <MoreVertical className="w-4 h-4" />
+                    <MoreVertical weight="bold" className="w-4 h-4" />
                 </button>
             </div>
         </div>

@@ -24,15 +24,11 @@ import {
     Warning as AlertTriangle,
     Copy,
     FileText,
-    Folder,
     HardDrives as HardDrive,
-    Sparkle as Sparkles,
     Clock,
     Funnel as Filter,
     Shield,
-    Check,
 } from '@phosphor-icons/react';
-import LiquidGroup from '../ui/LiquidGroup';
 
 const ACTION_GROUPS = {
     all: {
@@ -508,17 +504,17 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
         <>
             {/* Backdrop */}
             <div
-                className="fixed inset-0 glass-overlay z-40 transition-opacity cursor-pointer animate-fade-in"
+                className="fixed inset-0 modal-overlay z-40 transition-opacity cursor-pointer animate-fade-in"
                 onClick={onClose}
             />
 
             {/* Slide-over Drawer Panel */}
             <aside
-                className="glass-strong fixed right-0 top-0 bottom-0 sm:right-3 sm:top-3 sm:bottom-3 z-50 w-full sm:w-[460px] md:w-[480px] sm:rounded-[26px] flex flex-col font-sans text-xs text-gray-800 dark:text-gray-200 overflow-hidden cursor-default animate-slide-left"
+                className="popup-surface fixed right-0 top-0 bottom-0 sm:right-3 sm:top-3 sm:bottom-3 z-50 w-full sm:w-[460px] md:w-[480px] sm:rounded-[26px] flex flex-col font-sans text-xs text-gray-800 dark:text-gray-200 overflow-hidden cursor-default animate-slide-left"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="glass-soft px-5 py-4 border-b shrink-0">
+                <div className="surface-muted px-5 py-4 border-b shrink-0">
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-[var(--chip-fill)] flex items-center justify-center text-[var(--ink-muted)] shrink-0">
@@ -564,12 +560,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                         </div>
                     </div>
 
-                    {/* Filter Pills — giọt kính "đang chọn" trượt giữa các bộ lọc (LiquidGroup); hàng
-                        cuộn ngang thì giọt cuộn theo. Chip đang chọn không tự tô nền. */}
-                    <LiquidGroup
-                        activeKey={selectedGroup}
-                        className="flex items-center gap-2 overflow-x-auto pt-4 pb-1 no-scrollbar"
-                    >
+                    <div className="flex items-center flex-wrap gap-1.5 pt-3 pb-1 max-h-[30dvh] overflow-y-auto">
                         {Object.values(ACTION_GROUPS).map((group) => {
                             const count = groupCounts[group.id] || 0;
                             const isSelected = selectedGroup === group.id;
@@ -577,13 +568,12 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                             return (
                                 <button
                                     key={group.id}
-                                    data-liquid-key={group.id}
                                     onClick={() => setSelectedGroup(group.id)}
                                     aria-pressed={isSelected}
-                                    className={`h-8 px-3 rounded-full text-xs transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                                    className={`choice h-8 px-2.5 rounded-lg text-xs transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer ${
                                         isSelected
                                             ? 'font-semibold text-[var(--ink)]'
-                                            : 'glass-soft font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                                            : 'surface-muted font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]'
                                     }`}
                                 >
                                     <span>{t(group.labelKey)}</span>
@@ -597,7 +587,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                                 </button>
                             );
                         })}
-                    </LiquidGroup>
+                    </div>
                 </div>
 
                 {/* Timeline Content */}
@@ -606,7 +596,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                     {isLoading && (
                         <div className="space-y-4">
                             {[1, 2, 3, 4, 5].map((idx) => (
-                                <div key={idx} style={{ '--i': idx }} className="skel-in flex gap-3.5 items-start">
+                                <div key={idx} className="flex gap-3.5 items-start">
                                     <div className="w-8 h-8 rounded-full skel shrink-0" />
                                     <div className="flex-1 space-y-2 pt-1">
                                         <div className="h-3.5 skel rounded w-2/5" />
@@ -624,7 +614,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                             <p className="text-xs text-[var(--ink)] font-medium">{error}</p>
                             <button
                                 onClick={fetchLogs}
-                                className="glass-soft px-4 py-2 rounded-full text-[var(--ink)] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                                className="surface-muted px-4 py-2 rounded-full text-[var(--ink)] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                             >
                                 <RefreshCw weight="bold" className="w-3.5 h-3.5" />
                                 <span>{t('upload.retry')}</span>
@@ -635,7 +625,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                     {/* Empty State - No Logs at all */}
                     {!isLoading && !error && logs.length === 0 && (
                         <div className="py-16 text-center space-y-3">
-                            <div className="glass-soft w-14 h-14 rounded-2xl flex items-center justify-center mx-auto text-[var(--ink-subtle)]">
+                            <div className="surface-muted w-14 h-14 rounded-2xl flex items-center justify-center mx-auto text-[var(--ink-subtle)]">
                                 <History className="w-7 h-7" />
                             </div>
                             <h3 className="font-bold text-sm text-gray-800 dark:text-gray-200">
@@ -650,7 +640,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                     {/* Empty State - Filtered No Results */}
                     {!isLoading && !error && logs.length > 0 && filteredLogs.length === 0 && (
                         <div className="py-14 text-center space-y-3">
-                            <div className="glass-soft w-12 h-12 rounded-2xl flex items-center justify-center mx-auto text-[var(--ink-subtle)]">
+                            <div className="surface-muted w-12 h-12 rounded-2xl flex items-center justify-center mx-auto text-[var(--ink-subtle)]">
                                 <Filter className="w-6 h-6" />
                             </div>
                             <h3 className="font-bold text-sm text-gray-800 dark:text-gray-200">
@@ -661,7 +651,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                             </p>
                             <button
                                 onClick={() => setSelectedGroup('all')}
-                                className="glass-soft px-3.5 py-1.5 rounded-full text-[var(--ink)] font-semibold text-xs transition-colors cursor-pointer"
+                                className="surface-muted px-3.5 py-1.5 rounded-full text-[var(--ink)] font-semibold text-xs transition-colors cursor-pointer"
                             >
                                 {t('activity.filtered.showAll', { count: logs.length })}
                             </button>
@@ -670,7 +660,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
 
                     {/* Timeline List */}
                     {!isLoading && !error && filteredLogs.length > 0 && (
-                        <div className="relative pl-6 space-y-3 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-px before:bg-[var(--glass-divider)]">
+                        <div className="relative pl-6 space-y-3 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-px before:bg-[var(--app-border)]">
                             {filteredLogs.map((log) => {
                                 const visual = getActionVisual(log.action, log.details);
                                 const IconComponent = visual.icon;
@@ -686,7 +676,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                                         </div>
 
                                         {/* Activity Item Card */}
-                                        <div className="glass-soft p-3.5 rounded-2xl hover:shadow-md transition-all space-y-2">
+                                        <div className="surface-muted p-3.5 rounded-2xl hover:shadow-md transition-all space-y-2">
                                             {/* Action Header & Badge */}
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
@@ -720,7 +710,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                 </div>
 
                 {/* Footer Summary */}
-                <div className="px-5 py-3 border-t flex items-center justify-between text-xs text-[var(--ink-muted)] shrink-0 border-glass-divider">
+                <div className="px-5 py-3 border-t flex items-center justify-between text-xs text-[var(--ink-muted)] shrink-0 border-divider">
                     <div className="flex items-center gap-1.5">
                         <Activity weight="bold" className="w-3.5 h-3.5" />
                         <span>{tRich(t('activity.total'), {

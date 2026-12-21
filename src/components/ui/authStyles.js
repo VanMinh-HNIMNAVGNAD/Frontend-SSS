@@ -1,24 +1,5 @@
-/**
- * Class dùng chung cho các màn xác thực: đăng nhập, đăng ký, quên mật khẩu, màn chặn
- * điều khoản.
- *
- * Trước đây các màn này tô cứng nền xanh navy (#0a0e17 / #111726) bất kể người dùng
- * chọn Sáng hay Tối, nên người dùng giao diện sáng đi từ một trang tối sang một app
- * sáng — còn ô CAPTCHA (theo `useTheme`) thì trắng lốp giữa một thẻ tối. Nay mọi màu
- * đi theo class `dark` trên <html> như phần còn lại của app, và bản tối dùng đúng
- * token `--app-*` của app thay vì một bảng màu riêng.
- *
- * Bản sáng cố ý có bóng đổ NHIỀU LỚP ở thẻ chính: trên nền gần trắng, một viền 1px
- * không đủ tách thẻ khỏi nền, mắt không biết đâu là chủ thể.
- *
- * Gom về một chỗ vì ba trang lặp nguyên văn từng chuỗi class — sửa màu ở một trang
- * mà quên hai trang kia là chuyện đã xảy ra (thẻ trang quên mật khẩu lệch hẳn tông).
- */
-
-// Liquid glass (22/10/2026): thẻ là kính nổi có blur (`glass-strong`, index.css) trên nền ambient
-// xám/trắng + vài khối sáng mềm của `AuthBackground` — viền sáng + bóng nhiều lớp của utility đó
-// đã làm việc tách thẻ khỏi nền mà trước đây phải tự viết ở đây.
-export const AUTH_CARD = 'w-full glass-strong rounded-[28px] p-6 sm:p-8 relative z-10';
+/** Kiểu dùng chung cho các biểu mẫu xác thực và điều khoản. */
+export const AUTH_CARD = 'w-full popup-surface rounded-[28px] p-6 sm:p-8 relative z-10';
 
 export const AUTH_TITLE =
   'text-2xl font-bold text-center text-slate-900 dark:text-white tracking-tight mb-6';
@@ -30,14 +11,14 @@ export const AUTH_INPUT_ICON =
 
 export const AUTH_INPUT =
   'w-full h-12 pl-12 pr-4 rounded-2xl text-base font-semibold text-slate-900 dark:text-white ' +
-  'glass-input focus:bg-white/90 dark:focus:bg-white/10 ' +
+  'form-field ' +
   'focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 outline-none transition ' +
   'placeholder-slate-400 dark:placeholder-slate-500';
 
 /** Nút Google/GitHub. Dùng kèm `group` để icon và nhãn sáng lên khi rê chuột. */
 export const AUTH_SOCIAL_BUTTON =
-  'group flex-1 h-12 rounded-2xl glass-soft ' +
-  'enabled:hover:bg-white/85 dark:enabled:hover:bg-white/[0.1] ' +
+  'group flex-1 h-12 rounded-2xl surface-muted ' +
+  'enabled:hover:bg-[var(--row-hover)] ' +
   'transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer ' +
   'disabled:opacity-45 disabled:cursor-not-allowed';
 
@@ -47,14 +28,10 @@ export const AUTH_SOCIAL_LABEL =
 export const AUTH_GITHUB_ICON =
   'w-6 h-6 text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors duration-200 fill-current';
 
-export const AUTH_DIVIDER_LINE = 'w-full border-t border-glass-divider';
+export const AUTH_DIVIDER_LINE = 'w-full border-t border-divider';
 
-/**
- * Chữ giữa đường kẻ là một viên kính nhỏ. Trước đây nền của nó phải TRÙNG nền thẻ để khỏi thành
- * mảng vá — thẻ kính trong suốt thì không trùng được, nên làm hẳn thành một con chip có chủ đích.
- */
 export const AUTH_DIVIDER_TEXT =
-  'px-3 py-0.5 rounded-full bg-white/80 dark:bg-[#323236] ring-1 ring-black/[0.06] dark:ring-white/10 ' +
+  'px-3 py-0.5 rounded-full bg-[var(--chip-fill)] ' +
   'text-slate-500 dark:text-slate-400 font-bold tracking-wider';
 
 export const AUTH_ERROR =

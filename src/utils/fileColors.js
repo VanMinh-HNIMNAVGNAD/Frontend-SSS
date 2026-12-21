@@ -36,14 +36,14 @@ export const DEFAULT_FOLDER_COLOR = '#6B7280'; // gray-500 — xám trung tính
 export const DEFAULT_FILE_COLOR   = '#0EA5E9'; // sky-500  — xanh da trời nhạt
 
 /**
- * Đơn sắc (26/10/2026): tệp/thư mục CHƯA tự chọn màu là kính xám trung tính — nền, viền, tên, nhãn
+ * Đơn sắc (26/10/2026): tệp/thư mục CHƯA tự chọn màu là màu trung tính — nền, viền, tên, nhãn
  * đuôi đều theo màu này. Màu theo loại tệp (bảng bên dưới) chỉ còn ở ICON, và đã bị rút bớt độ bão
  * hoà (`TYPE_TINT_SATURATION`): một lưới 30 tệp trước đây là 30 mảng đỏ/tím/vàng/xanh, nay chỉ còn
  * những chấm màu dịu đủ để nhận ra PDF hay ảnh. Màu người dùng TỰ CHỌN (customColor) vẫn tô cả thẻ
  * như cũ — đó là lựa chọn có chủ ý của họ.
  */
-const NEUTRAL_CARD_COLOR = '#71717A'; // zinc-500 — cùng thang xám của app (index.css)
-const TYPE_TINT_SATURATION = 0.38;
+const NEUTRAL_CARD_COLOR = '#536783';
+const TYPE_TINT_SATURATION = 0.78;
 
 // ─── Map extension → màu HEX ─────────────────────────────────
 const EXTENSION_COLOR_MAP = {
@@ -204,14 +204,9 @@ export function getEffectiveColor(item) {
 // nền vừa tính. Nhờ vậy màu vàng nhạt (#FDE68A) hay xanh navy tối (#1E293B)
 // đều đọc được, chủ thể không bị chìm vào nền ở chế độ lưới.
 
-/**
- * Màu MẮT THẤY phía sau thẻ: tấm nội dung đặc kiểu Google Drive (`--shell-main` ở index.css,
- * 20/11/2026 — trước là kính trên nền ambient). Thẻ là lớp ánh màu bán trong suốt (rgba, xem
- * `buildScheme`), nên tương phản của chữ phải tính trên màu đã trộn với nền này.
- */
+// Cùng màu với --app-surface trong index.css.
 const BASE_LIGHT = '#FFFFFF';
-const BASE_DARK  = '#1E1F20';
-const WHITE = { r: 255, g: 255, b: 255 };
+const BASE_DARK  = '#101722';
 
 function hexToRgb(hex) {
   const m = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(String(hex).trim());
@@ -224,7 +219,6 @@ function hexToRgb(hex) {
 
 const toHex2 = (n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
 const rgbToHex = ({ r, g, b }) => `#${toHex2(r)}${toHex2(g)}${toHex2(b)}`.toUpperCase();
-const rgba = ({ r, g, b }, a) => `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a})`;
 
 /** Trộn `fg` lên trên `bg` với độ mờ `a` (0–1) — mô phỏng đúng phép alpha blend. */
 function blend(fg, bg, a) {
@@ -239,9 +233,15 @@ function blend(fg, bg, a) {
 function luminance({ r, g, b }) {
   const ch = (v) => {
     const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+}
+
+/** Chọn màu dấu tích có tương phản cao hơn trên ô màu gốc của tệp hoặc nhãn. */
+export function getSwatchInk(hex) {
+  const lightness = luminance(hexToRgb(hex) ?? hexToRgb(DEFAULT_FILE_COLOR));
+  return (lightness + 0.05) / 0.05 >= 1.05 / (lightness + 0.05) ? '#000' : '#fff';
 }
 
 /** Tỉ lệ tương phản 1–21 giữa hai màu RGB */
@@ -298,56 +298,32 @@ function readable(hsl, bgRgb, target, toward) {
   return toward > 0.5 ? { r: 255, g: 255, b: 255 } : { r: 17, g: 17, b: 17 };
 }
 
-/**
- * Một chế độ (sáng hoặc tối) của bảng màu thẻ.
- *
- * Liquid glass (22/10/2026): nền / viền thẻ là KÍNH ÁNH MÀU (rgba) chứ không còn là mã hex đặc
- * — thẻ để lộ tấm kính vùng nội dung phía sau, đổi theme hay đặt thẻ lên modal/ngăn kéo đều
- * tự hoà vào nền. Bản Sáng là kính trắng pha chút màu (trắng là thứ làm nó đọc ra là kính);
- * bản Tối là một lớp màu mỏng trên graphite. Chữ / icon vẫn là hex đặc, tính tương phản trên
- * màu MẮT THẤY (`seen`: lớp rgba trộn lên `baseHex`).
- */
+// Dùng màu đặc cho cả thẻ, kể cả khi người dùng đặt màu riêng.
+// Tính tương phản trên nền khi rê chuột, lúc chữ khó đọc nhất.
 function buildScheme(rgb, baseHex, isDark) {
   const base = hexToRgb(baseHex);
   const hsl = rgbToHsl(rgb);
-
-  // [màu phủ, độ đục] của từng lớp. Sáng: trộn màu vào trắng rồi phủ bán trong suốt.
-  const layer = (tint, alpha) => (isDark
-    ? { color: rgb, alpha: tint }
-    : { color: blend(rgb, WHITE, tint), alpha });
-  // Bản Tối: nền gần như trung tính, màu nằm ở viền / icon / chữ — xanh của .docx pha 10–15% trên
-  // graphite đã ngả hẳn sang navy (đúng thứ bản kính này bỏ đi).
-  // Thẻ XÁM mặc định ở bản Tối nhấc lên rõ hơn hẳn (20/11/2026 — "tương phản rõ ràng" như thẻ của
-  // Drive trên tấm nội dung tối): xám không có sắc nên không lo ngả navy; thẻ có màu riêng giữ mức cũ.
-  const greyLift = isDark && hsl.s < 0.12 ? 2.4 : 1;
-  const surfaceL = layer(isDark ? 0.055 * greyLift : 0.16, 0.62);
-  const hoverL   = layer(isDark ? 0.1 * greyLift : 0.27, 0.74);
-  // Khung xem trước giữ gần như trung tính để ảnh / bảng tính không bị ám màu
-  const panelL   = layer(isDark ? 0.02 : 0.05, 0.66);
-  const seen = (l) => blend(l.color, base, l.alpha);
-  const surface = seen(surfaceL);
-
-  // Ngưỡng: 5.5 cho tên tệp (chữ nhỏ, đậm), 4.0 cho chữ phụ (4.6 ở bản Sáng: đuôi tệp / dung lượng
-  // trên thẻ lưới chỉ 8–10px, đo trên trang thật mới ~3,7–4,4:1), 3.0 cho icon/đồ hoạ
   const toward = isDark ? 1 : 0;
-  const ink   = readable(hsl, surface, 5.5, toward);
-  const muted = readable(hsl, surface, isDark ? 4.0 : 4.6, toward);
-  const icon  = readable(hsl, surface, 3.0, toward);
-
-  // Badge đuôi tệp: nền màu đặc hơn hẳn nền thẻ để nổi lên như một con tem
-  const badgeBg = blend(rgb, base, isDark ? 0.55 : 0.85);
-  const badgeFg = contrast(badgeBg, WHITE) >= 4.5 ? WHITE : { r: 17, g: 17, b: 17 };
+  // Điều chỉnh màu trước khi pha để viền và trạng thái rê chuột vẫn hiện
+  // khi người dùng chọn màu trùng với nền trang (trắng, đen, xanh đen...).
+  const tint = readable(hsl, base, 3, toward);
+  const surface = blend(tint, base, isDark ? 0.16 : 0.075);
+  const hover = blend(tint, base, isDark ? 0.24 : 0.14);
+  const panel = blend(tint, base, isDark ? 0.05 : 0.015);
+  const border = blend(tint, base, isDark ? 0.58 : 0.32);
+  const ink = readable(hsl, hover, 8, toward);
+  // Đuôi tệp cỡ nhỏ có thêm lớp màu nền riêng trên thẻ, cần dư tương phản.
+  const muted = readable(hsl, hover, 6.4, toward);
+  const icon = readable(hsl, hover, 4.7, toward);
 
   return {
-    surface:      rgba(surfaceL.color, surfaceL.alpha),
-    surfaceHover: rgba(hoverL.color, hoverL.alpha),
-    panel:        rgba(panelL.color, panelL.alpha),
-    border:       rgba(rgb, isDark ? 0.38 : 0.28),
+    surface:      rgbToHex(surface),
+    surfaceHover: rgbToHex(hover),
+    panel:        rgbToHex(panel),
+    border:       rgbToHex(border),
     ink:          rgbToHex(ink),
     muted:        rgbToHex(muted),
     icon:         rgbToHex(icon),
-    badgeBg:      rgbToHex(badgeBg),
-    badgeFg:      rgbToHex(badgeFg),
   };
 }
 
@@ -394,8 +370,6 @@ export function getCardColorVars(item) {
     '--fc-ink-l':     light.ink,
     '--fc-muted-l':   light.muted,
     '--fc-icon-l':    icon.light,
-    '--fc-badge-l':   light.badgeBg,
-    '--fc-badge-fg-l': light.badgeFg,
     '--fc-surface-d': dark.surface,
     '--fc-hover-d':   dark.surfaceHover,
     '--fc-panel-d':   dark.panel,
@@ -403,14 +377,12 @@ export function getCardColorVars(item) {
     '--fc-ink-d':     dark.ink,
     '--fc-muted-d':   dark.muted,
     '--fc-icon-d':    icon.dark,
-    '--fc-badge-d':   dark.badgeBg,
-    '--fc-badge-fg-d': dark.badgeFg,
   };
 }
 
 /**
  * Icon theo loại tệp, đã dịu: rút độ bão hoà (`TYPE_TINT_SATURATION`) rồi chỉ kéo ĐỘ SÁNG cho tới khi
- * đủ tương phản 3:1 trên nền thẻ. Không đi qua `readable()`: hàm đó cố ý nâng bão hoà lên tối thiểu
+ * đủ tương phản với nền thẻ. Không đi qua `readable()`: hàm đó cố ý nâng bão hoà lên tối thiểu
  * 0.45 cho màu người dùng chọn, tức là trả lại đúng sắc chói vừa rút đi.
  */
 function mutedTypeIcon(hex, isDark) {
@@ -421,7 +393,7 @@ function mutedTypeIcon(hex, isDark) {
   const toward = isDark ? 1 : 0;
   for (let step = 0; step <= 24; step++) {
     const candidate = hslToRgb({ ...muted, l: muted.l + (toward - muted.l) * (step / 24) });
-    if (contrast(candidate, base) >= 3.2) return rgbToHex(candidate);
+    if (contrast(candidate, base) >= (isDark ? 6 : 4.5)) return rgbToHex(candidate);
   }
   return isDark ? '#D4D4D8' : '#52525B';
 }

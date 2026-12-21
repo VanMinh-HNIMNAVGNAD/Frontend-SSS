@@ -39,7 +39,7 @@ export default function BillingCancel() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="glass-strong relative w-full max-w-md rounded-[28px] border p-8 text-center">
+      <div className="popup-surface relative w-full max-w-md rounded-[28px] border p-8 text-center">
         <div className="w-16 h-16 mx-auto mb-6 rounded-2xl flex items-center justify-center bg-[var(--tone-warn-soft)] text-[var(--tone-warn)]">
           <XCircle className="w-8 h-8" />
         </div>

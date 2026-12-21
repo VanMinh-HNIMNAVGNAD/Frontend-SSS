@@ -5,7 +5,6 @@ import { useAiPanel } from '../../context/AiPanelContext';
 import { sharingApi } from '../../services/api';
 import toast from 'react-hot-toast';
 import FileSkeleton from '../common/FileSkeleton';
-import useListMotion from '../../hooks/useListMotion';
 import { canDragFile } from '../../hooks/useFileDrag';
 import FolderCard from './FolderCard';
 import FileCard from './FileCard';
@@ -235,13 +234,6 @@ export default function FileGridView() {
         selectRange(id, folders, files);
     }, [selectRange, folders, files]);
 
-    // Hoạt ảnh lưới (hooks/useListMotion.js): mở thư mục thì thẻ hiện dần, xoá / tạo / sắp xếp thì
-    // thẻ còn lại lướt về chỗ mới. Gọi TRƯỚC các nhánh `return` sớm (skeleton, rỗng).
-    const folderGridRef = useRef(null);
-    const fileGridRef = useRef(null);
-    useListMotion(folderGridRef, (folders || []).map((f) => f.id));
-    useListMotion(fileGridRef, (files || []).map((f) => f.id));
-
     if (isLoading) {
         return <FileSkeleton type="grid" count={10} />;
     }
@@ -252,7 +244,7 @@ export default function FileGridView() {
                 onContextMenu={openBlankContextMenu}
                 className="flex flex-col items-center justify-center h-full py-20"
             >
-                <div className="glass-soft w-16 h-16 rounded-[20px] flex items-center justify-center mb-3 text-[var(--ink-subtle)]">
+                <div className="surface-muted w-16 h-16 rounded-[20px] flex items-center justify-center mb-3 text-[var(--ink-subtle)]">
                     {isQuerying ? <SearchX className="w-7 h-7" /> : <Folder className="w-7 h-7" />}
                 </div>
                 <p className="text-sm font-medium text-[var(--ink)]">
@@ -287,7 +279,7 @@ export default function FileGridView() {
     return (
         <div
             onContextMenu={openBlankContextMenu}
-            className="flex flex-col h-full justify-between pb-20 lg:pb-4 select-none"
+            className="flex flex-col h-full justify-between select-none"
         >
             <input type="file" ref={fileInputRef} onChange={handleFileInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFiles')} />
             <input type="file" ref={setFolderInputRef} onChange={handleFolderInputChange} multiple className="hidden" aria-label={t('newBtn.aria.pickFolder')} />
@@ -295,7 +287,7 @@ export default function FileGridView() {
                 Làm mờ và khoá tương tác thay vì thay bằng skeleton: xoá cả lưới đi
                 rồi dựng lại sau mỗi 400ms gõ phím là màn hình nhấp nháy liên tục. */}
             <div
-                className={`space-y-6 phone:space-y-4 overflow-y-auto pr-1 transition-opacity duration-150 ${
+                className={`space-y-6 phone:space-y-4 overflow-y-auto p-0.5 transition-opacity duration-150 ${
                     isRefreshing ? 'opacity-50 pointer-events-none' : ''
                 }`}
                 aria-busy={isRefreshing}
@@ -307,7 +299,7 @@ export default function FileGridView() {
                             <Folder weight="bold" className="w-3.5 h-3.5" />
                             <span>{t('list.group.folders', { count: folders.length })}</span>
                         </div>
-                        <div ref={folderGridRef} className={FOLDER_GRID_CLASS}>
+                        <div className={FOLDER_GRID_CLASS}>
                             {folders.map((folder) => (
                                 <FolderCard
                                     key={folder.id}
@@ -334,7 +326,7 @@ export default function FileGridView() {
                             <FileText weight="bold" className="w-3.5 h-3.5" />
                             <span>{t('list.group.files', { count: files.length })}</span>
                         </div>
-                        <div ref={fileGridRef} className={FILE_GRID_CLASS}>
+                        <div className={FILE_GRID_CLASS}>
                             {files.map((file) => (
                                 <FileCard
                                     key={file.id}
@@ -356,7 +348,7 @@ export default function FileGridView() {
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
-                <div className="flex items-center justify-between pt-4 border-t text-xs text-[var(--ink-muted)] border-glass-divider">
+                <div className="flex items-center justify-between pt-4 border-t text-xs text-[var(--ink-muted)] border-divider">
                     <div>
                         {tRich(t('list.pagination.showing'), {
                             from: <span className="font-semibold text-[var(--ink)]">{((currentPage - 1) * pageSize) + 1}</span>,
@@ -368,7 +360,7 @@ export default function FileGridView() {
                         <button
                             disabled={currentPage === 1}
                             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                            className="glass-soft p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
+                            className="surface-muted p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -378,7 +370,7 @@ export default function FileGridView() {
                         <button
                             disabled={currentPage === totalPages}
                             onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                            className="glass-soft p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
+                            className="surface-muted p-1.5 rounded-full disabled:opacity-40 transition-colors text-[var(--ink)] cursor-pointer disabled:cursor-not-allowed"
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>

@@ -4,7 +4,6 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import { sharingApi } from '../../services/api';
 import { readDefaultShareRole } from '../../constants/privacy';
-import LiquidGroup from '../ui/LiquidGroup';
 
 // Câu giải thích DÙNG CHUNG cho tooltip cạnh ô email và cho thông báo lỗi khi
 // backend trả 404. Lý do đặt một chỗ: hai bên phải nói CÙNG một điều, nếu không
@@ -42,7 +41,7 @@ function Avatar({ name, avatarUrl, size = 9 }) {
         );
     }
     return (
-        <div className={`w-${size} h-${size} rounded-full bg-gradient-to-br from-zinc-400 to-zinc-600 dark:from-zinc-500 dark:to-zinc-700 flex items-center justify-center text-white font-semibold text-sm ring-1 ring-black/5 dark:ring-white/10`}>
+        <div className={`w-${size} h-${size} rounded-full bg-[var(--avatar)] flex items-center justify-center text-white font-semibold text-sm ring-1 ring-black/5 dark:ring-white/10`}>
             {initials}
         </div>
     );
@@ -254,15 +253,15 @@ export default function ShareModal({ isOpen, item, onClose }) {
 
     return (
         <div
-            className="fixed inset-0 glass-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
+            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
             onClick={onClose}
         >
             <div
-                className="glass-strong relative text-[var(--ink)] rounded-[24px] w-full max-w-lg overflow-hidden cursor-default animate-glass-in"
+                className="popup-surface relative text-[var(--ink)] rounded-[24px] w-full max-w-lg overflow-hidden cursor-default animate-fade-in"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-glass-divider">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-divider">
                     <div className="flex items-center gap-2.5 font-semibold text-base text-[var(--ink)]">
                         <div className="p-1.5 rounded-lg bg-[var(--chip-fill)]">
                             <UserPlus className="w-4 h-4 text-[var(--ink-muted)]" />
@@ -315,7 +314,7 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                 onChange={(e) => { setEmail(e.target.value); setErrorMsg(''); }}
                                 placeholder={t('share.email.placeholder')}
                                 title={t(EMAIL_LOOKUP_HINT_KEY)}
-                                className="glass-input flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-[var(--ink)] placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-[var(--accent-soft)] outline-none transition"
+                                className="form-field flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-[var(--ink)] placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-[var(--accent-soft)] outline-none transition"
                             />
                             <button
                                 type="submit"
@@ -325,14 +324,10 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>{t('share.send')}</span>}
                             </button>
                         </div>
-                        {/* Quyền của người được mời: khay hai lựa chọn có giọt kính (06/11/2026, cũ:
-                            <select> chen giữa ô email và nút Gửi). Hai lựa chọn nhìn thấy cùng lúc thì
-                            không ai gửi nhầm quyền Sửa vì quên mở menu ra xem. */}
-                        <LiquidGroup
-                            activeKey={role}
+                        <div
                             role="group"
                             aria-label={t('share.role.label')}
-                            className="mt-2 inline-flex gap-1 p-1 rounded-full glass-soft"
+                            className="mt-2 inline-flex gap-1 p-1 rounded-full surface-muted"
                         >
                             {[
                                 { value: 'VIEWER', Icon: Eye, labelKey: 'share.role.viewer' },
@@ -341,10 +336,9 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                 <button
                                     key={value}
                                     type="button"
-                                    data-liquid-key={value}
                                     onClick={() => setRole(value)}
                                     aria-pressed={role === value}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${
+                                    className={`choice flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${
                                         role === value
                                             ? 'text-[var(--ink)] font-semibold'
                                             : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
@@ -354,7 +348,7 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                     {t(labelKey)}
                                 </button>
                             ))}
-                        </LiquidGroup>
+                        </div>
                     </form>
 
                     {/* People with access */}
@@ -393,11 +387,11 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                             <select
                                                 value={member.role}
                                                 onChange={(e) => handleChangeRole(member.id, e.target.value)}
-                                                className="glass-select text-xs pl-2.5 py-1 rounded-full text-[var(--ink)] cursor-pointer outline-none transition"
+                                                className="form-select text-xs pl-2.5 py-1 rounded-full text-[var(--ink)] cursor-pointer outline-none transition"
                                                 title={t('share.changeRole')}
                                             >
-                                                <option value="VIEWER" className="glass-soft text-gray-900 dark:text-gray-100">{t('share.role.viewer')}</option>
-                                                <option value="EDITOR" className="glass-soft text-gray-900 dark:text-gray-100">{t('share.role.editor')}</option>
+                                                <option value="VIEWER" className="surface-muted text-gray-900 dark:text-gray-100">{t('share.role.viewer')}</option>
+                                                <option value="EDITOR" className="surface-muted text-gray-900 dark:text-gray-100">{t('share.role.editor')}</option>
                                             </select>
                                             {/* Remove Button */}
                                             <button
@@ -418,13 +412,13 @@ export default function ShareModal({ isOpen, item, onClose }) {
                     </div>
 
                     {/* Advanced Share Link Options */}
-                    <div className="pt-4 border-t space-y-3 border-glass-divider">
+                    <div className="pt-4 border-t space-y-3 border-divider">
                         <h4 className="font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[11px]">
                             {t('share.linkSecurity')}
                         </h4>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div className="glass-input flex items-center gap-2 p-2.5 rounded-xl focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+                            <div className="form-field flex items-center gap-2 p-2.5 rounded-xl focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
                                 <Lock className="w-4 h-4 text-[var(--ink-subtle)] shrink-0" />
                                 <input
                                     type="password"
@@ -435,7 +429,7 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                 />
                             </div>
 
-                            <div className="glass-input flex items-center gap-2 p-2.5 rounded-xl focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+                            <div className="form-field flex items-center gap-2 p-2.5 rounded-xl focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
                                 <CalendarClock className="w-4 h-4 text-[var(--ink-subtle)] shrink-0" />
                                 <input
                                     type="date"
@@ -495,10 +489,10 @@ export default function ShareModal({ isOpen, item, onClose }) {
                     </div>
 
                     {/* Footer */}
-                    <div className="pt-3 border-t flex items-center justify-between border-glass-divider">
+                    <div className="pt-3 border-t flex items-center justify-between border-divider">
                         <button
                             onClick={handleCopyLink}
-                            className="glass-soft flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[var(--ink)] transition-colors font-medium text-sm cursor-pointer"
+                            className="surface-muted flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[var(--ink)] transition-colors font-medium text-sm cursor-pointer"
                         >
                             {copied ? <Check className="w-4 h-4" weight="bold" /> : <Copy className="w-4 h-4 text-[var(--ink-muted)]" />}
                             <span>{copied ? t('share.copied') : t('share.copyLink')}</span>

@@ -499,18 +499,11 @@ export function FileProvider({ children }) {
       return safe;
     });
   }, []);
-  // Dưới 1024px sidebar là lớp phủ (xem SideBar.jsx) nên mặc định phải thu gọn,
-  // nếu không tablet/mobile vừa vào app đã bị lớp phủ che hết nội dung
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => window.innerWidth < 1024);
   const [isLoading, setIsLoading] = useState(false);
   // Đang tải NHƯNG vẫn còn nội dung hợp lệ để hiển thị — xem `scopeKey`.
   // Các view làm mờ danh sách thay vì thay nó bằng skeleton.
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
-
-  const toggleSidebar = useCallback(() => {
-    setIsSidebarCollapsed((prev) => !prev);
-  }, []);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -563,7 +556,7 @@ export function FileProvider({ children }) {
 
   /**
    * "Người sở hữu" chỉ có nghĩa ở Bộ nhớ dùng chung — nơi duy nhất một danh sách có
-   * mục của người khác mà backend lọc được theo chủ. Ở cloudSSS của tôi, Gắn sao,
+   * mục của người khác mà backend lọc được theo chủ. Ở Tệp của tôi, Gắn sao,
    * Thùng rác… mọi mục đều của bạn nên "người khác" luôn ra rỗng; ở "Được chia sẻ với
    * tôi" backend bỏ qua nó. Ngoài Bộ nhớ dùng chung thì coi như không lọc — kể cả khi
    * lựa chọn còn đọng lại từ lần trước — để không có bộ lọc vô hình nào làm rỗng trang.
@@ -885,8 +878,8 @@ export function FileProvider({ children }) {
   }, [staleListViewsWhere]);
 
   // Một thao tác ghi lên tệp vừa xong ở BẤT CỨ đâu (##92): màn hình đang xem đã tự sửa tại chỗ,
-  // còn bản lưu của mọi màn hình khác có thể đã sai — bỏ tệp vào thùng rác ở cloudSSS của tôi thì
-  // trang Nhãn vẫn còn nó, khôi phục ở Thùng rác thì cloudSSS của tôi vẫn thiếu nó. Làm cũ để lần
+  // còn bản lưu của mọi màn hình khác có thể đã sai — bỏ tệp vào thùng rác ở Tệp của tôi thì
+  // trang Nhãn vẫn còn nó, khôi phục ở Thùng rác thì Tệp của tôi vẫn thiếu nó. Làm cũ để lần
   // mở tới vẫn vẽ ngay bản đã lưu nhưng luôn hỏi lại máy chủ.
   useEffect(
     () => subscribeFileMutations(() => staleListViewsWhere((key) => key !== itemsKeyRef.current)),
@@ -1338,7 +1331,7 @@ export function FileProvider({ children }) {
     if (showRefreshing) setIsRefreshing(true);
     setError(null);
 
-    // Đang TÌM KIẾM thì hỏi thêm Bộ nhớ chung (##83): ô tìm kiếm hứa "tìm trong cloudSSS",
+    // Đang TÌM KIẾM thì hỏi thêm Bộ nhớ chung (##83): ô tìm kiếm hứa "Tìm tệp và thư mục",
     // nhưng ba nguồn mặc định không có tệp nào trong drive — gõ đúng tên một tệp của drive ở
     // Trang chủ ra rỗng. Không tìm kiếm thì giữ ba nguồn như cũ (Trang chủ là gợi ý, không phải
     // danh sách mọi drive).
@@ -2120,7 +2113,7 @@ export function FileProvider({ children }) {
     setItems((prev) => patchList(prev, currentViewTagId));
 
     // Bản lưu của các màn hình KHÁC (##92): đổi tên / màu / xoá nhãn ở trang Nhãn thì chip ở
-    // cloudSSS của tôi — vừa xem, bản lưu còn "tươi" nên mở lại không hỏi máy chủ — phải đổi
+    // Tệp của tôi — vừa xem, bản lưu còn "tươi" nên mở lại không hỏi máy chủ — phải đổi
     // ngay. Màn hình đang xem đã có effect đồng bộ ghi lại.
     const cache = listCacheRef.current;
     for (const [key, snapshot] of cache) {
@@ -3697,9 +3690,6 @@ export function FileProvider({ children }) {
     setActiveTab: handleSetActiveTab,
     viewMode,
     setViewMode,
-    isSidebarCollapsed,
-    setIsSidebarCollapsed,
-    toggleSidebar,
     isLoading,
     isRefreshing,
     error,
@@ -3788,12 +3778,12 @@ export function FileProvider({ children }) {
   }), [
     // ── State cơ bản ──
     items, folders, files, sortedFolders, sortedFiles,
-    isLoading, isRefreshing, error, viewMode, isSidebarCollapsed,
+    isLoading, isRefreshing, error, viewMode,
     currentPage, pageSize, totalItems, totalPages, breadcrumb,
     // ── Điều hướng / tab ──
     activeTab, currentFolderId, currentSharedDriveId, currentTagId, isInForeignFolder,
     handleSetActiveTab, handleSetCurrentFolderId, handleSetCurrentSharedDriveId,
-    openFolder, toggleSidebar, setViewMode,
+    openFolder, setViewMode,
     // ── Tìm kiếm / lọc / sắp xếp ──
     searchQuery, filterType, filterDate, effectiveFilterOwner, ownerFilterApplies,
     setSearchQuery, setFilterType, setFilterDate, setFilterOwner,

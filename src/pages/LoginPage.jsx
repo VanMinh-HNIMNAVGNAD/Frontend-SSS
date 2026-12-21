@@ -405,7 +405,7 @@ export default function LoginPage() {
         {/* Trình duyệt chặn dữ liệu trang: đăng nhập vẫn được, nhưng F5 là mất phiên. Nói
             trước để người dùng không tưởng app tự đăng xuất họ. */}
         {isPersistentStorageBlocked() && (
-          <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-300">
+          <div className="mb-5 rounded-xl bg-[var(--tone-warn-soft)] px-4 py-3 text-xs font-medium text-[var(--tone-warn)]">
             {t('crash.storageBlocked')}
           </div>
         )}

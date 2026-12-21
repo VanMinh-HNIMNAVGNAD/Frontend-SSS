@@ -1288,7 +1288,7 @@ export default function GeminiModal({
         const Icon = entry.icon;
         const sourceCount = msg?.webSearch?.sources?.length ?? 0;
         return (
-            <div className="mt-2 pt-2 border-t flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] border-glass-divider">
+            <div className="mt-2 pt-2 border-t flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] border-divider">
                 <span className={`flex items-center gap-1.5 min-w-0 ${entry.tone}`}>
                     <Icon className="w-3 h-3 shrink-0" />
                     <span className="truncate">
@@ -1350,7 +1350,7 @@ export default function GeminiModal({
         if (sources.length === 0 && queries.length === 0 && !suggestionsHtml) return null;
 
         return (
-            <div className="mt-2 pt-2 border-t border-glass-divider">
+            <div className="mt-2 pt-2 border-t border-divider">
                 <p className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-300">
                     <Globe weight="bold" className="w-3 h-3 shrink-0" />
                     {t('ai.sources.title')}
@@ -1483,19 +1483,17 @@ export default function GeminiModal({
                 trên điện thoại người dùng mất hội thoại ở đúng thao tác mà trên máy tính
                 chỉ cất nó đi. */}
             <div
-                className="absolute inset-0 glass-overlay animate-fade-in cursor-pointer sm:hidden"
+                className="absolute inset-0 modal-overlay animate-fade-in cursor-pointer sm:hidden"
                 onClick={onMinimize}
                 aria-hidden="true"
             />
 
             <div
                 ref={panelRef}
-                // Kính nổi (`glass-strong`): trên máy tính là tấm kính đứng cách mép màn hình một
-                // khe như thanh bên/header của app, không còn là cột dính sát cạnh phải.
                 // `ai-history-open`: tấm Lịch sử phủ lên thì GIẤU phần chat bên dưới (visibility,
                 // không unmount — giữ nguyên chỗ cuộn và chữ đang gõ). Xem index.css.
-                className={`glass-strong relative flex flex-col overflow-hidden cursor-default text-gray-900 dark:text-gray-100
-                           w-full max-w-lg h-[85vh] rounded-[26px] animate-glass-in
+                className={`popup-surface relative flex flex-col overflow-hidden cursor-default text-gray-900 dark:text-gray-100
+                           w-full max-w-lg h-[85vh] rounded-[26px] animate-fade-in
                            sm:h-auto sm:my-3 sm:mr-3 sm:max-w-none sm:w-[26rem] lg:w-[30rem] sm:animate-slide-left ${
                                historyOpen ? 'ai-history-open' : ''
                            }`}
@@ -1508,7 +1506,7 @@ export default function GeminiModal({
                     trang trí đều lấy chỗ của nội dung; và ba nút biểu tượng cạnh nhau mà
                     mỗi nút một màu hover khác nhau thì trông như ba mức nguy hiểm khác
                     nhau, trong khi chúng chỉ là ba việc bình thường. */}
-                <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-glass-divider">
+                <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-divider">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <Sparkles className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
                         <div className="min-w-0">
@@ -1562,7 +1560,7 @@ export default function GeminiModal({
                             {menuOpen && (
                                 <div
                                     role="menu"
-                                    className="glass-strong bg-white/95! dark:bg-[#2a2a2e]/95! absolute right-0 top-full mt-1 z-20 w-60 p-1 rounded-[16px] animate-glass-in origin-top-right"
+                                    className="popup-surface absolute right-0 top-full mt-1 z-20 w-60 p-1 rounded-[16px] animate-fade-in origin-top-right"
                                 >
                                     <button
                                         role="menuitem"
@@ -1594,7 +1592,7 @@ export default function GeminiModal({
                                         </button>
                                     )}
 
-                                    <div className="my-1 border-t border-glass-divider" />
+                                    <div className="my-1 border-t border-divider" />
 
                                     {/* Xoá SẠCH lịch sử trên máy chủ — nặng hơn hẳn hai
                                         lệnh trên, nên nằm sau một đường kẻ và mang màu
@@ -1654,7 +1652,7 @@ export default function GeminiModal({
                     phải trừ nhẩm "còn 7 lượt" ra khỏi "thanh đã đầy 80%". Số token thật
                     vẫn có, nằm ở tooltip cho ai cần đối chiếu. */}
                 {quota && !aiDisabled && (
-                    <div className="px-4 py-2 border-b border-glass-divider">
+                    <div className="px-4 py-2 border-b border-divider">
                         <div className="flex items-center justify-between gap-3 text-[11px]">
                             <span
                                 className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400 min-w-0"
@@ -1820,7 +1818,7 @@ export default function GeminiModal({
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="max-w-[85%] px-3.5 py-2 rounded-[18px] rounded-br-md glass-active text-[var(--ink)] text-[13px] leading-relaxed">
+                                    <div className="max-w-[85%] px-3.5 py-2 rounded-[18px] rounded-br-md control-selected text-[var(--ink)] text-[13px] leading-relaxed">
                                         <span className="whitespace-pre-wrap">{msg.text}</span>
                                     </div>
                                 )}
@@ -1891,7 +1889,7 @@ export default function GeminiModal({
                     Không chặn ô nhập như khối hết hạn mức: gói vẫn còn model của nó, nên ngoài nút
                     nâng cấp còn một nút đổi luôn sang model mặc định của gói để hỏi tiếp. */}
                 {modelLock && !aiDisabled && (
-                    <div className="glass-soft mx-3 mb-2 px-3.5 py-3 rounded-[18px] animate-glass-in">
+                    <div className="surface-muted mx-3 mb-2 px-3.5 py-3 rounded-[18px] animate-fade-in">
                         <div className="flex items-start gap-2.5">
                             <span className="mt-0.5 w-7 h-7 rounded-full bg-[var(--tone-warn-soft)] flex items-center justify-center shrink-0">
                                 <Lock weight="bold" className="w-3.5 h-3.5 text-[var(--tone-warn)]" />
@@ -1937,7 +1935,7 @@ export default function GeminiModal({
 
                 {/* ── Hết hạn mức: mời nâng cấp thay vì để một ô nhập bấm vào chỉ ra lỗi ── */}
                 {quotaBlocked && !aiDisabled && (
-                    <div className="px-4 py-3 border-t flex items-center justify-between gap-3 border-glass-divider">
+                    <div className="px-4 py-3 border-t flex items-center justify-between gap-3 border-divider">
                         <p className="text-[11px] text-gray-500 dark:text-gray-400 min-w-0">
                             {t(planTerm ? 'ai.quota.upgradeHintPlan' : 'ai.quota.upgradeHint')}
                         </p>
@@ -2041,7 +2039,7 @@ export default function GeminiModal({
                 <form
                     onSubmit={handleSubmit}
                     hidden={quotaBlocked && !aiDisabled}
-                    className="px-4 py-3 border-t border-glass-divider"
+                    className="px-4 py-3 border-t border-divider"
                 >
                     <div className="flex gap-2 items-center">
                         {/* Đính tệp từ máy. `multiple` nhưng vẫn chặn ở `slotsLeft` —
@@ -2101,7 +2099,7 @@ export default function GeminiModal({
                                       ? t('ai.placeholder.folder')
                                       : t('ai.placeholder.file')
                             }
-                            className="glass-input flex-1 min-w-0 px-3 py-2 rounded-xl text-[var(--ink)] placeholder:text-gray-400 focus:ring-2 focus:ring-[var(--accent-soft)] outline-none text-[13px] disabled:opacity-50"
+                            className="form-field flex-1 min-w-0 px-3 py-2 rounded-xl text-[var(--ink)] placeholder:text-gray-400 focus:ring-2 focus:ring-[var(--accent-soft)] outline-none text-[13px] disabled:opacity-50"
                         />
 
                         {/* MỘT nút ở vị trí này, hai vai trò loại trừ nhau: đang rảnh thì
@@ -2199,7 +2197,7 @@ export default function GeminiModal({
                                 disabled={isThinking}
                                 className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                                     webSearchOn
-                                        ? 'glass-active text-[var(--ink)]'
+                                        ? 'control-selected text-[var(--ink)]'
                                         : 'bg-gray-100 text-gray-400 dark:bg-white/[0.07] dark:text-gray-500'
                                 }`}
                             >
@@ -2216,20 +2214,9 @@ export default function GeminiModal({
                     </div>
                 </form>
 
-                {/* ── Lịch sử trò chuyện ──
-                    Một tấm phủ kín khung, có phần đầu riêng: khỏi phải đoán chiều cao
-                    phần đầu của khung chat bằng con số px (con số đó sai ngay khi tên
-                    tệp dài xuống hai dòng). Hai màn hình trong cùng tấm này: danh sách
-                    mọi cuộc, và nội dung một cuộc khi bấm vào.
-
-                    Không tự tô nền (06/11/2026): trước đây là `glass-soft` — trắng 46% ở bản
-                    Sáng, trắng 4,5% ở bản Tối, KHÔNG blur — nên tin nhắn, hạn mức và ô nhập
-                    của khung chat hiện xuyên qua, chồng lên danh sách lịch sử. Nay phần chat
-                    được giấu hẳn (`ai-history-open` trên khung), tấm này nằm thẳng trên kính
-                    của khung — một lớp kính, không phải hai lớp chồng nhau. */}
                 {historyOpen && (
                     <div data-ai-history="" className="absolute inset-0 z-10 flex flex-col animate-fade-in">
-                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-glass-divider">
+                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-divider">
                             <div className="flex items-center gap-2 min-w-0">
                                 {viewing ? (
                                     <button
@@ -2294,7 +2281,7 @@ export default function GeminiModal({
                                             <div
                                                 className={`min-w-0 max-w-[85%] px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed ${
                                                     m.role === 'user'
-                                                        ? 'glass-active text-[var(--ink)]'
+                                                        ? 'control-selected text-[var(--ink)]'
                                                         : 'bg-black/[0.04] dark:bg-white/[0.06] text-gray-800 dark:text-gray-200'
                                                 }`}
                                             >
@@ -2396,7 +2383,7 @@ export default function GeminiModal({
                             là gửi kèm ngữ cảnh của `item` hiện tại, nên nối vào cuộc về
                             tệp khác sẽ ra hội thoại nửa đầu nói tệp này, nửa sau tệp kia. */}
                         {viewing && (
-                            <div className="px-3 py-2.5 border-t border-glass-divider">
+                            <div className="px-3 py-2.5 border-t border-divider">
                                 {/* `item?.id` chứ không `item.id`: panel mở từ thanh điều
                                     hướng không có mục nào, và `null === null` sẽ cho phép
                                     nối tiếp MỌI cuộc cũ — kể cả cuộc về một tệp khác.

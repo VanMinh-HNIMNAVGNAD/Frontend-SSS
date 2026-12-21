@@ -1,16 +1,13 @@
 import { FILE_GRID_CLASS, FILE_CARD_HEIGHT_CLASS } from '../file-manager/gridLayout';
 
-/**
- * Khung chờ của danh sách tệp. Khối xám là `skel` (vệt sáng chung lướt qua, index.css); hàng/thẻ
- * hiện dần lệch nhịp (`skel-in` + `--i`) để lúc chờ trông như danh sách đang "mọc" ra.
- */
+/** Khung chờ tĩnh giữ chỗ cho hàng hoặc thẻ tệp. */
 export default function FileSkeleton({ count = 8, type = 'table' }) {
     // 1. Home Section Skeleton
     if (type === 'home-section') {
         return (
             <div className="space-y-2 py-2">
                 {[...Array(5)].map((_, i) => (
-                    <div key={i} style={{ '--i': i }} className="skel-in flex items-center justify-between py-2.5 px-3 border-b border-glass-divider">
+                    <div key={i} className="flex items-center justify-between py-2.5 px-3 border-b border-divider">
                         <div className="flex items-center gap-3 flex-1">
                             <div className="w-5 h-5 skel rounded shrink-0" />
                             <div className="h-4 skel rounded w-1/3" />
@@ -34,7 +31,7 @@ export default function FileSkeleton({ count = 8, type = 'table' }) {
                     {/* Cùng số cột / chiều cao với lưới tệp thật (gridLayout.js) */}
                     <div className={FILE_GRID_CLASS}>
                         {[...Array(Math.min(count, 12))].map((_, i) => (
-                            <div key={i} style={{ '--i': i }} className={`skel-in px-2.5 pt-2.5 pb-2 rounded-[18px] glass-soft flex flex-col ${FILE_CARD_HEIGHT_CLASS}`}>
+                            <div key={i} className={`px-2.5 pt-2.5 pb-2 rounded-[18px] surface-muted flex flex-col ${FILE_CARD_HEIGHT_CLASS}`}>
                                 <div className="flex items-center gap-1.5 h-5">
                                     <div className="w-5 h-5 skel rounded shrink-0" />
                                     <div className="h-3 skel rounded flex-1" />
@@ -55,9 +52,9 @@ export default function FileSkeleton({ count = 8, type = 'table' }) {
 
     // 3. Extended Metadata Table / List Mode Skeleton (For FileListView)
     return (
-        <div className="w-full overflow-hidden border-b border-glass-divider">
+        <div className="w-full overflow-hidden border-b border-divider">
             {/* Table Header Skeleton */}
-            <div className="grid grid-cols-12 items-center border-b py-3 px-3 text-xs border-glass-divider">
+            <div className="grid grid-cols-12 items-center border-b py-3 px-3 text-xs border-divider">
                 <div className="col-span-3 flex items-center gap-2">
                     <div className="w-4 h-4 skel rounded shrink-0" />
                     <div className="h-4 skel rounded w-24" />
@@ -74,9 +71,9 @@ export default function FileSkeleton({ count = 8, type = 'table' }) {
             </div>
 
             {/* Table Rows Skeleton */}
-            <div className="divide-y divide-[var(--glass-divider)]">
+            <div className="divide-y divide-[var(--app-border)]">
                 {[...Array(count)].map((_, i) => (
-                    <div key={i} style={{ '--i': i }} className="skel-in grid grid-cols-12 items-center py-3 px-3">
+                    <div key={i} className="grid grid-cols-12 items-center py-3 px-3">
                         <div className="col-span-3 flex items-center gap-3">
                             <div className="w-4 h-4 skel rounded shrink-0" />
                             <div className="w-5 h-5 skel rounded shrink-0" />

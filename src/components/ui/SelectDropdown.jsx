@@ -1,21 +1,9 @@
 import { createPortal } from 'react-dom';
-import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { CaretDown as ChevronDown, Check, X } from '@phosphor-icons/react';
-import LiquidGroup from './LiquidGroup';
 
 /**
- * Chọn xong thì menu đợi chừng này (ms) rồi mới khép: đủ để thấy giọt kính nhảy từ mục cũ sang mục
- * mới (vươn → đáp) — bộ lọc thì đã áp ngay lúc bấm, không ai phải chờ kết quả.
- */
-const CLOSE_AFTER_PICK_MS = 280;
-
-const prefersReducedMotion = () =>
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-/**
- * Viên chọn kiểu kính cho thanh lọc (Loại tệp, Ngày sửa đổi, Người sở hữu, Sắp xếp).
- * Các viên không có icon đầu; ChevronDown luôn được giữ lại để nhận biết đây là menu.
- *
+ * Bộ lọc và sắp xếp danh sách tệp.
  * @param {string} label - Nhãn khi chưa chọn gì (giá trị 'all')
  * @param {React.ComponentType} icon - Icon đầu viên (tuỳ chọn)
  * @param {Array<{value: string, label: string, icon?: React.ComponentType}>} options
@@ -29,12 +17,6 @@ const prefersReducedMotion = () =>
  * @param {'left'|'right'} [align='left'] - Mép menu bám theo: viên ở cuối thanh (Sắp xếp) mở sang
  *   trái để menu không tràn ra ngoài khung.
  * @param {string} [clearLabel] - Tooltip / aria-label của nút ✕
- *
- * Đơn sắc (26/10/2026): đang bật là viên kính SÁNG (`glass-active`) + chữ mực đậm thay cho nền xanh
- * chữ xanh; dấu ✓ màu mực.
- *
- * Giọt kính (06/11/2026): mục đang chọn trong menu nằm trên giọt kính của LiquidGroup (như thanh
- * bên, các tab) thay cho nền `glass-active` tĩnh; chọn mục khác thì giọt nhảy sang rồi menu mới khép.
  */
 export default function SelectDropdown({
     label,
@@ -47,92 +29,90 @@ export default function SelectDropdown({
     align = 'left',
     clearLabel,
 }) {
-    const [isOpen, setIsOpen] = useState(false);
+    const menuId = useId();
     const dropdownRef = useRef(null);
+    const toggleRef = useRef(null);
     const menuRef = useRef(null);
     const [menuPosition, setMenuPosition] = useState(null);
-    // Mục vừa bấm, giữ trong lúc menu chờ khép — giọt kính nhảy tới đây.
-    const [picked, setPicked] = useState(null);
-    const closeTimerRef = useRef(0);
+    const isOpen = menuPosition !== null;
+    const closeMenu = () => setMenuPosition(null);
 
-    const closeMenu = useCallback(() => {
-        window.clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = 0;
-        setPicked(null);
-        setIsOpen(false);
-    }, []);
-
-    useEffect(() => () => window.clearTimeout(closeTimerRef.current), []);
-
-    const updateMenuPosition = useCallback(() => {
-        if (!dropdownRef.current) return;
+    // Đo một lần khi mở. Ở màn thấp, chọn phía rộng hơn và cuộn ngay trong menu.
+    const showMenu = useCallback(() => {
         const rect = dropdownRef.current.getBoundingClientRect();
-        const menuWidth = 208;
-        const horizontalPadding = 8;
-        const left = align === 'right'
-            ? rect.right - menuWidth
-            : rect.left;
-        const clampedLeft = Math.min(
-            Math.max(horizontalPadding, left),
-            window.innerWidth - menuWidth - horizontalPadding,
-        );
+        const gap = 8;
+        const width = Math.min(208, window.innerWidth - gap * 2);
+        const left = align === 'right' ? rect.right - width : rect.left;
+        const below = window.innerHeight - rect.bottom - gap * 2;
+        const above = rect.top - gap * 2;
+        const openUp = below < 300 && above > below;
         setMenuPosition({
-            top: rect.bottom + 8,
-            left: clampedLeft,
+            width,
+            left: Math.max(gap, Math.min(left, window.innerWidth - width - gap)),
+            ...(openUp ? { bottom: window.innerHeight - rect.top + gap } : { top: rect.bottom + gap }),
+            maxHeight: Math.min(300, openUp ? above : below),
         });
     }, [align]);
 
     useLayoutEffect(() => {
-        if (!isOpen) return undefined;
-        updateMenuPosition();
-        return undefined;
-    }, [isOpen, updateMenuPosition]);
+        if (!isOpen) return;
+        const menu = menuRef.current;
+        const selected = menu.querySelector('[aria-selected="true"]') || menu.querySelector('[role="option"]');
+        selected?.focus();
+    }, [isOpen]);
 
     useEffect(() => {
-        if (!isOpen) return undefined;
-        const handleViewportChange = () => updateMenuPosition();
-        window.addEventListener('resize', handleViewportChange);
-        window.addEventListener('scroll', handleViewportChange, true);
-        return () => {
-            window.removeEventListener('resize', handleViewportChange);
-            window.removeEventListener('scroll', handleViewportChange, true);
+        if (!isOpen) return;
+        const handleScroll = (event) => {
+            if (event.target.contains?.(dropdownRef.current)) showMenu();
         };
-    }, [isOpen, updateMenuPosition]);
-
-    // Bấm ra ngoài hoặc Esc thì đóng.
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        const handleClickOutside = (event) => {
-            if (
-                !dropdownRef.current?.contains(event.target)
-                && !menuRef.current?.contains(event.target)
-            ) {
+        const handleOutside = (event) => {
+            if (!dropdownRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
                 closeMenu();
             }
         };
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') closeMenu();
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('resize', showMenu);
+        window.addEventListener('scroll', handleScroll, true);
+        document.addEventListener('pointerdown', handleOutside);
         return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('resize', showMenu);
+            window.removeEventListener('scroll', handleScroll, true);
+            document.removeEventListener('pointerdown', handleOutside);
         };
-    }, [isOpen, closeMenu]);
+    }, [isOpen, showMenu]);
 
-    const pick = (optionValue) => {
-        if (closeTimerRef.current) return; // đang khép sau một cú chọn — bỏ qua cú bấm thứ hai
-        onChange(optionValue);
-        if (optionValue === value || prefersReducedMotion()) {
-            closeMenu();
-            return;
-        }
-        setPicked(optionValue);
-        closeTimerRef.current = window.setTimeout(closeMenu, CLOSE_AFTER_PICK_MS);
+    const returnToToggle = () => {
+        closeMenu();
+        toggleRef.current?.focus({ preventScroll: true });
     };
 
-    const shownValue = String(picked ?? value);
+    const handleMenuKey = (event) => {
+        if (event.key === 'Tab' || event.key === 'Escape') {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            returnToToggle();
+            return;
+        }
+        const entries = [...menuRef.current.querySelectorAll('[role="option"]')];
+        const index = entries.indexOf(event.target);
+        const next = {
+            ArrowDown: (index + 1) % entries.length,
+            ArrowUp: (index - 1 + entries.length) % entries.length,
+            Home: 0,
+            End: entries.length - 1,
+        }[event.key];
+        if (next !== undefined) {
+            event.preventDefault();
+            entries[next]?.focus();
+        }
+    };
+
+    const pick = (optionValue) => {
+        onChange(optionValue);
+        returnToToggle();
+    };
 
     const selectedOption = options.find((opt) => opt.value === value);
     const displayLabel = selectedOption && value !== 'all' ? selectedOption.label : label;
@@ -141,17 +121,25 @@ export default function SelectDropdown({
     return (
         <div className="relative inline-block shrink-0 whitespace-nowrap text-left" ref={dropdownRef}>
             <div
-                className={`flex items-center h-8 rounded-full transition-colors duration-150 select-none ${
-                    active ? 'glass-active text-[var(--ink)]' : 'glass-soft text-[var(--ink)]'
+                className={`flex items-center h-9 rounded-lg border transition-colors select-none ${
+                    active ? 'control-selected text-[var(--selected-ink)] border-[var(--accent)]' : 'bg-[var(--app-surface)] border-[var(--control-border)] hover:bg-[var(--row-hover)]'
                 }`}
             >
                 <button
                     type="button"
-                    onClick={() => (isOpen ? closeMenu() : setIsOpen(true))}
+                    ref={toggleRef}
+                    onClick={isOpen ? closeMenu : showMenu}
+                    onKeyDown={(event) => {
+                        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                            event.preventDefault();
+                            showMenu();
+                        }
+                    }}
+                    aria-controls={isOpen ? menuId : undefined}
                     aria-haspopup="listbox"
                     aria-expanded={isOpen}
                     title={label}
-                    className={`flex items-center gap-1.5 h-full rounded-full text-[12.5px] cursor-pointer ${
+                    className={`flex items-center gap-1.5 h-full rounded-lg text-[13px] cursor-pointer focus-visible:-outline-offset-2 ${
                         showClear ? 'pl-3 pr-1' : 'px-3'
                     } ${active ? 'font-semibold' : 'font-medium'}`}
                 >
@@ -181,41 +169,42 @@ export default function SelectDropdown({
             {isOpen && menuPosition && createPortal(
                 <div
                     ref={menuRef}
+                    id={menuId}
                     role="listbox"
-                    className="fixed w-52 max-w-[calc(100vw-1rem)] glass-strong rounded-[18px] p-1.5 z-[1000] animate-glass-in origin-top-left"
-                    style={{ top: menuPosition.top, left: menuPosition.left }}
+                    aria-label={label}
+                    onKeyDown={handleMenuKey}
+                    className="fixed popup-surface rounded-xl p-1.5 z-[1000] overflow-y-auto overscroll-contain animate-fade-in"
+                    style={menuPosition}
                 >
-                    <LiquidGroup activeKey={shownValue} className="max-h-72 overflow-y-auto custom-scrollbar">
-                        {options.map((option) => {
-                            const isSelected = String(option.value) === shownValue;
-                            const OptionIcon = option.icon;
-                            return (
-                                <button
-                                    key={option.value}
-                                    type="button"
-                                    role="option"
-                                    aria-selected={isSelected}
-                                    data-liquid-key={String(option.value)}
-                                    onClick={() => pick(option.value)}
-                                    className={`w-full text-left px-2.5 py-2 rounded-xl text-[13px] flex items-center justify-between gap-3 transition-colors cursor-pointer text-[var(--ink)] ${
-                                        isSelected
-                                            ? 'font-semibold'
-                                            : 'font-medium pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08]'
-                                    }`}
-                                >
-                                    <span className="flex items-center gap-2.5 min-w-0">
-                                        {OptionIcon && (
-                                            <OptionIcon
-                                                className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[var(--ink)]' : 'text-[var(--ink-subtle)]'}`}
-                                            />
-                                        )}
-                                        <span className="truncate">{option.label}</span>
-                                    </span>
-                                    {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--ink)]" weight="bold" />}
-                                </button>
-                            );
-                        })}
-                    </LiquidGroup>
+                    {options.map((option) => {
+                        const isSelected = option.value === value;
+                        const OptionIcon = option.icon;
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                role="option"
+                                tabIndex={-1}
+                                aria-selected={isSelected}
+                                onClick={() => pick(option.value)}
+                                className={`choice w-full text-left px-2.5 py-2 rounded-md text-[13px] flex items-center justify-between gap-3 transition-colors cursor-pointer text-[var(--ink)] ${
+                                    isSelected
+                                        ? 'font-semibold'
+                                        : 'font-medium pointer-coarse:active:bg-black/[0.05] dark:pointer-coarse:active:bg-white/[0.08]'
+                                }`}
+                            >
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                    {OptionIcon && (
+                                        <OptionIcon
+                                            className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[var(--ink)]' : 'text-[var(--ink-subtle)]'}`}
+                                        />
+                                    )}
+                                    <span className="truncate">{option.label}</span>
+                                </span>
+                                {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--ink)]" weight="bold" />}
+                            </button>
+                        );
+                    })}
                 </div>,
                 document.body,
             )}

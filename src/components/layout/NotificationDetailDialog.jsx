@@ -69,7 +69,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[70] glass-overlay flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 z-[70] modal-overlay flex items-center justify-center p-4 animate-fade-in"
             onClick={onClose}
         >
             <div
@@ -77,7 +77,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
                 aria-modal="true"
                 aria-labelledby={titleId}
                 aria-describedby={bodyId}
-                className="glass-strong relative w-full max-w-md max-h-[min(36rem,calc(100dvh-2rem))] flex flex-col rounded-[28px] overflow-hidden animate-glass-in cursor-default"
+                className="popup-surface relative w-full max-w-md max-h-[min(36rem,calc(100dvh-2rem))] flex flex-col rounded-[28px] overflow-hidden animate-fade-in cursor-default"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Đầu: icon theo loại + nhãn loại + thời điểm, nút đóng */}
@@ -120,7 +120,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
                 </div>
 
                 {/* Chân: ghi chú không thể trả lời + thao tác */}
-                <div className="px-6 py-4 border-t border-glass-divider space-y-3">
+                <div className="px-6 py-4 border-t border-divider space-y-3">
                     <p className="flex items-center gap-2 text-xs text-[var(--ink-subtle)]">
                         <ChatSlash className="w-4 h-4 shrink-0" />
                         <span>{t('notifications.detail.noReply')}</span>
@@ -138,7 +138,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="px-4 py-2 rounded-full text-sm font-semibold glass-soft text-[var(--ink)] cursor-pointer"
+                                className="px-4 py-2 rounded-full text-sm font-semibold surface-muted text-[var(--ink)] cursor-pointer"
                             >
                                 {t('common.close')}
                             </button>

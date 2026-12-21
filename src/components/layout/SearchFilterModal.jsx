@@ -3,22 +3,14 @@ import { Check } from '@phosphor-icons/react';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { FILE_TYPE_FILTER_OPTIONS } from '../../constants/fileFilters';
-import LiquidGroup from '../ui/LiquidGroup';
 
-/**
- * Một nhóm lựa chọn dạng CHIP kính (26/10/2026) thay cho <select> gốc của trình duyệt: ô chọn của
- * hệ điều hành là khung xám viền đậm nằm giữa tấm kính, và phải bấm mở mới thấy có những lựa chọn
- * nào. Chip bày sẵn mọi lựa chọn, bấm một lần là chọn; chip đang chọn có dấu ✓ và nằm trên giọt
- * kính "đang chọn" — giọt nhảy sang chip mới, kể cả sang dòng khác (LiquidGroup). Chip đang chọn
- * không tự tô nền: nền của nó là giọt kính.
- * Ngón tay: chip cao 36px trên điện thoại.
- */
+/** Hiện các lựa chọn lọc trực tiếp để có thể đổi bằng một lần bấm. */
 function ChipGroup({ label, options, value, onChange }) {
     const labelId = useId();
     return (
         <div>
             <p id={labelId} className="mb-2 text-xs font-semibold text-[var(--ink-muted)]">{label}</p>
-            <LiquidGroup activeKey={value} role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-1.5">
+            <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-1.5">
                 {options.map((option) => {
                     const selected = option.value === value;
                     return (
@@ -27,12 +19,11 @@ function ChipGroup({ label, options, value, onChange }) {
                             type="button"
                             role="radio"
                             aria-checked={selected}
-                            data-liquid-key={option.value}
                             onClick={() => onChange(option.value)}
-                            className={`flex items-center gap-1 h-9 sm:h-8 px-3 rounded-full text-[13px] sm:text-[12.5px] transition-colors cursor-pointer ${
+                            className={`choice flex items-center gap-1 h-9 sm:h-8 px-3 rounded-full text-[13px] sm:text-[12.5px] transition-colors cursor-pointer ${
                                 selected
                                     ? 'font-semibold text-[var(--ink)]'
-                                    : 'glass-soft font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                                    : 'surface-muted font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]'
                             }`}
                         >
                             {selected && <Check className="w-3.5 h-3.5 -ml-0.5" weight="bold" />}
@@ -40,7 +31,7 @@ function ChipGroup({ label, options, value, onChange }) {
                         </button>
                     );
                 })}
-            </LiquidGroup>
+            </div>
         </div>
     );
 }
@@ -100,7 +91,7 @@ function FilterPanel({ onClose, toggleRef }) {
     const hasQuery = Boolean(searchQuery?.trim());
     const locationOptions = LOCATION_OPTIONS.filter((o) => !o.needsQuery || hasQuery);
     // Trang chủ (khi không tìm gì) và Thanh toán không có danh sách tệp: lọc từ đó thì đưa về
-    // cloudSSS của tôi.
+    // Tệp của tôi.
     const currentLocation = locationOptions.some((o) => o.value === activeTab) ? activeTab : 'my-drive';
 
     const [draftType, setDraftType] = useState(filterType);
@@ -181,7 +172,7 @@ function FilterPanel({ onClose, toggleRef }) {
     return (
         <div
             ref={modalRef}
-            className="glass-strong fixed inset-x-2 top-[4.25rem] max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 sm:max-h-none sm:overflow-visible rounded-[22px] p-4 sm:p-5 z-50 text-[var(--ink)] animate-glass-in origin-top cursor-default text-left"
+            className="popup-surface fixed inset-x-2 top-[4.25rem] max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 rounded-2xl p-4 sm:p-5 z-50 text-[var(--ink)] animate-fade-in origin-top cursor-default text-left"
         >
             <h3 className="text-[11px] font-semibold text-[var(--ink-subtle)] uppercase tracking-wider mb-4">{t('search.filter.title')}</h3>
 
@@ -206,7 +197,7 @@ function FilterPanel({ onClose, toggleRef }) {
                 />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-4 border-t border-glass-divider">
+            <div className="flex items-center justify-end gap-2 pt-4 border-t border-divider">
                 <button
                     type="button"
                     onClick={handleReset}

@@ -83,7 +83,7 @@ export default function TermsAcceptanceGate() {
     // trình tải): màn này phải nằm TRÊN tất cả, nếu không nó chỉ là một tấm che
     // mà người dùng bấm xuyên qua được.
     <div
-      className="fixed inset-0 glass-overlay z-[200] flex items-center justify-center p-4"
+      className="fixed inset-0 modal-overlay z-[200] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="terms-gate-title"

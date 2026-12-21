@@ -92,6 +92,8 @@ export function resolveTheme(mode) {
   return mode === 'dark' ? 'dark' : 'light';
 }
 
+let themeFrame;
+
 /**
  * Điểm DUY NHẤT được phép chạm vào <html>. Ngoài class `dark` cho Tailwind,
  * còn set `color-scheme` để scrollbar và các control mặc định của trình duyệt
@@ -102,6 +104,16 @@ export function resolveTheme(mode) {
 export function applyTheme(mode) {
   const resolved = resolveTheme(mode);
   const root = document.documentElement;
+
+  // Đổi màu chữ và nền cùng một khung hình. Nếu nội suy từng phần,
+  // chữ sáng có thể nằm trên nền sáng trong lúc đổi giao diện.
+  if (root.style.colorScheme && root.style.colorScheme !== resolved) {
+    root.classList.add('changing-theme');
+    cancelAnimationFrame(themeFrame);
+    themeFrame = requestAnimationFrame(() => {
+      themeFrame = requestAnimationFrame(() => root.classList.remove('changing-theme'));
+    });
+  }
 
   root.classList.toggle('dark', resolved === 'dark');
   root.style.colorScheme = resolved;
@@ -140,7 +152,7 @@ export function getResolvedTheme() {
 }
 
 /**
- * Đổi theme. Gọi từ bất cứ đâu (SettingsModal, RightSideBar, phím tắt…) —
+ * Đổi theme. Gọi từ bất cứ đâu (SettingsModal, Header, phím tắt…) —
  * state, localStorage và <html> luôn được cập nhật cùng nhau.
  */
 export function setThemeMode(mode) {
@@ -157,7 +169,7 @@ export function setThemeMode(mode) {
 }
 
 /**
- * Lật nhanh Sáng ⇄ Tối cho nút toggle ở RightSideBar.
+ * Lật nhanh Sáng ⇄ Tối cho nút toggle ở Header.
  * Đang ở 'system' thì lật theo GIAO DIỆN ĐANG THẤY và chuyển sang lựa chọn
  * tường minh — đúng kỳ vọng của người dùng: bấm là đổi, không phải bấm 2 lần.
  */

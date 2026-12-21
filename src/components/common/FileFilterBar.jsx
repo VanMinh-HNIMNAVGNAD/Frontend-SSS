@@ -40,21 +40,15 @@ const SORT_FIELD_LABEL_KEYS = {
 };
 
 /**
- * Thanh lọc dùng chung cho mọi trang có danh sách tệp (cloudSSS của tôi, Được chia sẻ, Gần đây,
+ * Thanh lọc dùng chung cho mọi trang có danh sách tệp (Tệp của tôi, Được chia sẻ, Gần đây,
  * Gắn sao, Nội dung rác, Thùng rác, bên trong một Bộ nhớ chung — và kết quả tìm kiếm trên mọi
  * Bộ nhớ chung).
  *
  * Bộ lọc nằm trong FileContext và đi theo người dùng qua các trang, nên trang nào có danh sách
- * mà KHÔNG hiện thanh này thì có bộ lọc vô hình: chọn "Hình ảnh" ở cloudSSS của tôi rồi sang
+ * mà KHÔNG hiện thanh này thì có bộ lọc vô hình: chọn "Hình ảnh" ở Tệp của tôi rồi sang
  * Gần đây, trang Gần đây chỉ còn ảnh mà không có gì cho biết vì sao, cũng không có nút xoá (##83).
  *
- * Bố cục: một đường kẻ dưới; trên màn rộng là một hàng, trên điện thoại nhóm filter
- * nằm ngang riêng và nhóm sắp xếp/chế độ xem xuống hàng dưới —
- *   [Loại tệp ▾] [Ngày sửa đổi ▾] [Người sở hữu ▾] (Xoá bộ lọc)   [Sắp xếp ▾] [≡ | ⊞]
- * Bên trái là bộ lọc (thu hẹp danh sách), bên phải là cách TRÌNH BÀY (thứ tự, Danh sách/Lưới) —
- * trước đây "Sắp xếp" đứng lẫn đầu hàng bộ lọc, nút Danh sách/Lưới nằm tít trên tiêu đề trang, và
- * tiêu đề + thanh lọc mỗi thứ một đường kẻ riêng chồng lên nhau. Bộ lọc đang bật hiện giá trị của
- * nó kèm nút ✕ bỏ riêng; "Xoá bộ lọc" chỉ hiện khi có từ hai bộ lọc trở lên.
+ * Bộ lọc cuộn ngang khi thiếu chỗ. Giữ nút sắp xếp và đổi kiểu xem trong tầm tay.
  *
  * `showSort={false}` cho trang giữ thứ tự của server (Gần đây = mở gần nhất trước).
  * "Người sở hữu" chỉ hiện ở Bộ nhớ chung — nơi duy nhất backend lọc được theo chủ
@@ -140,8 +134,8 @@ export default function FileFilterBar({
     };
 
     return (
-        <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto px-1 -mx-1 pb-3 border-b border-glass-divider select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-w-0 flex-col sm:flex-row sm:items-center gap-2 pb-2 select-none">
+            <div className="flex items-center gap-2 overflow-x-auto min-w-0 no-scrollbar py-1 -my-1">
                 {/* Bộ lọc — thu hẹp danh sách */}
                 <SelectDropdown
                     label={t('filter.type.label')}
@@ -190,7 +184,7 @@ export default function FileFilterBar({
 
             {/* Trình bày — thứ tự và chế độ xem, dồn sang phải */}
             {(showSort || showViewToggle) && (
-                <div className="flex shrink-0 items-center justify-end gap-2 sm:ml-auto">
+                <div className="flex shrink-0 items-center justify-between gap-2 sm:ml-auto">
                     {showSort && (
                         <SelectDropdown
                             label={t('filter.sort.label')}

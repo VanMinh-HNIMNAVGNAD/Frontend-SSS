@@ -35,7 +35,6 @@ import SheetPreview from './SheetPreview';
 import ZoomableImage from './ZoomableImage';
 import ImageStagePill from './ImageStagePill';
 import CommentsPanel from './CommentsPanel';
-import LiquidGroup from '../ui/LiquidGroup';
 import { useFileComments } from '../../hooks/useFileComments';
 import { prefetchPreviewImage, usePreviewImage } from '../../hooks/usePreviewImage';
 import { useFileThumbnail } from '../../hooks/useFileThumbnail';
@@ -330,7 +329,7 @@ function PdfCanvasViewer({ url, sizeBytes, zoom = 1, rotation = 0, onWheelZoom }
 
       {/* Thanh chuyển trang */}
       {numPages > 1 && (
-        <div className="relative flex items-center gap-3 px-4 py-1.5 @lg:py-2 my-2 glass-plain glass-dark rounded-full shrink-0 select-none">
+        <div className="relative flex items-center gap-3 px-4 py-1.5 @lg:py-2 my-2 preview-panel rounded-full shrink-0 select-none">
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
@@ -384,8 +383,8 @@ function MediaSupportNotice({ diagnosis, fileName, onDownload, t, inline = false
   const { Icon, tone } = VISUALS[diagnosis] || VISUALS['src-unsupported'];
 
   const TONES = {
-    amber: 'bg-amber-950/85 border-amber-500/40 text-amber-100',
-    rose: 'bg-rose-950/85 border-rose-500/40 text-rose-100',
+    amber: 'bg-amber-950 border-amber-500/40 text-amber-100',
+    rose: 'bg-rose-950 border-rose-500/40 text-rose-100',
   };
 
   const ext = (fileName || '').includes('.')
@@ -394,7 +393,7 @@ function MediaSupportNotice({ diagnosis, fileName, onDownload, t, inline = false
 
   return (
     <div
-      className={`${inline ? 'w-full' : 'absolute top-4 left-4 right-4 z-20'} ${TONES[tone]} backdrop-blur-md text-xs p-3.5 rounded-xl border shadow-xl flex flex-wrap items-start justify-between gap-3`}
+      className={`${inline ? 'w-full' : 'absolute top-4 left-4 right-4 z-20'} ${TONES[tone]} text-xs p-3.5 rounded-xl border shadow-xl flex flex-wrap items-start justify-between gap-3`}
       role="status"
     >
       <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -924,7 +923,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
   return (
     // Panel AI mở ra ở cột phải và ĐÈ lên cửa sổ này. Không nhường chỗ thì nó che đúng
     // góc chứa thanh công cụ — kể cả nút Đóng — nên người dùng phải đóng panel mới đóng
-    // được cửa sổ xem trước. Chừa ra bề rộng của panel (26rem, 30rem từ `lg`) + khe kính 1,5rem là hai
+    // được cửa sổ xem trước. Chừa ra bề rộng của panel (26rem, 30rem từ `lg`) + khoảng cách 1,5rem là hai
     // thứ đứng cạnh nhau: tài liệu bên trái, câu trả lời bên phải, không cái nào che cái
     // nào. Chỉ từ `sm` trở lên — trên điện thoại panel là hộp thoại giữa màn hình.
     // CHỈ khi panel đang nằm đó (`aiDocked`): thu nhỏ thành bong bóng thì trả lại trọn bề
@@ -935,20 +934,15 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
     // trái — điện thoại xoay ngang 844px còn 428px — mà breakpoint theo màn hình vẫn
     // tưởng là màn rộng, bày đủ nút zoom lên thanh đầu và đẩy nút Đóng ra ngoài.
     //
-    // GIAO DIỆN kiểu trình xem của Google Drive (02/10/2026): nền tối TRONG SUỐT để vẫn thấy
-    // danh sách tệp phía sau, thanh đầu không viền, nút Đóng ở góc trái, các nút phóng/xoay
-    // gom vào một viên bo tròn. Lớp `dark` ép mọi biến thể `dark:` bên trong sang tông tối
-    // bất kể app đang sáng hay tối — trình xem luôn là "phòng tối" như Google, và chữ trắng
-    // trên nền tối trong suốt không bao giờ thành chữ đen trên nền đen ở theme sáng.
-    // Liquid glass (22/10/2026): "phòng tối" là kính graphite mờ (`glass-stage`) thay cho tấm
-    // đen 80%, các viên/khung nổi là kính tối (`glass-dark`) — không còn mảng navy nào.
+    // Nền xem trước luôn tối. Lớp `dark` đồng bộ màu của thanh công cụ và nội dung
+    // với nền này ngay cả khi ứng dụng đang dùng giao diện sáng.
     <div
-      className={`dark @container fixed inset-0 z-50 flex flex-col glass-stage animate-fade-in text-white select-none transition-[padding] duration-200 ${
+      className={`dark @container fixed inset-0 z-50 flex flex-col preview-stage animate-fade-in text-white select-none transition-[padding] duration-200 ${
         aiDocked ? 'sm:pr-[27.5rem] lg:pr-[31.5rem]' : ''
       }`}
     >
       {/* Thanh đầu: [Đóng] [biểu tượng loại tệp] tên tệp ………… [Hỏi AI] [Tải xuống] */}
-      <div className="flex items-center justify-between gap-2 px-1.5 py-1.5 @2xl:px-3 @2xl:py-2 bg-gradient-to-b from-black/35 via-black/10 to-transparent">
+      <div className="flex items-center justify-between gap-2 px-1.5 py-1.5 @2xl:px-3 @2xl:py-2 bg-[var(--app-header)] border-b border-divider">
         <div className="flex items-center gap-1 @lg:gap-2 min-w-0 flex-1">
           <button
             onClick={onClose}
@@ -967,7 +961,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             <h3 className="text-sm @2xl:text-base font-medium text-white truncate @2xl:max-w-xl" title={item.name}>
               {item.name}
             </h3>
-            <div className="flex items-center gap-1.5 text-[11px] text-white/55 whitespace-nowrap min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-subtle)] whitespace-nowrap min-w-0">
               <span className="shrink-0">{formatBytes(item.sizeBytes)}</span>
               <span className="shrink-0">•</span>
               <span className="capitalize truncate">{item.storageProvider?.replace('_', ' ') || 'Google Cloud'}</span>
@@ -981,15 +975,14 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             <button
               type="button"
               onClick={toggleComments}
-              className={`@2xl:hidden relative p-2 rounded-full border transition-colors cursor-pointer ${
-                commentsOpen ? 'bg-white/15 border-white/40' : 'border-white/30'
-              }`}
+              aria-pressed={commentsOpen}
+              className="choice preview-panel @2xl:hidden relative p-2 rounded-full transition-colors cursor-pointer"
               title={t('preview.comments.title')}
               aria-label={t('preview.comments.title')}
             >
               <MessageSquarePlus className="w-4 h-4" />
               {comments.count > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-white text-[#161618] text-[10px] leading-4 font-semibold tabular-nums">
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--ink)] text-[var(--app-surface)] text-[10px] leading-4 font-semibold tabular-nums">
                   {comments.count}
                 </span>
               )}
@@ -1005,7 +998,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               setCommentsOpen(false);
               openAi(item, 'chat');
             }}
-            className="relative flex items-center gap-2 px-2.5 @lg:px-4 py-2 rounded-full glass-plain glass-dark text-white text-sm font-medium transition-colors cursor-pointer"
+            className="relative flex items-center gap-2 px-2.5 @lg:px-4 py-2 rounded-full preview-panel text-white text-sm font-medium transition-colors cursor-pointer"
             title={t('preview.askAi')}
           >
             <Sparkles className="w-4 h-4 text-white/90" />
@@ -1024,16 +1017,15 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
         </div>
       </div>
 
-      {/* Hàng giữa: vùng xem (trong suốt) + cột "Nhận xét" khi mở. */}
+      {/* Vùng xem và cột nhận xét dùng chung giao diện tối. */}
       <div className="flex-1 min-h-0 flex relative">
-      {/* Main Preview Container — trong suốt, nhìn xuyên xuống app phía sau */}
       <div className="flex-1 min-w-0 flex items-center justify-center overflow-hidden p-2 @lg:p-6 relative">
         {/* Góc trên bên trái, như Google: viên phóng/xoay + viên "Nhận xét". Cửa sổ hẹp thì
             viên phóng/xoay nằm ở thanh dưới, nút nhận xét nằm trên thanh đầu. */}
         {(zoomControls || comments.supported) && (
           <div className="hidden @2xl:flex absolute top-1 left-3 z-10 items-center gap-2">
             {zoomControls && (
-              <div className="relative flex items-center gap-0.5 px-1.5 py-1 rounded-full glass-plain glass-dark">
+              <div className="relative flex items-center gap-0.5 px-1.5 py-1 rounded-full preview-panel">
                 {zoomControls}
               </div>
             )}
@@ -1041,14 +1033,13 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               <button
                 type="button"
                 onClick={toggleComments}
-                className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
-                  commentsOpen ? 'bg-white text-gray-900 shadow-lg shadow-black/30' : 'glass-plain glass-dark text-white/90'
-                }`}
+                aria-pressed={commentsOpen}
+                className="choice preview-panel relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer"
               >
                 <MessageSquarePlus className="w-[18px] h-[18px]" />
                 {t('preview.comments.button')}
                 {comments.count > 0 && (
-                  <span className={`text-xs ${commentsOpen ? 'text-gray-500' : 'text-white/55'}`}>{comments.count}</span>
+                  <span className="text-xs tabular-nums">{comments.count}</span>
                 )}
               </button>
             )}
@@ -1060,7 +1051,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
           <button
             type="button"
             onClick={goPrev}
-            className="absolute left-2 @2xl:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center glass-plain glass-dark text-white transition-colors cursor-pointer"
+            className="absolute left-2 @2xl:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center preview-panel text-white transition-colors cursor-pointer"
             title={t('preview.prevFile', { name: prevItem.name })}
             aria-label={t('preview.prevFile', { name: prevItem.name })}
           >
@@ -1071,7 +1062,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
           <button
             type="button"
             onClick={goNext}
-            className="absolute right-2 @2xl:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center glass-plain glass-dark text-white transition-colors cursor-pointer"
+            className="absolute right-2 @2xl:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center preview-panel text-white transition-colors cursor-pointer"
             title={t('preview.nextFile', { name: nextItem.name })}
             aria-label={t('preview.nextFile', { name: nextItem.name })}
           >
@@ -1134,7 +1125,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                     gì cụ thể. Đã có kết luận thật thì khối cảnh báo bên dưới nói rõ hơn,
                     hai khối cùng lúc chỉ chèn lên nhau. */}
                 {!playerDiagnosis && (
-                  <div className="absolute top-4 left-4 right-4 glass-dark text-xs text-zinc-200 p-3 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 flex flex-wrap items-center justify-between gap-2">
+                  <div className="absolute top-4 left-4 right-4 preview-panel text-xs text-zinc-200 p-3 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="w-2 h-2 rounded-full bg-white/70 animate-pulse shrink-0" />
                       <span className="leading-relaxed">
@@ -1190,7 +1181,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isAudio && (
-              <div className="relative p-8 glass-dark rounded-[28px] flex flex-col items-center gap-6 text-center max-w-md w-full">
+              <div className="relative p-8 preview-panel rounded-[28px] flex flex-col items-center gap-6 text-center max-w-md w-full">
                 <div className="w-20 h-20 rounded-2xl bg-white/10 text-white/80 flex items-center justify-center border border-white/15 shadow-inner">
                   <FileAudio className="w-10 h-10" />
                 </div>
@@ -1238,14 +1229,14 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
 
             {/* Render PDF Canvas chất lượng cao không bị popup tải về */}
             {isPdf && (
-              <div className="w-full h-full max-w-5xl rounded-[22px] overflow-hidden bg-white/[0.05] border border-white/10 shadow-2xl shadow-black/40 flex flex-col items-center justify-center">
+              <div className="w-full h-full max-w-5xl rounded-[22px] overflow-hidden preview-panel flex flex-col items-center justify-center">
                 <PdfCanvasViewer url={url} sizeBytes={item.sizeBytes} zoom={zoom} rotation={rotation} onWheelZoom={zoomBy} />
               </div>
             )}
 
             {isDocx && (
-              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden bg-white dark:bg-[#1c1c1f] border border-zinc-200 dark:border-white/10 shadow-2xl flex flex-col">
-                <div className="px-4 py-2.5 bg-zinc-100 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-xs font-mono text-zinc-600 dark:text-zinc-400 flex items-center justify-between">
+              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden panel-surface flex flex-col">
+                <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
                     <span className="hidden @lg:inline font-semibold text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
@@ -1262,8 +1253,8 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isSheet && (
-              <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden bg-white dark:bg-[#1c1c1f] border border-zinc-200 dark:border-white/10 shadow-2xl flex flex-col">
-                <div className="px-4 py-2.5 bg-zinc-100 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-xs font-mono text-zinc-600 dark:text-zinc-400 flex items-center justify-between">
+              <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden panel-surface flex flex-col">
+                <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileSpreadsheet weight="bold" className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
                     <span className="hidden @lg:inline font-semibold text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
@@ -1275,8 +1266,8 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isCodeOrText && (
-              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden bg-white dark:bg-[#1c1c1f] border border-zinc-200 dark:border-white/10 shadow-2xl flex flex-col">
-                <div className="px-4 py-2.5 bg-white dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-xs font-mono text-zinc-600 dark:text-zinc-400 flex items-center justify-between">
+              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden panel-surface flex flex-col">
+                <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
                     <span className="hidden @lg:inline font-semibold text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
@@ -1288,10 +1279,8 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                   </div>
                   <div className="flex items-center gap-2 @lg:gap-3 shrink-0">
                     {isMd && (
-                      // Viên kính "đang chọn" trượt giữa Xem trước / Mã nguồn (LiquidGroup).
-                      <LiquidGroup
-                        activeKey={mdViewMode}
-                        className="flex items-center bg-zinc-100 dark:bg-white/[0.08] p-0.5 rounded-lg border border-zinc-200 dark:border-white/10"
+                      <div
+                        className="flex items-center bg-[var(--app-surface)] p-0.5 rounded-lg border border-divider"
                       >
                         {[
                           { id: 'preview', labelKey: 'sharePage.previewLabel' },
@@ -1299,17 +1288,16 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                         ].map(({ id, labelKey }) => (
                           <button
                             key={id}
-                            data-liquid-key={id}
                             onClick={() => setMdViewMode(id)}
                             aria-pressed={mdViewMode === id}
-                            className={`px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer ${
+                            className={`choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer ${
                               mdViewMode === id ? 'text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                             }`}
                           >
                             {t(labelKey)}
                           </button>
                         ))}
-                      </LiquidGroup>
+                      </div>
                     )}
                     <button
                       onClick={handleCopyText}
@@ -1422,7 +1410,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {!isImage && !isVideo && !isAudio && !isPdf && !isCodeOrText && !isDocx && !isSheet && (
-              <div className="relative p-8 glass-dark rounded-[28px] flex flex-col items-center gap-4 text-center max-w-sm">
+              <div className="relative p-8 preview-panel rounded-[28px] flex flex-col items-center gap-4 text-center max-w-sm">
                 <FileText className="w-16 h-16 text-white/50" />
                 <h4 className="font-bold text-white text-sm">{item.name}</h4>
                 <p className="text-xs text-zinc-400">
@@ -1456,13 +1444,13 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
       {/* Bottom Info Bar — cửa sổ rộng: dòng phím tắt. Hẹp (điện thoại): không có bàn phím nên
           dòng đó vô nghĩa và tốn hai dòng chữ; chỗ này nhường cho bộ nút phóng/xoay (chỉ
           khi tệp có), không có thì ẩn luôn thanh để phần xem được thêm chỗ. */}
-      <div className={`px-3 py-2 @2xl:px-6 @2xl:py-2.5 bg-gradient-to-t from-black/25 to-transparent items-center justify-center @2xl:justify-end text-xs text-white/50 ${
+      <div className={`px-3 py-2 @2xl:px-6 @2xl:py-2.5 bg-[var(--app-header)] border-t border-divider items-center justify-center @2xl:justify-end text-xs text-[var(--ink-subtle)] ${
         // Màn hình cảm ứng (máy tính bảng) không có bàn phím: dòng phím tắt vô nghĩa, và
         // không có viên phóng/xoay thì ẩn luôn cả thanh.
         zoomControls ? 'flex @2xl:pointer-coarse:hidden' : 'hidden @2xl:flex @2xl:pointer-coarse:hidden'
       }`}>
         {zoomControls && (
-          <div className="relative flex @2xl:hidden items-center gap-0.5 px-1.5 py-1 rounded-full glass-plain glass-dark">
+          <div className="relative flex @2xl:hidden items-center gap-0.5 px-1.5 py-1 rounded-full preview-panel">
             {zoomControls}
           </div>
         )}

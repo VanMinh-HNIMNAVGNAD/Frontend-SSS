@@ -2,7 +2,7 @@
  * Nhãn của người dùng (##91) — hằng số dùng chung cho menu chuột phải, hộp quản lý nhãn và chip.
  */
 
-/** Bảng màu gợi ý khi tạo nhãn — đủ tương phản cho chữ trắng ở cả hai chủ đề. */
+/** Bảng màu gợi ý khi tạo nhãn. Dấu tích trên ô màu do getSwatchInk chọn. */
 export const TAG_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#64748B'];
 
 /** Trần độ dài tên — khớp `@MaxLength(50)` ở `backend/src/tags/dto/create-tag.dto.ts`. */

@@ -19,7 +19,7 @@ export function AccountAvatar({ account, className = 'w-9 h-9 text-sm' }) {
         );
     }
     return (
-        <div className={`${className} rounded-full bg-linear-to-br from-slate-500 to-slate-700 text-white flex items-center justify-center font-bold shrink-0`}>
+        <div className={`${className} rounded-full bg-[var(--avatar)] text-white flex items-center justify-center font-bold shrink-0`}>
             {initial}
         </div>
     );

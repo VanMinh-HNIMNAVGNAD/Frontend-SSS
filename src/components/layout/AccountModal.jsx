@@ -17,7 +17,7 @@ import { localeTagOf } from '../../utils/locale';
 /** Tệp còn dở — rời trang (chuyển / thêm / đăng xuất tài khoản) là dừng chúng. */
 const UNFINISHED_UPLOAD = new Set(['pending', 'uploading', 'confirming', 'paused']);
 
-export default function AccountModal({ isOpen, onClose }) {
+export default function AccountModal({ isOpen, onClose, toggleRef }) {
     const { user, logout, signOutAccount, signedInAccounts } = useAuth();
     const { setActiveTab } = useFiles();
     const { t, language } = useLanguage();
@@ -46,7 +46,8 @@ export default function AccountModal({ isOpen, onClose }) {
 
     useEffect(() => {
         const handleClickOutside = (e) => {
-            if (isProfileOpen || leavePrompt) return;
+            // Nút ảnh đại diện tự đóng menu ở onClick. Đóng từ mousedown sẽ khiến nó mở lại.
+            if (isProfileOpen || leavePrompt || toggleRef.current?.contains(e.target)) return;
             if (modalRef.current && !modalRef.current.contains(e.target)) {
                 onClose && onClose();
             }
@@ -67,7 +68,7 @@ export default function AccountModal({ isOpen, onClose }) {
             document.removeEventListener('mousedown', handleClickOutside);
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [isOpen, onClose, isProfileOpen, leavePrompt]);
+    }, [isOpen, onClose, isProfileOpen, leavePrompt, toggleRef]);
 
     if (!isOpen) return null;
 
@@ -116,13 +117,11 @@ export default function AccountModal({ isOpen, onClose }) {
     return (
         <div 
             ref={modalRef}
-            className="glass-strong absolute top-full right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-[22px] overflow-hidden z-[60] text-gray-800 dark:text-gray-200 text-left cursor-default animate-glass-in origin-top-right"
+            className="popup-surface absolute top-full right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden z-[60] text-gray-800 dark:text-gray-200 text-left cursor-default animate-fade-in origin-top-right"
         >
-            {/* Phần cuộn nằm TRONG khung kính: lớp blur `::before` của `glass-strong` là phần tử
-                absolute, đặt trong chính khung cuộn thì nó trôi theo nội dung (index.css). */}
             <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain p-5">
             {/* User Details */}
-            <div className="flex items-center gap-3 pb-4 border-b border-glass-divider">
+            <div className="flex items-center gap-3 pb-4 border-b border-divider">
                 <FramedAvatar
                     src={user?.avatarUrl}
                     name={initialLetter}
@@ -143,7 +142,7 @@ export default function AccountModal({ isOpen, onClose }) {
             <button
                 type="button"
                 onClick={openBilling}
-                className="mt-3 w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors text-left cursor-pointer"
+                className="mt-3 w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
             >
                 <CreditCard className="w-4 h-4 shrink-0 text-[var(--ink-muted)]" />
                 <span className="flex-1 min-w-0">
@@ -164,12 +163,12 @@ export default function AccountModal({ isOpen, onClose }) {
             <AccountSwitcher guard={guardUploads} onNavigate={onClose} />
 
             {/* Menu Options */}
-            <div className="mt-2 pt-2 space-y-1 border-t border-glass-divider">
+            <div className="mt-2 pt-2 space-y-1 border-t border-divider">
                 <button
                     onClick={() => {
                         setIsProfileOpen(true);
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
                 >
                     <UserIcon className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                     {t('account.myAccount')}
@@ -177,7 +176,7 @@ export default function AccountModal({ isOpen, onClose }) {
                 {otherAccountCount > 0 && (
                     <button
                         onClick={handleLogoutCurrent}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer"
+                        className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
                     >
                         <LogOut className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                         {t('account.logoutCurrent')}

@@ -1,7 +1,7 @@
 /**
- * Hộp thoại kính thay cho `window.alert` / `confirm` / `prompt` (26/10/2026).
+ * Hộp thoại thay cho `window.alert` / `confirm` / `prompt` (26/10/2026).
  *
- * Hộp thoại gốc của trình duyệt là khung xám của hệ điều hành nằm giữa một giao diện kính mờ —
+ * Hộp thoại gốc của trình duyệt là khung xám của hệ điều hành nằm giữa giao diện ứng dụng —
  * lệch hẳn tông, nút "OK"/"Cancel" theo ngôn ngữ của trình duyệt chứ không theo app, và chặn cả
  * luồng JS. Ở đây cùng ba hàm đó nhưng trả về Promise:
  *

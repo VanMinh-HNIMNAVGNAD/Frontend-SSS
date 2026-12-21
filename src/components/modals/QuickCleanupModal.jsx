@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { filesApi } from '../../services/api';
-import { Trash as Trash2, HardDrives as HardDrive, X, Check, Warning as AlertTriangle, FileText } from '@phosphor-icons/react';
+import { Trash as Trash2, X, FileText } from '@phosphor-icons/react';
 import { alertDialog } from '../../utils/dialog';
 
 export default function QuickCleanupModal({ isOpen, onClose }) {
@@ -48,6 +48,15 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
     };
   }, [isOpen, trashReloadToken]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onEscape = (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) onClose();
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   // Byte thùng rác tính vào dung lượng CỦA MÌNH — cùng nguồn với biểu đồ dung lượng.
@@ -73,29 +82,31 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 glass-overlay flex items-center justify-center z-50 p-4 duration-200 animate-fade-in"
+      className="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4 duration-200 animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="glass-strong rounded-[28px] w-full max-w-lg p-6 space-y-6 relative border animate-glass-in"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('cleanup.title')}
+        className="popup-surface rounded-2xl w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1.5 rounded-full transition-colors"
+          aria-label={t('common.close')}
+          className="toolbar-button absolute right-2 top-2 sm:right-4 sm:top-4"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div>
-          <div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">{t('cleanup.title')}</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t('cleanup.subtitle')}</p>
-          </div>
+        <div className="pr-9">
+          <h3 className="text-lg font-bold">{t('cleanup.title')}</h3>
+          <p className="text-xs text-[var(--ink-muted)]">{t('cleanup.subtitle')}</p>
         </div>
 
         {/* Suggestion 1: Empty Trash */}
-        <div className="glass-soft p-4 rounded-2xl space-y-3">
+        <div className="surface-muted p-4 rounded-2xl space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Trash2 className="w-5 h-5 text-[var(--ink-muted)]" />
@@ -126,11 +137,11 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
           </h4>
 
           {largeFiles === null ? (
-            <div className="p-4 text-center border border-dashed border-[var(--glass-divider)] rounded-2xl text-xs text-[var(--ink-muted)]">
+            <div className="p-4 text-center border border-dashed border-[var(--app-border)] rounded-2xl text-xs text-[var(--ink-muted)]">
               {t('cleanup.scanning')}
             </div>
           ) : largeFiles.length === 0 ? (
-            <div className="p-4 text-center border border-dashed border-[var(--glass-divider)] rounded-2xl text-xs text-[var(--ink-muted)]">
+            <div className="p-4 text-center border border-dashed border-[var(--app-border)] rounded-2xl text-xs text-[var(--ink-muted)]">
               {t('cleanup.noLargeFiles')}
             </div>
           ) : (
@@ -140,7 +151,7 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
                 return (
                   <div
                     key={file.id}
-                    className="glass-soft flex items-center justify-between p-3 rounded-xl text-xs transition-colors"
+                    className="surface-muted flex items-center justify-between p-3 rounded-xl text-xs transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
                       <FileText className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
@@ -163,10 +174,10 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
           )}
         </div>
 
-        <div className="pt-2 border-t flex justify-end border-glass-divider">
+        <div className="pt-2 border-t flex justify-end border-divider">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-full transition-colors"
+            className="px-5 py-2 text-sm font-semibold btn-accent rounded-lg cursor-pointer"
           >
             {t('common.close')}
           </button>

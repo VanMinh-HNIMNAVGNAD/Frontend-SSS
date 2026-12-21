@@ -8,12 +8,10 @@ import {
   areShortcutsEnabled,
 } from '../../hooks/useGlobalShortcuts';
 import useTheme from '../../hooks/useTheme';
-import LiquidGroup from '../ui/LiquidGroup';
 import { useLanguage } from '../../context/LanguageContext';
 import { userApi } from '../../services/api';
 import { STARTUP_PAGE_KEY, STARTUP_PAGES, readStartupPage } from '../../constants/routes';
 import { alertDialog } from '../../utils/dialog';
-import { setGlassFxPref, useGlassFx } from '../../utils/glassPerf';
 import {
   PRIVACY_DISCOVERABLE_KEY,
   SHARE_ROLES,
@@ -101,10 +99,8 @@ export default function SettingsModal({ isOpen, onClose }) {
 
   // General Settings State
   // Theme dùng chung toàn app — state nằm ở useTheme() nên nút toggle bên
-  // RightSideBar.jsx và 3 nút dưới đây luôn hiển thị cùng một lựa chọn
+  // Header.jsx và 3 nút dưới đây luôn hiển thị cùng một lựa chọn
   const { mode: theme, setMode: handleChangeTheme } = useTheme(); // 'light' | 'dark' | 'system'
-  // Mức hiệu ứng kính — kho ở utils/glassPerf.js (đổi là áp ngay lên <html>, như theme).
-  const glassFx = useGlassFx();
 
   // Trang khởi động — readStartupPage() đã bọc try/catch và tự lọc giá trị lạ
   // về 'my-drive', nên state không bao giờ nhận slug không có trong STARTUP_PAGES
@@ -186,27 +182,7 @@ export default function SettingsModal({ isOpen, onClose }) {
   //  ngữ không ăn vào cột này; muốn dịch thì phải sửa file hook đó.)
   const shortcutsList = SHORTCUT_HINTS;
 
-  // Modal KHÔNG unmount khi đóng (chỉ `return null` ở dưới), nên các useState ở
-  // trên chỉ chạy đúng MỘT lần cho cả vòng đời app. Phải đọc lại localStorage
-  // mỗi lần MỞ, nếu không UI sẽ hiện giá trị cũ khi cài đặt bị đổi ở nơi khác:
-  // tab khác của trình duyệt, hoặc màn hình khác cũng ghi các khoá này.
-  //
-  // Đồng bộ ngay trong lúc render thay vì trong useEffect: đây là mẫu chính
-  // thức của React cho "state cần chỉnh lại khi prop đổi". Làm trong useEffect
-  // thì lần render đầu sau khi mở vẫn vẽ ra giá trị CŨ rồi mới vẽ lại lần hai —
-  // người dùng thấy giá trị nhảy, và eslint (react-hooks/set-state-in-effect)
-  // cũng chặn vì đó là render dây chuyền.
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
-    if (isOpen) {
-      setDefaultStartupPage(readStartupPage());
-      setShortcutsEnabled(areShortcutsEnabled());
-      setDiscoverableByEmail(readDiscoverableByEmail());
-      setDefaultShareRole(readDefaultShareRole());
-    }
-  }
-
+  // LazyPanel dựng lại khi mở, các hàm khởi tạo phía trên luôn đọc cài đặt mới nhất.
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -225,36 +201,35 @@ export default function SettingsModal({ isOpen, onClose }) {
 
   // Ô <select> còn lại (Trang khởi động — nhiều lựa chọn, vẫn là menu thả)
   const selectClass =
-    'glass-select w-full rounded-xl px-3 py-2 text-xs text-[var(--ink)] focus:ring-2 focus:ring-[var(--accent-soft)] outline-none transition-colors cursor-pointer';
+    'form-select w-full rounded-xl px-3 py-2 text-xs text-[var(--ink)] focus:ring-2 focus:ring-[var(--accent-soft)] outline-none transition-colors cursor-pointer';
 
-  // Dùng lại cho 2 công tắc (phím tắt + hiển thị thông tin cá nhân). Núm là giọt nước dãn ra khi
-  // chạy sang (`liquid-switch`, styles/liquid-glass.css) — vị trí núm theo `aria-checked`.
   const switchClass = (on) =>
-    `liquid-switch inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#2a2a2e] ${
-      on ? 'bg-[var(--accent)]' : 'bg-black/15 dark:bg-white/20'
+    `switch-track inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#2a2a2e] ${
+      on ? 'bg-[var(--primary)]' : 'bg-[var(--switch-off)]'
     }`;
 
-  const switchKnobClass = 'liquid-switch-knob';
+  const switchKnobClass = 'switch-thumb';
 
-  // Khay phân đoạn có giọt kính (06/11/2026): thay cho các <select> chỉ có 2–3 lựa chọn — ngôn ngữ,
-  // quyền chia sẻ mặc định, hiệu ứng kính. Một lựa chọn nhìn thấy hết thì không cần một menu thả.
-  const segmentTrayClass = 'flex gap-1 p-1 rounded-2xl glass-soft';
+  const segmentTrayClass = 'flex gap-1 p-1 rounded-2xl surface-muted';
   const segmentClass = (on) =>
-    `flex-1 min-w-0 px-2 py-2 rounded-xl text-xs text-center truncate transition-colors cursor-pointer ${
+    `choice flex-1 min-w-0 px-2 py-2 rounded-lg text-xs text-center truncate transition-colors cursor-pointer ${
       on ? 'text-[var(--ink)] font-semibold' : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
     }`;
 
   return (
     <div
-      className="fixed inset-0 glass-overlay flex items-center justify-center z-50 p-4 duration-200 animate-fade-in"
+      className="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4 duration-200 animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="glass-strong relative rounded-[28px] w-full max-w-[614px] overflow-hidden flex flex-col max-h-[88vh] text-left animate-glass-in"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('settings.title')}
+        className="popup-surface relative rounded-2xl w-full max-w-[614px] overflow-hidden flex flex-col max-h-[88vh] text-left animate-fade-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-glass-divider">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-divider">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[var(--chip-fill)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
               <Settings className="w-4.5 h-4.5" />
@@ -265,6 +240,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           </div>
           <button
             onClick={onClose}
+            aria-label={t('common.close')}
             className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-full transition-colors"
           >
             <X className="w-4.5 h-4.5" />
@@ -272,33 +248,30 @@ export default function SettingsModal({ isOpen, onClose }) {
         </div>
 
         {/* Body Container */}
-        <div className="flex flex-1 overflow-hidden">
-          {/* Sidebar Left Tabs — viên kính "đang chọn" trượt giữa các tab (LiquidGroup). */}
-          <LiquidGroup
-            activeKey={activeTab}
-            className="w-44 border-r p-2.5 flex flex-col gap-1 shrink-0 border-glass-divider"
+        <div className="flex flex-col sm:flex-row flex-1 min-h-0 overflow-hidden">
+          <div
+            className="sm:w-44 border-b sm:border-b-0 sm:border-r p-2 grid grid-cols-3 sm:flex sm:flex-col gap-1 shrink-0 border-divider"
           >
             {TABS.map(({ id, Icon, labelKey }) => (
               <button
                 key={id}
                 type="button"
-                data-liquid-key={id}
                 onClick={() => setActiveTab(id)}
                 aria-pressed={activeTab === id}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left transition-colors cursor-pointer ${
+                className={`choice flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2.5 px-1 sm:px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === id
                     ? 'text-[var(--ink)]'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{t(labelKey)}</span>
+                <span>{t(labelKey)}</span>
               </button>
             ))}
-          </LiquidGroup>
+          </div>
 
           {/* Right Main Content */}
-          <div className="flex-1 p-4 sm:p-5 overflow-y-auto">
+          <div className="flex-1 min-w-0 p-4 sm:p-5 overflow-y-auto">
             {/* CÀI ĐẶT CHUNG */}
             {activeTab === 'general' && (
               <div className="space-y-4">
@@ -307,19 +280,17 @@ export default function SettingsModal({ isOpen, onClose }) {
                   <h3 className="text-[11px] font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-2">
                     {t('settings.theme.heading')}
                   </h3>
-                  {/* Khay phân đoạn: giọt kính "đang chọn" nhảy giữa ba lựa chọn (LiquidGroup). */}
-                  <LiquidGroup activeKey={theme} className="grid grid-cols-3 gap-1 p-1 rounded-2xl glass-soft">
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl surface-muted">
                     {THEME_OPTIONS.map(({ value, Icon, titleKey, labelKey }) => (
                       <button
                         key={value}
                         type="button"
-                        data-liquid-key={value}
                         // setMode() của useTheme lo hết: ghi khoá driveR_settings_theme,
                         // quy đổi 'system' và bật/tắt class `dark` trên <html>
                         onClick={() => handleChangeTheme(value)}
                         title={t(titleKey)}
                         aria-pressed={theme === value}
-                        className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-xl gap-1 transition-colors cursor-pointer ${
+                        className={`choice flex flex-col items-center justify-center py-2.5 px-1.5 rounded-xl gap-1 transition-colors cursor-pointer ${
                           theme === value
                             ? 'text-[var(--ink)] font-semibold'
                             : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
@@ -329,49 +300,15 @@ export default function SettingsModal({ isOpen, onClose }) {
                         <span className="text-[11px] leading-none">{t(labelKey)}</span>
                       </button>
                     ))}
-                  </LiquidGroup>
-                </div>
-
-                {/* Hiệu ứng kính (06/11/2026): Tự động / Đầy đủ / Tiết kiệm — utils/glassPerf.js. */}
-                <div className="pt-2 border-t border-glass-divider">
-                  <div className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5" id="glass-fx-label">
-                    {t('settings.glassFx.label')}
                   </div>
-                  <LiquidGroup
-                    activeKey={glassFx.pref}
-                    className={segmentTrayClass}
-                    role="group"
-                    aria-labelledby="glass-fx-label"
-                  >
-                    {['auto', 'full', 'lite'].map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        data-liquid-key={mode}
-                        onClick={() => setGlassFxPref(mode)}
-                        aria-pressed={glassFx.pref === mode}
-                        className={segmentClass(glassFx.pref === mode)}
-                      >
-                        {t(`settings.glassFx.${mode}`)}
-                      </button>
-                    ))}
-                  </LiquidGroup>
-                  <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed px-0.5">
-                    {glassFx.pref === 'auto'
-                      ? glassFx.lite
-                        ? t('settings.glassFx.autoLite', { reason: t(`settings.glassFx.reason.${glassFx.reason}`) })
-                        : t('settings.glassFx.autoFull')
-                      : t(`settings.glassFx.hint.${glassFx.pref}`)}
-                  </p>
                 </div>
 
-                {/* 2. Ngôn ngữ — khay hai lựa chọn có giọt kính (cũ: <select>). */}
-                <div className="pt-2 border-t border-glass-divider">
+                {/* 2. Ngôn ngữ */}
+                <div className="pt-2 border-t border-divider">
                   <div className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5" id="language-label">
                     {t('settings.language.label')}
                   </div>
-                  <LiquidGroup
-                    activeKey={language}
+                  <div
                     className={segmentTrayClass}
                     role="group"
                     aria-labelledby="language-label"
@@ -380,7 +317,6 @@ export default function SettingsModal({ isOpen, onClose }) {
                       <button
                         key={code}
                         type="button"
-                        data-liquid-key={code}
                         // changeLanguage() của LanguageContext tự lưu localStorage và tự
                         // cập nhật <html lang> — không tự ghi khoá ngôn ngữ ở đây nữa
                         onClick={() => changeLanguage(code)}
@@ -390,11 +326,11 @@ export default function SettingsModal({ isOpen, onClose }) {
                         {t(`settings.language.${code}`)}
                       </button>
                     ))}
-                  </LiquidGroup>
+                  </div>
                 </div>
 
                 {/* 3. Trang khởi động */}
-                <div className="pt-2 border-t border-glass-divider">
+                <div className="pt-2 border-t border-divider">
                   <label
                     htmlFor="startup-page-select"
                     className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5"
@@ -427,7 +363,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                 </h3>
 
                 {/* 1. Hiển thị thông tin cá nhân */}
-                <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50/60 dark:bg-white/5">
+                <div className="flex items-center justify-between p-3 surface-muted rounded-xl">
                   <div className="pr-3">
                     <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">
                       {t('settings.privacy.discoverable.title')}
@@ -460,10 +396,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                   >
                     {t('settings.privacy.shareRole.label')}
                   </div>
-                  {/* Khay phân đoạn có giọt kính (cũ: <select>). Render từ chính SHARE_ROLES:
-                      value luôn khớp danh sách mà readDefaultShareRole() dùng để lọc. */}
-                  <LiquidGroup
-                    activeKey={defaultShareRole}
+                  <div
                     className={segmentTrayClass}
                     role="group"
                     aria-labelledby="share-role-label"
@@ -472,7 +405,6 @@ export default function SettingsModal({ isOpen, onClose }) {
                       <button
                         key={role}
                         type="button"
-                        data-liquid-key={role}
                         onClick={() => handleChangeShareRole(role)}
                         aria-pressed={defaultShareRole === role}
                         className={segmentClass(defaultShareRole === role)}
@@ -480,7 +412,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                         {t(SHARE_ROLE_LABEL_KEYS[role] ?? role)}
                       </button>
                     ))}
-                  </LiquidGroup>
+                  </div>
                   <p className="mt-1.5 text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed px-0.5">
                     {t('settings.privacy.shareRole.hint')}
                   </p>
@@ -492,7 +424,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                     còn thuộc diện này nữa — nó đã lưu DB, nên câu chữ của
                     'settings.privacy.localOnly' chỉ nói về ô chọn quyền. Gỡ đi khi
                     quyền mặc định cũng được đồng bộ (xem constants/privacy.js). */}
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed px-0.5 pt-1 border-t border-glass-divider">
+                <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed px-0.5 pt-1 border-t border-divider">
                   {t('settings.privacy.localOnly')}
                 </p>
               </div>
@@ -501,7 +433,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             {/* PHÍM TẮT */}
             {activeTab === 'shortcuts' && (
               <div className="space-y-3.5">
-                <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50/60 dark:bg-white/5">
+                <div className="flex items-center justify-between p-3 surface-muted rounded-xl">
                   <div className="pr-3">
                     <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">
                       {t('settings.shortcuts.enable.title')}
@@ -567,10 +499,10 @@ export default function SettingsModal({ isOpen, onClose }) {
         </div>
 
         {/* Footer — mọi lựa chọn đã được lưu ngay lúc bấm, nút này chỉ để đóng */}
-        <div className="flex justify-end px-5 py-3 border-t bg-gray-50/80 dark:bg-white/5 border-glass-divider">
+        <div className="flex justify-end px-5 py-3 border-t bg-[var(--panel)] border-divider">
           <button
             onClick={onClose}
-            className="px-5 py-1.5 text-xs font-semibold btn-accent hover:brightness-105 rounded-xl transition-all shadow-xs"
+            className="px-5 py-2 text-sm font-semibold btn-accent rounded-lg transition-colors cursor-pointer"
           >
             {t('settings.saveAndClose')}
           </button>

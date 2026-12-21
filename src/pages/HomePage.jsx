@@ -42,7 +42,7 @@ import ViewModeToggle from '../components/common/ViewModeToggle';
 function SectionHeader({ icon: Icon, title, meta, onViewAll }) {
     const { t } = useLanguage();
     return (
-        <div className="flex items-center justify-between gap-3 pb-1.5 border-b border-glass-divider">
+        <div className="flex items-center justify-between gap-3 pb-1.5 border-b border-divider">
             {/* Điện thoại: tên mục trên một dòng, chữ phụ xuống dòng dưới (đủ chỗ, không bị cắt).
                 Trước đây cả ba (icon, tên, chữ phụ) ép chung một hàng với "Xem tất cả": tên xuống
                 dòng, chữ phụ cụt "(6 mục hay mở nh…" và đè sát nút bên phải. */}
@@ -82,20 +82,20 @@ const SectionTable = ({ itemList, emptyMessage, onItemOpen, onToggleStar, onCont
     }
 
     return (
-        <div className="w-full divide-y divide-[var(--glass-divider)] text-sm">
+        <div className="w-full divide-y divide-[var(--app-border)] text-sm">
             {itemList.map((item) => (
                 <div
                     key={item.id}
                     onDoubleClick={() => onItemOpen && onItemOpen(item, itemList)}
                     onContextMenu={(e) => onContextMenu && onContextMenu(e, item)}
                     title={t('home.doubleClickToOpen')}
-                    className="flex items-center justify-between py-2 px-2.5 row-hover transition-colors cursor-pointer rounded-xl select-none"
+                    className="flex items-center justify-between py-2 px-2.5 row-hover transition-colors cursor-pointer select-none"
                 >
                     {/* Name & mini thumbnail (ảnh / video / trang đầu PDF, còn lại là icon) */}
                     <div className="flex items-center gap-3 flex-1 min-w-0 pr-4">
                         <FileThumbnail
                             file={item}
-                            className="w-8 h-8 rounded-lg glass-soft"
+                            className="w-8 h-8 rounded-lg surface-muted"
                             fallback={safeFileIcon(item)}
                         />
                         <span className="font-medium text-[var(--ink)] truncate">
@@ -159,13 +159,13 @@ const SectionGrid = ({ itemList, emptyMessage, onItemOpen, onToggleStar, onConte
                     onDoubleClick={() => onItemOpen && onItemOpen(item, itemList)}
                     onContextMenu={(e) => onContextMenu && onContextMenu(e, item)}
                     title={t('home.doubleClickToOpen')}
-                    className="glass-soft rounded-[18px] p-2 hover:shadow-md transition-all cursor-pointer flex flex-col group h-44 select-none"
+                    className="surface-muted rounded-xl p-2 hover:bg-[var(--row-hover)] transition-colors cursor-pointer flex flex-col group h-44 select-none"
                 >
                     {/* Hàng đầu: icon loại tệp và tên tệp nâng cao, nút sao đã bỏ vì có trong context menu */}
                     <div className="flex items-center justify-between gap-1 mb-1 h-4.5">
                         <div className="flex items-center gap-1.5 min-w-0">
                             {safeFileIcon(item)}
-                            <p className="text-[11px] font-semibold text-[var(--ink)] truncate" title={item.name}>
+                            <p className="text-xs font-semibold text-[var(--ink)] truncate" title={item.name}>
                                 {item.name}
                             </p>
                         </div>
@@ -186,8 +186,8 @@ const SectionGrid = ({ itemList, emptyMessage, onItemOpen, onToggleStar, onConte
                     {/* Mini thumbnail: ảnh / video / trang đầu PDF; loại khác về icon mờ — phóng to tối đa */}
                     <FileThumbnail
                         file={item}
-                        className="flex-1 w-full rounded-xl bg-white/45 dark:bg-white/[0.04] border border-[var(--glass-divider)] my-1 transition-colors"
-                        fallback={<div className="opacity-30 scale-[1.75]">{safeFileIcon(item)}</div>}
+                        className="flex-1 w-full rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] my-1 transition-colors"
+                        fallback={<div className="scale-[1.75]">{safeFileIcon(item)}</div>}
                     />
 
                     <div className="h-3.5 mt-0.5 leading-none">
@@ -432,7 +432,7 @@ export default function HomePage() {
         // `isRefreshing`: đang đồng bộ lại nhưng nội dung cũ vẫn đúng chỗ này —
         // làm mờ thay vì thay bằng skeleton (xem `scopeKey` trong FileContext).
         <div
-            className={`flex flex-col h-full space-y-7 overflow-y-auto pr-1 pb-20 lg:pb-0 transition-opacity duration-150 ${
+            className={`flex flex-col h-full space-y-7 overflow-y-auto pr-1 transition-opacity duration-150 ${
                 isRefreshing ? 'opacity-50 pointer-events-none' : ''
             }`}
             aria-busy={isRefreshing}
@@ -452,7 +452,7 @@ export default function HomePage() {
                             <button
                                 onClick={handleRestoreDismissed}
                                 title={t('home.restoreDismissed.hint')}
-                                className="glass-soft flex items-center gap-1.5 text-xs font-medium text-[var(--ink)] h-8 px-3 rounded-full transition-colors cursor-pointer"
+                                className="surface-muted flex items-center gap-1.5 text-xs font-medium text-[var(--ink)] h-8 px-3 rounded-full transition-colors cursor-pointer"
                             >
                                 <EyeOff weight="bold" className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                                 {t('home.restoreDismissed', { count: dismissed.size })}

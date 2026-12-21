@@ -111,7 +111,7 @@ export default function BackupsPage() {
             </Notice>
 
             {/* Hạn mức sao lưu — tách khỏi dung lượng Drive ở sidebar */}
-            <div className="glass-soft rounded-2xl px-4 py-3 mb-3">
+            <div className="surface-muted rounded-2xl px-4 py-3 mb-3">
                 <div className="flex items-baseline justify-between gap-3 text-xs">
                     <span className="font-semibold text-[var(--ink)]">{t('backups.usage.title')}</span>
                     <span className="text-[var(--ink-muted)] tabular-nums">
@@ -208,7 +208,7 @@ function RowButton({ label, icon: Icon, onClick, loading, disabled, danger = fal
             aria-label={label}
             onClick={onClick}
             disabled={disabled}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 hover:bg-[var(--glass-active)] ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 hover:bg-[var(--row-selected)] ${
                 danger ? 'text-[var(--tone-danger)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
         >

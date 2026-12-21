@@ -75,7 +75,7 @@ export default function TagsPage() {
                         onClick={tagsCtx.openManager}
                         title={t('tags.menu.manage')}
                         aria-label={t('tags.menu.manage')}
-                        className="glass-soft flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold text-[var(--ink)] cursor-pointer"
+                        className="surface-muted flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold text-[var(--ink)] cursor-pointer"
                     >
                         <Settings2 weight="bold" className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                         <span className="hidden sm:inline">{t('tags.menu.manage')}</span>
@@ -92,7 +92,7 @@ export default function TagsPage() {
             ) : isEmptyTag ? (
                 <div className="flex-1 overflow-y-auto flex items-center justify-center px-4 py-8">
                     <div className="w-full max-w-md text-center">
-                        <span className="glass-soft relative mx-auto mb-3 w-14 h-14 rounded-2xl flex items-center justify-center">
+                        <span className="surface-muted relative mx-auto mb-3 w-14 h-14 rounded-2xl flex items-center justify-center">
                             <Tag className="w-7 h-7 text-[var(--ink-muted)]" />
                             <span
                                 aria-hidden="true"
@@ -116,7 +116,7 @@ export default function TagsPage() {
                             <button
                                 type="button"
                                 onClick={() => navigate('/app/my-drive')}
-                                className="glass-soft px-4 py-2 rounded-full text-sm font-medium text-[var(--ink)] cursor-pointer"
+                                className="surface-muted px-4 py-2 rounded-full text-sm font-medium text-[var(--ink)] cursor-pointer"
                             >
                                 {t('tags.page.openMyDrive')}
                             </button>

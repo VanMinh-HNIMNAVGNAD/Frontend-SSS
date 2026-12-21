@@ -263,9 +263,9 @@ export default function AvatarCropModal({ file, busy = false, onCancel, onConfir
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <div className="absolute inset-0 glass-overlay animate-fade-in" onClick={() => !busy && onCancel?.()} />
+      <div className="absolute inset-0 modal-overlay animate-fade-in" onClick={() => !busy && onCancel?.()} />
       <div
-        className="glass-strong relative rounded-[28px] w-full max-w-sm overflow-hidden p-5 space-y-4 animate-glass-in text-left"
+        className="popup-surface relative rounded-[28px] w-full max-w-sm overflow-hidden p-5 space-y-4 animate-fade-in text-left"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

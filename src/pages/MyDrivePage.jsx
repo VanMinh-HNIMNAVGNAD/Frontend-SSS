@@ -88,10 +88,9 @@ export default function MyDrivePage() {
       className="flex flex-col h-full relative"
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* Kéo thả: tấm kính phủ lên vùng danh sách, viền đứt nét màu mực — không còn mảng xanh nhấp nháy */}
       {isDragging && (
-        <div className="absolute inset-0 z-40 rounded-3xl glass-overlay border-2 border-dashed border-[var(--ink-subtle)] flex flex-col items-center justify-center p-6 text-center pointer-events-none animate-fade-in">
-          <div className="glass-strong relative w-16 h-16 rounded-full flex items-center justify-center mb-4 text-[var(--ink)]">
+        <div className="absolute inset-0 z-40 rounded-xl bg-[var(--row-selected)] border-2 border-dashed border-[var(--accent)] flex flex-col items-center justify-center p-6 text-center pointer-events-none animate-fade-in">
+          <div className="popup-surface relative w-16 h-16 rounded-full flex items-center justify-center mb-4 text-[var(--ink)]">
             <UploadCloud className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-semibold text-[var(--ink)]">{t('myDrive.drop.title')}</h3>
@@ -101,15 +100,15 @@ export default function MyDrivePage() {
 
       {/* Đang đọc cây thư mục vừa thả — với thư mục lớn bước này mất vài giây */}
       {isReadingDrop && (
-        <div className="glass-strong glass-plain absolute top-3 right-3 z-40 flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--ink)]">
+        <div className="popup-surface absolute top-3 right-3 z-40 flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--ink)]">
           <Loader2 weight="bold" className="w-3.5 h-3.5 animate-spin text-[var(--ink-muted)]" />
           <span>{t('myDrive.drop.reading')}</span>
         </div>
       )}
 
       {/* Bỏ chặng gốc (`id: null`) mà backend luôn trả về: `Breadcrumb` tự vẽ nút gốc
-          "cloudSSS của tôi" rồi, truyền nguyên thì gốc hiện HAI lần ("cloudSSS của tôi ›
-          cloudSSS của tôi › …") — cùng cách SharedWithMePage vẫn làm (##77). */}
+          "Tệp của tôi" rồi, truyền nguyên thì gốc hiện HAI lần ("Tệp của tôi ›
+          Tệp của tôi › …") — cùng cách SharedWithMePage vẫn làm (##77). */}
       <PageHeader
         title={
           <Breadcrumb
@@ -122,7 +121,7 @@ export default function MyDrivePage() {
           <button
             disabled={isPasting}
             onClick={() => pasteItems()}
-            className="glass-soft flex items-center gap-1.5 h-8 px-3 text-[var(--ink)] disabled:opacity-50 disabled:cursor-not-allowed rounded-full text-xs font-semibold transition-colors cursor-pointer"
+            className="surface-muted flex items-center gap-1.5 h-8 px-3 text-[var(--ink)] disabled:opacity-50 disabled:cursor-not-allowed rounded-full text-xs font-semibold transition-colors cursor-pointer"
             title={t('myDrive.pasteTitle', { count: clipboard.items.length })}
           >
             {isPasting ? (

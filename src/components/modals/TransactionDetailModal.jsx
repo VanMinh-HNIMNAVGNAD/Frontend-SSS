@@ -147,12 +147,12 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
 
   return (
     <div
-      className="fixed inset-0 glass-overlay z-[110] flex items-center justify-center p-4 duration-200 animate-fade-in"
+      className="fixed inset-0 modal-overlay z-[110] flex items-center justify-center p-4 duration-200 animate-fade-in"
       onClick={handleBackdropClick}
       role="presentation"
     >
       <div
-        className="glass-strong rounded-[28px] max-w-md w-full p-7 relative border animate-glass-in"
+        className="popup-surface rounded-[28px] max-w-md w-full p-7 relative border animate-fade-in"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -236,7 +236,7 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
                   <button
                     onClick={() => setConfirmingCancel(false)}
                     disabled={isCancelling}
-                    className="glass-soft flex-1 py-2.5 rounded-xl border text-gray-700 dark:text-gray-300 font-bold text-[14px] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="surface-muted flex-1 py-2.5 rounded-xl border text-gray-700 dark:text-gray-300 font-bold text-[14px] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {t('tx.detail.keep')}
                   </button>
@@ -258,7 +258,7 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
             ) : (
               <button
                 onClick={() => setConfirmingCancel(true)}
-                className="glass-soft w-full py-3 rounded-full text-[var(--tone-danger)] font-semibold text-[14px] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="surface-muted w-full py-3 rounded-full text-[var(--tone-danger)] font-semibold text-[14px] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Ban className="w-4 h-4" /> {t('tx.cancelInvoice')}
               </button>
@@ -269,7 +269,7 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
         {!isOpen && (
           <button
             onClick={onClose}
-            className="glass-soft w-full py-3 rounded-xl border text-gray-700 dark:text-gray-300 font-bold text-[14px] transition-all cursor-pointer"
+            className="surface-muted w-full py-3 rounded-xl border text-gray-700 dark:text-gray-300 font-bold text-[14px] transition-all cursor-pointer"
           >
             {t('common.close')}
           </button>

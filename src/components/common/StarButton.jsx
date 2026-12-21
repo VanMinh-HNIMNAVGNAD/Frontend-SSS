@@ -42,8 +42,6 @@ function StarButton({
     const { t } = useLanguage();
     const s = SIZES[size] || SIZES.md;
 
-    // Bấm gắn sao: ngôi sao bật lên và xoay một cánh (utils/motion.js → popStar). Chỉ chuyển tiếp
-    // MÀU bằng CSS — một `transition` trên transform sẽ kéo trễ từng khung hình của anime.js.
     const iconRef = useRef(null);
     const icon = (
         <Star ref={iconRef} weight={isStarred ? 'fill' : 'regular'} className={`${s.icon} transition-colors duration-200`} />
@@ -80,7 +78,7 @@ function StarButton({
             className={`inline-flex items-center justify-center ${s.pad} rounded-full transition-colors active:scale-90 cursor-pointer ${
                 isStarred
                     ? 'text-[var(--ink)]'
-                    : 'text-[var(--ink-subtle)] opacity-70 hover:opacity-100 hover:text-[var(--ink)]'
+                    : 'text-[var(--ink-subtle)] hover:text-[var(--ink)]'
             } ${className}`}
         >
             {icon}

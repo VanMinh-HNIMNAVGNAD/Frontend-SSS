@@ -1,53 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
-/* Viền sáng của kính + giọt kính đang chọn (Liquid Glass) — xem đầu file đó. */
-@import "./styles/liquid-glass.css";
-/* Viền ảnh đại diện (FramedAvatar). */
 @import "./styles/avatar-frames.css";
 
 @theme {
-  /* Phông kiểu Apple (08/12/2026): `-apple-system` / `SF Pro` là phông hệ thống của macOS/iOS — Apple không
-     cho tự host SF Pro trên web nên chỉ máy Apple mới hiện nó; máy khác rơi về Plus Jakarta Sans như cũ
-     rồi mới tới phông hệ thống. */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
-  /* Đường cong chuyển động của iOS: "sheet" (hộp thoại/toast trượt vào — nhanh rồi lặng dần, không
-     nảy quá đà) và "standard" (đổi trạng thái thường). */
-  --ease-ios-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-ios: cubic-bezier(0.25, 0.1, 0.25, 1);
-
-  /* Liquid glass (22/10/2026): thang `gray` và `slate` mặc định của Tailwind v4 ÁNH XANH (gray-800 =
-     oklch(27.8% 0.033 256.8), slate còn xanh hơn) — ở bản Tối, mọi `dark:bg-gray-800/900` ra màu
-     xám-navy mà chủ hệ thống muốn bỏ. Ghi đè cả hai thang bằng giá trị của `zinc` (xám trung tính,
-     chỉ hơi lạnh như xám hệ thống của Apple): sửa một chỗ, đúng cho hàng trăm class trong app. */
-  --color-gray-50: oklch(98.5% 0 0);
-  --color-gray-100: oklch(96.7% 0.001 286.375);
-  --color-gray-200: oklch(92% 0.004 286.32);
-  --color-gray-300: oklch(87.1% 0.006 286.286);
-  --color-gray-400: oklch(70.5% 0.015 286.067);
-  --color-gray-500: oklch(55.2% 0.016 285.938);
-  --color-gray-600: oklch(44.2% 0.017 285.786);
-  --color-gray-700: oklch(37% 0.013 285.805);
-  --color-gray-800: oklch(27.4% 0.006 286.033);
-  --color-gray-900: oklch(21% 0.006 285.885);
-  --color-gray-950: oklch(14.1% 0.005 285.823);
-  --color-slate-50: oklch(98.5% 0 0);
-  --color-slate-100: oklch(96.7% 0.001 286.375);
-  --color-slate-200: oklch(92% 0.004 286.32);
-  --color-slate-300: oklch(87.1% 0.006 286.286);
-  --color-slate-400: oklch(70.5% 0.015 286.067);
-  --color-slate-500: oklch(55.2% 0.016 285.938);
-  --color-slate-600: oklch(44.2% 0.017 285.786);
-  --color-slate-700: oklch(37% 0.013 285.805);
-  --color-slate-800: oklch(27.4% 0.006 286.033);
-  --color-slate-900: oklch(21% 0.006 285.885);
-  --color-slate-950: oklch(14.1% 0.005 285.823);
-}
-
-body {
-  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-  /* Chữ mảnh, sắc như trên macOS/iOS (chỉ có tác dụng trên máy Apple). */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Bật dark mode theo class `.dark` trên <html> (Tailwind v4 mặc định chỉ theo
@@ -55,11 +10,8 @@ body {
    ghi, là nơi duy nhất quản lý lựa chọn Sáng/Tối/Hệ thống */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Màn THẤP (laptop 1366×768 hay 1280×720 ở zoom 100% chỉ còn ~560–640px chiều cao
-   sau khi trừ thanh tác vụ và khung trình duyệt). Sidebar dùng biến thể này để thu
-   mật độ dọc, nhờ vậy cả menu lẫn khối bộ nhớ nằm gọn không phải cuộn; màn cao hơn
-   vẫn giữ nguyên khoảng thoáng cũ. */
-@custom-variant short (@media (max-height: 780px));
+/* Giữ chỗ cho khối dung lượng trên laptop, danh sách nhãn dài vẫn cuộn riêng. */
+@custom-variant short (@media (max-height: 829px));
 
 /* Chế độ Lưới trên màn hẹp / màn cảm ứng (FileGridView, FolderCard, FileCard, lưới Trang chủ).
    Ngưỡng cũ (thẻ thư mục ≥240px, thẻ tệp ≥210px) chỉ hợp với máy tính: điện thoại còn ~340px
@@ -83,795 +35,257 @@ body {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   LIQUID GLASS (22/10/2026) — mọi bề mặt là kính mờ trên một nền ambient xám/trắng.
 
-   Kiểu "kính" ở đây chỉ là LÀM MỜ + trong suốt + viền sáng (không khúc xạ ánh sáng như
-   Liquid Glass của Apple). Không còn mảng nền xanh navy nào: lớp phủ modal, khung xem
-   trước, thanh chọn nhiều… đều là kính trắng (Sáng) hoặc kính graphite xám (Tối).
-
-   Ba lớp, từ dưới lên:
-     1. `--app-ambient`  — nền của <body>: dải sáng mềm trung tính, thứ cho kính "có gì để
-                           làm mờ". Tô ở <body> (canvas) nên luôn nằm dưới mọi thứ.
-     2. bề mặt kính      — `glass`, `glass-strong`, `glass-soft`… (@utility bên dưới), đọc
-                           token `--glass-*` nên không cần biến thể `dark:`.
-     3. lớp phủ          — `glass-overlay`: nền mờ của modal, thay cho `bg-slate-950/70`.
-
-   BẪY BẮT BUỘC NHỚ: `backdrop-filter` biến phần tử thành CONTAINING BLOCK cho con cháu
-   `position: fixed` (và tạo stacking context). Đặt nó lên Header/Sidebar/<main> là mọi
-   modal `fixed inset-0` nằm trong chúng bị nhốt vào khung đó. Vì vậy:
-     • khung lớn (sidebar, header, vùng nội dung) dùng `glass` — KHÔNG blur: phía sau
-       chúng chỉ có nền ambient vốn đã mềm, blur không đổi được gì mà chỉ tốn GPU;
-     • phần tử NỔI (menu, popover, modal, ngăn kéo, toast) dùng `glass-strong`: blur đặt ở
-       `::before` của nó nên con `fixed` bên trong vẫn neo theo màn hình (xem utility).
-   Thẻ tệp/hàng danh sách cũng không blur: hàng trăm lớp backdrop-filter là giật khi cuộn.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Bản Sáng dễ nhìn (27/10/2026) — người dùng báo "liquid glass rất khó nhìn khi ở chế độ sáng".
-   Đo trên bản cũ (12 màn, 845 đoạn chữ): 93 đoạn dưới chuẩn tương phản AA (`--ink-subtle` chỉ
-   ~3:1, `gray-400` ~2,5:1) — sau bản này còn 16, thấp nhất 4,0:1. Và mọi trạng thái "đang chọn" là
-   kính TRẮNG trên kính trắng — mục thanh bên, tab, chip chỉ còn một vệt bóng mờ. Sửa ở token, không
-   sửa từng component:
-     • nền ambient xám hơn một bậc + kính khung lớn đục hơn → tấm kính tách hẳn khỏi nền;
-     • đường viền tóc / vạch chia đậm hơn → ô lọc, nút viên, hàng danh sách có mép thấy được;
-     • chữ phụ đậm hơn (`--ink-muted`, `--ink-subtle`, `gray-400` ở khối bên dưới);
-     • "đang chọn" ở bản Sáng là kính XÁM (đậm hơn nền) chứ không phải kính trắng (sáng hơn nền
-       nhưng nền đã gần trắng) — giống thanh bên / thanh tab Liquid Glass của Apple ở giao diện
-       sáng. Bản Tối giữ nguyên: ở đó kính sáng hơn nền là đủ tương phản. */
+/* Bảng màu theo vai trò. Các phần tử nổi dùng nền đặc, riêng lớp phủ
+   phía sau hộp thoại cho thấy phần giao diện đang tạm khóa. */
 :root {
   color-scheme: light;
-  --app-bg: #f0f4f9;
-  --app-surface: rgba(255, 255, 255, 0.78);
-  --app-sidebar: rgba(255, 255, 255, 0.5);
-  --app-border: rgba(15, 23, 42, 0.09);
-  --app-ink: #1c1f26;
-  --app-muted: #646b78;
-
-  /* Nền trang PHẲNG một màu kiểu Google Drive (20/11/2026 — "background đừng màu mè phản chiếu ở 2
-     góc nữa"): bỏ hết quầng sáng / quầng pastel ở các góc. Header và thanh bên đứng thẳng trên nền
-     này, vùng nội dung chính là tấm trắng đặc (`.shell-main`) — tương phản đến từ hai mặt phẳng
-     khác màu chứ không từ kính mờ hay ánh sáng. */
-  --app-ambient: none;
-  --shell-main: #ffffff;
-  /* Nút "Mới", ô tìm kiếm: tách khỏi nền như Drive — nút trắng nổi, ô tìm kiếm xám đậm hơn nền. */
-  --shell-raised: #ffffff;
-  --shell-raised-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 1px 4px 1px rgba(15, 23, 42, 0.06);
-  --shell-search: #e3e8ef;
-  --shell-search-hover: #dbe1ea;
-  --shell-drawer: #f0f4f9;
-
-  /* Kính: lớp phủ trắng trong suốt + viền sáng + bóng mềm nhiều lớp. */
-  --glass-fill: rgba(255, 255, 255, 0.64);
-  --glass-fill-strong: rgba(255, 255, 255, 0.8);
-  --glass-fill-soft: rgba(255, 255, 255, 0.46);
-  --glass-fill-hover: rgba(255, 255, 255, 0.72);
-  --glass-tint: rgba(255, 255, 255, 0.35);
-  --glass-rim: rgba(255, 255, 255, 0.78);
-  --glass-hairline: rgba(15, 23, 42, 0.1);
-  --glass-divider: rgba(15, 23, 42, 0.1);
-  /* Vát cạnh: sáng ở mép trên, hắt nhẹ ở mép dưới — như cạnh một tấm kính dày. */
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
-  /* Bóng ba lớp (sát chân / tầm trung / xa) đậm hơn bản 27/10 một chút — tấm kính tách khỏi nền
-     như đang lơ lửng chứ không dán phẳng lên nền (20/11/2026). */
-  --glass-shadow:
-    0 1px 1px rgba(15, 23, 42, 0.04),
-    0 10px 26px -12px rgba(15, 23, 42, 0.16),
-    0 32px 60px -30px rgba(15, 23, 42, 0.22);
-  --glass-shadow-pop:
-    0 1px 2px rgba(15, 23, 42, 0.05),
-    0 18px 40px -12px rgba(15, 23, 42, 0.22),
-    0 40px 80px -32px rgba(15, 23, 42, 0.28);
-  --glass-blur: 22px;
-  --glass-saturate: 170%;
-  /* Lớp phủ modal: kính trắng mờ thay cho tấm phủ navy. */
-  --glass-overlay: rgba(232, 234, 238, 0.42);
-  /* Mục đang chọn (chip, mục menu, thẻ "hiện tại"…): bản Sáng là kính XÁM, đậm hơn nền xung quanh
-     (kính trắng trên kính trắng không đọc ra được). Bóng đổ của viên chỉ dùng ở bản Tối. */
-  --glass-active: rgba(15, 23, 42, 0.075);
-  --glass-active-shadow: 0 0 0 transparent;
-  /* Kính sáng nhất (trắng gần đặc) — thanh chọn nhiều ở header. */
-  --glass-bright: rgba(255, 255, 255, 0.9);
-  --glass-input: rgba(255, 255, 255, 0.6);
-  --scrollbar-thumb: rgba(15, 23, 42, 0.18);
-  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
-
-  /* Đơn sắc (26/10/2026): giao diện chỉ còn MỘT màu nhấn (xanh hệ thống — nút chính, liên kết,
-     viền focus) và hai sắc báo trạng thái THẬT (lỗi / cảnh báo), đều đã dịu bớt. Icon, badge, tiêu
-     đề trang… dùng mực/xám bên dưới chứ không tự chọn một màu cầu vồng riêng. */
-  --ink: #1c1f26;
-  /* ~8:1 và ~4,8:1 trên kính trắng (cũ #5d6370 / #8b909a: ~6:1 / ~3:1). */
-  --ink-muted: #4f5561;
-  --ink-subtle: #6c717c;
-  --accent: #1f6fe5;
-  --accent-soft: rgba(31, 111, 229, 0.12);
-  --tone-danger: #b23434;
-  --tone-danger-soft: rgba(196, 61, 61, 0.1);
-  --tone-warn: #a76a12;
-  --tone-warn-soft: rgba(196, 132, 28, 0.12);
-  --chip-fill: rgba(15, 23, 42, 0.06);
-  /* Hàng danh sách: rê chuột / đang chọn là lớp xám mỏng (cũ: trắng 50% / 92% — không thấy trên
-     tấm kính đã gần trắng). */
-  --row-hover: rgba(15, 23, 42, 0.035);
-  --row-selected: rgba(15, 23, 42, 0.065);
-
-  /* Ánh khối của tấm kính (20/11/2026): sáng ở đỉnh, nhạt dần — như mặt kính dày hơi phồng bắt
-     sáng từ trên. Vẽ bằng background-image nên không tốn thêm lớp nào. */
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 22%, rgba(255, 255, 255, 0) 55%);
-  --glass-sheen-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.18) 18%, rgba(255, 255, 255, 0) 50%);
-
-  /* MÀU ICON THANH BÊN (20/11/2026) — "icon bên sidebar cần có màu sắc riêng". Mười sắc kiểu màu
-     hệ thống của Apple, bản Sáng đậm hơn một bậc để icon nét mảnh vẫn rõ trên kính trắng. Dùng qua
-     `var(--hue-*)`; bản Tối sáng hơn (khối `.dark`). */
-  --hue-blue: #0a72ef;
-  --hue-indigo: #5b54e0;
-  --hue-cyan: #0793b3;
-  --hue-green: #1d9f47;
-  --hue-orange: #ea7a00;
-  --hue-yellow: #d99c00;
-  --hue-red: #e5342b;
-  --hue-pink: #e2326c;
-  --hue-mint: #0aa597;
-  --hue-purple: #9a4bd6;
-
-  /* Số chưa đọc trên chuông: đỏ hệ thống, chữ trắng. */
-  --badge-red: linear-gradient(180deg, #ff5a4f 0%, #e8302a 100%);
-  --badge-red-glow: rgba(232, 48, 42, 0.45);
-}
-
-/* Chữ `text-gray-400` / `text-slate-400` (75 + 9 chỗ: ngày giờ, chú thích, icon đóng ✕…) chỉ đạt
-   ~2,5:1 trên kính trắng. Ở bản Sáng kéo bậc 400 về giữa 400 và 500 (~4:1). Bản Tối không đổi;
-   kính tối của trình xem tệp (`glass-stage` / `glass-dark`) luôn tối nên trả lại bậc 400 gốc. */
-:root:not(.dark) {
-  --color-gray-400: oklch(58.5% 0.016 286);
-  --color-slate-400: oklch(58.5% 0.016 286);
-}
-
-:root:not(.dark) :is(.glass-stage, .glass-dark) {
-  --color-gray-400: oklch(70.5% 0.015 286.067);
-  --color-slate-400: oklch(70.5% 0.015 286.067);
+  --app-bg: #eef2f8;
+  --app-sidebar: #eff3f9;
+  --app-header: #fff;
+  --app-surface: #fff;
+  --panel: #f5f7fb;
+  --popup: #fff;
+  --app-border: #d2dae6;
+  --control-border: #b4c0d1;
+  --field: #fff;
+  --avatar: #385582;
+  --overlay: rgb(9 21 42 / 44%);
+  --popup-shadow: 0 8px 24px rgb(17 33 61 / 14%);
+  --ink: #101b30;
+  --ink-muted: #36465e;
+  --ink-subtle: #506079;
+  --accent: #134fc5;
+  --primary: #1858d9;
+  --primary-hover: #1048b6;
+  --accent-soft: #b1ccff;
+  --chip-fill: #e5ebf4;
+  --row-hover: #eaf0f9;
+  --row-selected: #dbe9ff;
+  --selected-ink: #103f9a;
+  --nav-hover: #e1e8f3;
+  --switch-off: #697891;
+  --tone-danger: #a7192f;
+  --tone-danger-soft: #ffe6eb;
+  --tone-warn: #824400;
+  --tone-warn-soft: #fff1d1;
+  --hue-blue: #1858d9;
+  --hue-indigo: #4b45b6;
+  --hue-cyan: #006c89;
+  --hue-purple: #7640bf;
+  --hue-red: #c32137;
+  --scrollbar-thumb: #97a5b8;
+  --scrollbar-thumb-hover: #65758e;
+  --color-gray-400: var(--ink-subtle);
+  --color-gray-500: #475972;
+  --color-slate-400: var(--ink-subtle);
+  --color-slate-500: #475972;
 }
 
 .dark {
   color-scheme: dark;
-  --app-bg: #131314;
-  --app-surface: rgba(38, 38, 42, 0.82);
-  --app-sidebar: rgba(255, 255, 255, 0.05);
-  --app-border: rgba(255, 255, 255, 0.09);
-  --app-ink: #f2f2f4;
-  --app-muted: #a3a6ad;
-
-  /* Phẳng như bản Sáng: nền than #131314, vùng chính xám đậm hơn một bậc (bảng màu tối của Google). */
-  --app-ambient: none;
-  --shell-main: #1e1f20;
-  --shell-raised: #2a2b2e;
-  --shell-raised-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 4px 1px rgba(0, 0, 0, 0.25);
-  --shell-search: #282a2c;
-  --shell-search-hover: #303235;
-  --shell-drawer: #1b1c1e;
-
-  --glass-fill: rgba(255, 255, 255, 0.055);
-  --glass-fill-strong: rgba(40, 40, 44, 0.78);
-  --glass-fill-soft: rgba(255, 255, 255, 0.045);
-  --glass-fill-hover: rgba(255, 255, 255, 0.09);
-  --glass-tint: rgba(255, 255, 255, 0.03);
-  --glass-rim: rgba(255, 255, 255, 0.1);
-  --glass-hairline: rgba(0, 0, 0, 0.35);
-  --glass-divider: rgba(255, 255, 255, 0.08);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(255, 255, 255, 0.025);
-  --glass-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 12px 30px -14px rgba(0, 0, 0, 0.6);
-  --glass-shadow-pop:
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 20px 44px -14px rgba(0, 0, 0, 0.7),
-    0 40px 90px -30px rgba(0, 0, 0, 0.6);
-  --glass-overlay: rgba(14, 14, 16, 0.42);
-  --glass-active: rgba(255, 255, 255, 0.13);
-  --glass-active-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.18);
-  --glass-bright: rgba(255, 255, 255, 0.13);
-  --glass-input: rgba(255, 255, 255, 0.06);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
-
-  --ink: #f2f2f4;
-  --ink-muted: #a7aab1;
-  --ink-subtle: #7c7f87;
-  --accent: #5b9dff;
-  --accent-soft: rgba(91, 157, 255, 0.16);
-  --tone-danger: #f08a8a;
-  --tone-danger-soft: rgba(240, 138, 138, 0.13);
-  --tone-warn: #e2b768;
-  --tone-warn-soft: rgba(226, 183, 104, 0.14);
-  --chip-fill: rgba(255, 255, 255, 0.07);
-  --row-hover: rgba(255, 255, 255, 0.04);
-  --row-selected: rgba(255, 255, 255, 0.1);
-
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 22%, rgba(255, 255, 255, 0) 55%);
-  --glass-sheen-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 18%, rgba(255, 255, 255, 0) 50%);
-
-  --hue-blue: #4ea3ff;
-  --hue-indigo: #8a85ff;
-  --hue-cyan: #4fd2ec;
-  --hue-green: #48dc7a;
-  --hue-orange: #ffa94a;
-  --hue-yellow: #ffd54a;
-  --hue-red: #ff6b61;
-  --hue-pink: #ff6f9c;
-  --hue-mint: #4fe3d2;
-  --hue-purple: #c891ff;
-
-  --badge-red: linear-gradient(180deg, #ff5f55 0%, #e5352e 100%);
-  --badge-red-glow: rgba(255, 69, 58, 0.5);
+  --app-bg: #0b1018;
+  --app-sidebar: #0d131e;
+  --app-header: #141c29;
+  --app-surface: #101722;
+  --panel: #1a2433;
+  --popup: #1b2534;
+  --app-border: #334155;
+  --control-border: #50627b;
+  --field: #101823;
+  --overlay: rgb(0 4 12 / 64%);
+  --popup-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+  --ink: #f5f8ff;
+  --ink-muted: #cbd6e6;
+  --ink-subtle: #aebed4;
+  --accent: #8dbaff;
+  --primary: #245fd7;
+  --primary-hover: #194fbe;
+  --accent-soft: #416aa0;
+  --chip-fill: #2a374a;
+  --row-hover: #202e42;
+  --row-selected: #193761;
+  --selected-ink: #bcdaff;
+  --nav-hover: #1c283a;
+  --switch-off: #62738b;
+  --tone-danger: #ffabb7;
+  --tone-danger-soft: #481e2c;
+  --tone-warn: #ffd18a;
+  --tone-warn-soft: #40301b;
+  --hue-blue: #8dbaff;
+  --hue-indigo: #b5b3ff;
+  --hue-cyan: #69d7ef;
+  --hue-purple: #c7a6ff;
+  --hue-red: #ff8395;
+  --scrollbar-thumb: #566882;
+  --scrollbar-thumb-hover: #889bb6;
+  --color-gray-400: var(--ink-subtle);
+  --color-gray-500: #a1b2c9;
+  --color-slate-400: var(--ink-subtle);
+  --color-slate-500: #a1b2c9;
 }
 
-/* Trình duyệt không có backdrop-filter, hoặc người dùng bật "Giảm độ trong suốt": kính
-   thành bề mặt gần như đặc — chữ trên menu/modal vẫn đọc được dù không có lớp mờ. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --glass-fill-strong: rgba(250, 250, 251, 0.98);
-    --glass-overlay: rgba(220, 223, 228, 0.78);
-  }
-  .dark {
-    --glass-fill-strong: rgba(36, 36, 40, 0.98);
-    --glass-overlay: rgba(10, 10, 12, 0.72);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass-fill: rgba(255, 255, 255, 0.92);
-    --glass-fill-strong: rgba(250, 250, 251, 0.98);
-    --glass-fill-soft: rgba(255, 255, 255, 0.88);
-    --glass-overlay: rgba(220, 223, 228, 0.82);
-    --glass-blur: 0px;
-  }
-  .dark {
-    --glass-fill: rgba(44, 44, 48, 0.96);
-    --glass-fill-strong: rgba(36, 36, 40, 0.98);
-    --glass-fill-soft: rgba(48, 48, 52, 0.94);
-    --glass-overlay: rgba(10, 10, 12, 0.8);
-    --glass-blur: 0px;
-  }
-}
-
-/* ── Hiệu ứng kính "Tiết kiệm" (06/11/2026) — `html.glass-lite`, bật ở Cài đặt hoặc tự bật trên máy
-   yếu (utils/glassPerf.js). Bỏ HẾT backdrop-filter: bề mặt đục hơn (cùng mức với khối "Giảm độ
-   trong suốt" ở trên) để chữ vẫn đọc rõ khi không còn lớp mờ phía sau; bóng đổ một lớp. Giao diện
-   vẫn là kính xám/trắng, chỉ không còn làm mờ những gì nằm sau nó — thứ tốn GPU nhất mỗi khi có gì
-   đó chuyển động phía sau một tấm kính nổi. */
-.glass-lite {
-  --glass-fill: rgba(255, 255, 255, 0.84);
-  --glass-fill-strong: rgba(250, 250, 251, 0.97);
-  --glass-fill-soft: rgba(255, 255, 255, 0.62);
-  --glass-overlay: rgba(220, 223, 228, 0.72);
-  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 18px -12px rgba(15, 23, 42, 0.16);
-  --glass-shadow-pop: 0 2px 4px rgba(15, 23, 42, 0.06), 0 18px 36px -18px rgba(15, 23, 42, 0.3);
-}
-
-.glass-lite.dark {
-  --glass-fill: rgba(40, 40, 44, 0.9);
-  --glass-fill-strong: rgba(36, 36, 40, 0.98);
-  --glass-fill-soft: rgba(255, 255, 255, 0.06);
-  --glass-overlay: rgba(10, 10, 12, 0.7);
-  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 10px 22px -14px rgba(0, 0, 0, 0.6);
-  --glass-shadow-pop: 0 2px 4px rgba(0, 0, 0, 0.3), 0 20px 40px -18px rgba(0, 0, 0, 0.7);
-}
-
-.glass-lite :is(.glass-strong, .glass-overlay, .glass-stage, .glass-dark)::before {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.glass-lite [class*='backdrop-blur'] {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* Trình xem tệp luôn tối: không còn blur thì nền phải đục hơn để chữ trắng không nằm trên danh sách
-   tệp lờ mờ phía sau. */
-.glass-lite .glass-stage {
-  background-color: rgba(22, 22, 25, 0.95);
-}
-
-.glass-lite .glass-dark {
-  background-color: rgba(48, 48, 52, 0.94);
-}
-
-html,
-body,
-#root {
+html, body, #root {
   min-height: 100%;
-  color: var(--app-ink);
 }
 
-html,
+:root.changing-theme *,
+:root.changing-theme *::before,
+:root.changing-theme *::after {
+  transition: none !important;
+}
+
 body {
-  background-color: var(--app-bg);
-  background-image: var(--app-ambient);
-  background-attachment: fixed;
+  margin: 0;
+  color: var(--ink);
+  background: var(--app-bg);
+  font-family: var(--font-sans);
 }
 
-/* ── Bề mặt kính ─────────────────────────────────────────────────────────── */
-
-/* Khung lớn (thanh bên, header, vùng nội dung): trong suốt + viền sáng, KHÔNG blur — xem
-   khối chú thích ở trên vì sao. */
-@utility glass {
-  background-color: var(--glass-fill);
-  background-image: var(--glass-sheen);
-  border: 1px solid var(--glass-rim);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-hairline), var(--glass-shadow);
-}
-
-/* Phần tử NỔI: menu, popover, modal, ngăn kéo, toast — có blur.
-
-   Blur nằm ở `::before`, KHÔNG ở chính phần tử: bảng tải lên chứa <Modal> hỏi lại trước khi
-   huỷ, hộp thoại hồ sơ chứa hộp xác nhận xoá tài khoản… — `backdrop-filter` trên chính phần
-   tử sẽ biến nó thành containing block của các lớp `fixed inset-0` đó (bị nhốt + bị cắt bởi
-   overflow-hidden). Pseudo-element không có con nên không nhốt được ai.
-   `isolation: isolate` để `::before` (z-index -1) nằm ngay dưới nội dung của chính phần tử
-   chứ không chìm xuống dưới nền của tổ tiên. Phần tử PHẢI được định vị (fixed/absolute/
-   relative) để `::before` phủ đúng khung của nó. */
-@utility glass-strong {
-  background-color: var(--glass-fill-strong);
-  background-image: var(--glass-sheen-strong);
-  border: 1px solid var(--glass-rim);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-hairline), var(--glass-shadow-pop);
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-/* Bề mặt phụ nằm TRÊN một tấm kính khác (thẻ, khối thống kê, ô nhập phụ): nhạt, không blur. */
-@utility glass-soft {
-  background-color: var(--glass-fill-soft);
-  border: 1px solid var(--glass-rim);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-hairline);
+@utility panel-surface {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
 }
 
-/* Lớp phủ của modal/ngăn kéo: kính mờ trắng (Sáng) / graphite (Tối) thay cho tấm phủ navy.
-   Blur ở `::before` cùng lý do với `glass-strong`: lớp phủ thường BỌC luôn hộp thoại, và
-   hộp thoại có thể mở tiếp một hộp xác nhận `fixed`. */
-@utility glass-overlay {
-  background-color: var(--glass-overlay);
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(14px) saturate(130%);
-    backdrop-filter: blur(14px) saturate(130%);
-  }
+@utility popup-surface {
+  background-color: var(--popup);
+  border: 1px solid var(--app-border);
+  box-shadow: var(--popup-shadow);
 }
 
-/* "Phòng tối" của trình xem tệp (FilePreviewModal, trang chia sẻ công khai): LUÔN tối ở cả hai
-   theme — ảnh/video đọc rõ nhất trên nền tối, và chữ trắng của trình xem không bao giờ thành
-   chữ trắng trên kính trắng. Graphite xám mờ, không còn nền đen/navy đặc. */
-@utility glass-stage {
-  background-color: rgba(22, 22, 25, 0.68);
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(28px) saturate(115%);
-    backdrop-filter: blur(28px) saturate(115%);
-  }
+@utility surface-muted {
+  background-color: var(--panel);
+  border: 1px solid var(--app-border);
 }
 
-/* Viên/khung kính tối nổi trên `glass-stage`: thanh phóng/xoay, nút ‹ ›, cột Nhận xét. */
-@utility glass-dark {
-  background-color: rgba(48, 48, 52, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px -12px rgba(0, 0, 0, 0.65);
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
-  }
+@utility modal-overlay {
+  background-color: var(--overlay);
 }
 
-/* Viên "đang chọn" — mục thanh bên, tab, nút phân đoạn. */
-@utility glass-active {
-  background-color: var(--glass-active);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-hairline), var(--glass-active-shadow);
+@utility preview-stage {
+  background-color: #090d14;
 }
 
-/* Ô nhập trên nền kính. */
-@utility glass-input {
-  background-color: var(--glass-input);
-  border: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--glass-hairline);
+@utility preview-panel {
+  background-color: #1b2432;
+  border: 1px solid #40506a;
 }
 
-/* Nền rê chuột / chọn nhẹ của hàng, nút tròn trên kính. */
-@utility glass-hover {
-  background-color: var(--glass-fill-hover);
+@utility control-selected {
+  background-color: var(--row-selected);
 }
 
-/* Đường kẻ chia trên kính. */
-@utility border-glass-divider {
-  border-color: var(--glass-divider);
+@utility border-divider {
+  border-color: var(--app-border);
 }
 
-/* Khay cuộn ngang (tab, chip lọc) không vẽ thanh cuộn: thanh cuộn 10px cắt ngang viên kính. Vẫn
-   cuộn được bằng chạm, con lăn + Shift, bàn phím. Trước 27/10/2026 class này được dùng ở bộ lọc
-   Lịch sử hoạt động mà chưa từng được định nghĩa. */
+@utility form-field {
+  background-color: var(--field);
+  border: 1px solid var(--control-border);
+
+  &::placeholder { color: var(--ink-subtle); }
+  &:focus-within { border-color: var(--accent); }
+}
+
+@utility form-select {
+  background-color: var(--field);
+  border: 1px solid var(--control-border);
+  &:focus { border-color: var(--accent); }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  &::-webkit-scrollbar { display: none; }
 }
 
-/* Nút chính màu nhấn: xanh hệ thống có ánh sáng ở mép trên như một giọt kính. Bị vô hiệu thì
-   thành viên kính xám — xanh mờ 50% trên nền tối là đúng màu navy mà bản này muốn bỏ. */
 @utility btn-accent {
-  background-image: linear-gradient(180deg, #3b8cff 0%, #1f6fe5 100%);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 1px 2px rgba(15, 23, 42, 0.12),
-    0 8px 18px -8px rgba(31, 111, 229, 0.55);
+  color: white;
+  background-color: var(--primary);
 
+  &:enabled:hover { background-color: var(--primary-hover); }
   &:disabled {
-    background-image: none;
-    background-color: var(--glass-fill-hover);
-    color: var(--app-muted);
-    box-shadow: inset 0 0 0 1px var(--glass-hairline);
+    background-color: var(--chip-fill);
+    color: var(--ink-muted);
   }
 }
 
-/* Nút cho thao tác KHÔNG hoàn tác được (xoá vĩnh viễn, dọn thùng rác…): viên kính với chữ đỏ dịu,
-   không phải khối đỏ đặc — màu đỏ chỉ để báo "cẩn thận", không để hút mắt. */
 @utility btn-danger {
   background-color: var(--tone-danger-soft);
   color: var(--tone-danger);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-danger) 28%, transparent);
-
-  &:hover {
-    background-color: color-mix(in srgb, var(--tone-danger) 16%, transparent);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-  }
+  &:enabled:hover { outline: 1px solid currentColor; }
+  &:disabled { opacity: 0.5; }
 }
 
-/* Chip / badge trung tính — MỘT kiểu cho mọi nhãn nhỏ (vai trò, số đếm, loại, trạng thái): viên kính
-   xám, chữ mực nhạt. Trước đây mỗi chỗ một màu (hổ phách cho "Thư mục", xanh cho "Mã nguồn", lục
-   cho "Sửa", lam cho "Xem"…) nên một hàng có ba bốn mảng màu không mang thêm thông tin nào. */
 @utility chip {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 999px;
+  border-radius: 6px;
   background-color: var(--chip-fill);
-  box-shadow: inset 0 0 0 1px var(--glass-hairline);
   color: var(--ink-muted);
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* Hàng danh sách trên kính: rê chuột sáng lên, đang chọn là viên kính sáng hẳn — thay cho nền ánh
-   màu theo loại tệp của từng hàng. */
 @utility row-hover {
-  &:hover {
-    background-color: var(--row-hover);
-  }
+  &:hover { background-color: var(--row-hover); }
 }
 
 @utility row-selected {
   background-color: var(--row-selected);
-  box-shadow: inset 0 0 0 1px var(--glass-hairline);
 }
 
-/* Ô chọn gốc (<select>) khoác kính: bỏ giao diện của hệ điều hành, tự vẽ mũi tên. */
-@utility glass-select {
-  appearance: none;
-  background-color: var(--glass-input);
-  border: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--glass-hairline);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b909a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  padding-right: 2rem;
+/* Màu nền theo đúng trạng thái mà trình đọc màn hình nhận được. */
+.choice:where(:enabled):hover,
+:where(button:enabled).surface-muted:hover {
+  background-color: var(--row-hover);
 }
 
-/* Chỗ nào còn sót màu hex cũ của bản tối (`#282a2c`, `#1e1e1e`) thì vẫn ra kính graphite
-   chứ không ra một mảng đặc lệch tông. */
-.dark [class~="dark:bg-[#282a2c]"],
-.dark [class~="dark:bg-[#282a2c]/95"],
-.dark [class~="dark:bg-[#1e1e1e]"] {
-  background-color: var(--glass-fill-strong) !important;
+.choice:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+  color: var(--selected-ink);
+  background-color: var(--row-selected);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-body {
-  margin: 0;
+.switch-track {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
 }
 
-/* Vòng focus bàn phím cùng tông với giao diện (màu nhấn, mờ một nửa) thay cho vòng mặc định của
-   trình duyệt — đen trên Chrome máy tính, CAM trên Chrome Android, lạc hẳn giữa các viên kính xám.
-   Chỉ `:focus-visible` (Tab / phím mũi tên), bấm chuột hay chạm thì không hiện. Chỗ nào đã tự vẽ
-   vòng riêng bằng `focus:ring-*` + `outline-none` vẫn giữ nguyên của nó. */
-@layer base {
-  :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-    outline-offset: 2px;
-  }
+.switch-track[aria-checked="true"] { justify-content: flex-end; }
+.switch-thumb {
+  width: var(--knob, 16px);
+  height: var(--knob, 16px);
+  border-radius: 50%;
+  background-color: white;
 }
 
-@layer utilities {
-  /* `animate-fade-in` và `animate-slide-left` được 11 chỗ trong ứng dụng dùng (ngăn
-     thông tin bên phải, các hộp thoại, panel AI) nhưng CHƯA TỪNG được định nghĩa —
-     Tailwind v4 không có sẵn hai tiện ích này, nên bấy lâu nay chúng là class chết và
-     mọi tấm phủ/ngăn kéo đều bật ra không có chuyển động nào. Định nghĩa ở đây, một
-     chỗ, thay vì gỡ chúng khỏi 11 nơi.
-
-     `prefers-reduced-motion` phải được tôn trọng: một ngăn kéo trượt ngang toàn màn
-     hình là đúng loại chuyển động gây khó chịu cho người nhạy cảm với chuyển động. */
-  @keyframes driverFadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+@media (forced-colors: active) {
+  .choice:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]),
+  .nav-item[aria-current="page"], .row-selected, .switch-track {
+    border: 1px solid Highlight;
   }
-
-  @keyframes driverSlideLeft {
-    from { opacity: 0; transform: translateX(1.5rem); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-
-  /* Kính "nở" ra từ điểm bấm: hơi nhỏ + mờ → đúng cỡ. Đường cong có chút vượt (overshoot)
-     cho cảm giác mềm như giọt nước, nhưng ngắn (0.22s) để không làm chậm thao tác. */
-  @keyframes driverGlassIn {
-    from { opacity: 0; transform: scale(0.96) translateY(4px); }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .animate-fade-in {
-    animation: driverFadeIn 0.15s ease-out;
-  }
-
-  .animate-slide-left {
-    animation: driverSlideLeft 0.2s ease-out;
-  }
-
-  .animate-glass-in {
-    animation: driverGlassIn 0.26s var(--ease-ios-sheet);
-    transform-origin: top center;
-  }
-
-  /* Toast (components/ui/GlassToaster.jsx): trượt xuống từ mép trên rồi thu lại khi đóng. */
-  @keyframes driverToastIn {
-    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes driverToastOut {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to   { opacity: 0; transform: translateY(-6px) scale(0.96); }
-  }
-
-  .animate-toast-in {
-    animation: driverToastIn 0.3s var(--ease-ios-sheet) forwards;
-  }
-
-  .animate-toast-out {
-    animation: driverToastOut 0.18s ease-in forwards;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in,
-    .animate-slide-left,
-    .animate-glass-in,
-    .animate-toast-in,
-    .animate-toast-out {
-      animation: none;
-    }
-  }
-
-  /* Subtle Grid Overlay */
-  .bg-grid-pattern {
-    background-size: 32px 32px;
-    background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  }
-
-  /* Bản cho nền sáng của `.bg-grid-pattern`: cùng nhịp lưới, nét tối. */
-  .bg-grid-pattern-ink {
-    background-size: 32px 32px;
-    background-image:
-      linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
-  }
-
-  .bg-grid-dots {
-    background-size: 24px 24px;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  }
-
-  /* Glow Shadows */
-  .shadow-glow-blue {
-    box-shadow: 0 0 40px -10px rgba(59, 130, 246, 0.4);
-  }
-
-  .shadow-glow-purple {
-    box-shadow: 0 0 40px -10px rgba(168, 85, 247, 0.4);
-  }
-
-  .shadow-glow-indigo {
-    box-shadow: 0 0 40px -10px rgba(99, 102, 241, 0.4);
-  }
-
-  /* Glass Border Effects */
-  .border-glass {
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .border-glass-hover:hover {
-    border-color: rgba(99, 102, 241, 0.4);
-  }
-
-  /* Reliable Animated Gradient Text */
-  .gradient-text-sunset {
-    background: linear-gradient(135deg, #fb923c 0%, #f43f5e 35%, #c084fc 70%, #fb923c 100%);
-    background-size: 300% 300%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-    display: inline-block;
-    transition: filter 0.4s ease, transform 0.3s ease;
-  }
-  .gradient-text-sunset:hover {
-    animation: gradientFlow 5s ease infinite;
-    filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.45));
-  }
-
-  /* Hover Shimmer Text for Main Titles */
-  .hover-shimmer-text {
-    background: linear-gradient(90deg, #ffffff 0%, #ffffff 30%, #fb923c 55%, #f43f5e 80%, #ffffff 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-    transition: background-position 0.8s cubic-bezier(0.4, 0, 0.2, 1), filter 0.4s ease;
-    cursor: default;
-  }
-  .hover-shimmer-text:hover {
-    background-position: -100% center;
-    filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.35));
-  }
-
-  /* Dynamic Gradient Button Hover Effect */
-  .hover-gradient-btn {
-    background-size: 200% auto;
-    transition: all 0.4s ease;
-  }
-  .hover-gradient-btn:hover {
-    background-position: right center;
-    box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.4);
-    transform: translateY(-2px);
-  }
-
-  /* Sunset Glow Card Border Hover */
-  .hover-sunset-card {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .hover-sunset-card:hover {
-    border-color: rgba(249, 115, 22, 0.45);
-    box-shadow: 0 0 35px -5px rgba(244, 63, 94, 0.2);
-    transform: translateY(-4px);
-  }
+  .switch-thumb { background: ButtonText; }
 }
 
-/* Custom Keyframe Animations */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(0.5deg);
-  }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes slide-left { from { transform: translateX(12px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in, .animate-toast-in { animation: fade-in 100ms ease-out; }
+  .animate-slide-left { animation: slide-left 140ms ease-out; }
+  .animate-toast-out { animation: fade-out 100ms ease-in forwards; }
 }
 
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(1.05);
-  }
-}
-
-@keyframes borderBeam {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes gradientFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes sunsetPulse {
-  0%, 100% {
-    transform: scale(1) translate(0, 0);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scale(1.1) translate(-2%, 2%);
-    opacity: 0.8;
-  }
-}
-
-.animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-  animation: floatSlow 7s ease-in-out 2s infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 4s ease-in-out infinite;
-}
-
-.animate-border-beam {
-  background-size: 200% 200%;
-  animation: borderBeam 6s linear infinite;
-}
-
-.animate-sunset-pulse {
-  animation: sunsetPulse 8s ease-in-out infinite;
-}
-
-/* Smooth Scrolling */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Thanh cuộn mảnh, trong suốt — nằm trên kính nên rãnh không có nền riêng (rãnh tô màu là
-   một vệt đặc cắt ngang tấm kính). */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -899,24 +313,13 @@ html {
 
 /* Markdown Preview Styling */
 .markdown-preview-content {
-  color: var(--preview-ink, #334155);
+  --preview-ink: var(--ink-muted);
+  --preview-heading: var(--ink);
+  --preview-border: var(--app-border);
+  --preview-code-bg: var(--panel);
+  --preview-code-ink: var(--ink);
+  color: var(--preview-ink);
   line-height: 1.7;
-}
-
-.dark .markdown-preview-content {
-  --preview-ink: #e4e4e7;
-  --preview-heading: #fafafa;
-  --preview-border: rgba(255, 255, 255, 0.12);
-  --preview-code-bg: rgba(0, 0, 0, 0.32);
-  --preview-code-ink: #e4e4e7;
-}
-
-:root:not(.dark) .markdown-preview-content {
-  --preview-ink: #3a3d44;
-  --preview-heading: #17181c;
-  --preview-border: rgba(15, 23, 42, 0.12);
-  --preview-code-bg: rgba(255, 255, 255, 0.7);
-  --preview-code-ink: #26282d;
 }
 
 .markdown-preview-content h1 {
@@ -983,7 +386,7 @@ html {
   margin: 1rem 0;
   background: rgba(59, 130, 246, 0.08);
   border-radius: 0 0.5rem 0.5rem 0;
-  color: #94a3b8;
+  color: var(--ink-muted);
 }
 
 .markdown-preview-content code {
@@ -992,7 +395,7 @@ html {
   padding: 0.2em 0.4em;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 0.25rem;
-  color: #38bdf8;
+  color: var(--accent);
 }
 
 .markdown-preview-content pre {
@@ -1023,7 +426,7 @@ html {
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--ink);
 }
 
 .markdown-preview-content td {
@@ -1042,13 +445,13 @@ html {
 }
 
 .markdown-preview-content a {
-  color: #60a5fa;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .markdown-preview-content a:hover {
-  color: #93c5fd;
+  color: var(--accent);
 }
 
 .markdown-preview-content img {
@@ -1086,18 +489,14 @@ html {
   }
 }
 
-/* ── Markdown trong bong bóng trả lời của trợ lý AI ────────────────────────
-   Không dùng lại `.markdown-preview-content`: bộ đó viết riêng cho khung xem
-   trước NỀN TỐI (màu chữ ghi cứng #e2e8f0) và có khoảng cách của một trang tài
-   liệu. Bong bóng chat thì nhỏ, nằm trong cả nền sáng lẫn nền tối, nên ở đây
-   khoảng cách gọn hơn và màu chữ thừa hưởng từ bong bóng (`currentColor`). */
+/* Câu trả lời AI kế thừa màu chữ của bong bóng chat và dùng khoảng cách gọn hơn tài liệu. */
 .prose-ai {
   line-height: 1.65;
   word-break: break-word;
 }
 
 /* Khung AI: tấm Lịch sử đang mở thì giấu phần chat bên dưới (GeminiModal.jsx) — tấm Lịch sử không
-   có nền riêng, nằm thẳng trên kính của khung. `visibility` chứ không `display`: giữ chỗ cuộn của
+   có nền riêng, dùng nền của khung. `visibility` chứ không `display`: giữ chỗ cuộn của
    hội thoại và chữ đang gõ dở, và phần bị giấu không nhận được cú bấm hay tiêu điểm bàn phím. */
 .ai-history-open > :not([data-ai-history]) {
   visibility: hidden;
@@ -1209,7 +608,7 @@ html {
   margin: 0.8rem 0;
 }
 
-.dark .prose-ai a { color: #93c5fd; }
+.dark .prose-ai a { color: var(--accent); }
 .dark .prose-ai code { background: rgba(255, 255, 255, 0.12); }
 
 /* ── DOCX preview ─────────────────────────────────────────────────────────────
@@ -1231,28 +630,14 @@ html {
   background: transparent;
   padding: 0;
   gap: 1.5rem;
+  /* Trang rộng hơn cửa sổ phải bắt đầu ở mép trái để cuộn được đến đầu dòng. */
+  align-items: safe center;
 }
 
 .docx-preview-host .docx-wrapper > section.docx {
   margin-bottom: 0;
   border-radius: 0.5rem;
   box-shadow: 0 12px 40px rgba(2, 6, 23, 0.35);
-}
-
-/* ── Icon đơn sắc của thanh bên (30/11/2026) ───────────────────────────────────────────────────
-   Màu mực của giao diện: đen ở bản Sáng, trắng ở bản Tối — tương phản tối đa với nền kính. Mục chưa
-   chọn mờ nhẹ hơn mục đang chọn (kiểu vẽ hai tông / đặc đã tách trạng thái, độ mờ chỉ làm rõ thêm). */
-.nav-icon {
-  color: var(--ink);
-  transition: opacity 0.15s ease;
-}
-
-.nav-icon.is-idle {
-  opacity: 0.92;
-}
-
-button:hover > [data-nav-icon] > .nav-icon.is-idle {
-  opacity: 1;
 }
 
 [data-file-item][draggable="true"] {
@@ -1273,140 +658,38 @@ button:hover > [data-nav-icon] > .nav-icon.is-idle {
   border-radius: 8px;
 }
 
-/* Số chưa đọc trên chuông (NotificationBell.jsx): viên đỏ có ánh đỉnh và quầng đỏ nhẹ. */
+/* Thông báo và khung chờ tĩnh. */
 .badge-red {
-  background-image: var(--badge-red);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 2px 6px -1px var(--badge-red-glow);
+  background-color: #c21c36;
+  color: white;
 }
 
-/* ── Skeleton đang tải (20/11/2026) ────────────────────────────────────────────────────────────
-   Thay `animate-pulse` (cả khối nhấp nháy mờ/rõ) bằng MỘT vệt sáng lướt chéo qua kính. Nền vệt gắn
-   với khung nhìn (`background-attachment: fixed`) nên mọi khối skeleton trên trang dùng chung một
-   vệt — thấy như một luồng sáng quét qua cả danh sách chứ không phải trăm khối nhấp nháy riêng.
-   Dùng: `skel` cho từng khối xám; `skel-in` + `style={{ '--i': n }}` cho hàng hiện dần lệch nhịp.
-   Máy yếu (`glass-lite`) quay về nhịp mờ/rõ chỉ đụng opacity (không vẽ lại); "Giảm chuyển động"
-   thì đứng yên. */
-:root {
-  --skel-base: rgba(15, 23, 42, 0.07);
-  --skel-shine: rgba(255, 255, 255, 0.75);
-}
-.dark {
-  --skel-base: rgba(255, 255, 255, 0.07);
-  --skel-shine: rgba(255, 255, 255, 0.11);
-}
-.skel {
-  background-color: var(--skel-base);
-  background-image: linear-gradient(
-    105deg,
-    transparent 0%,
-    var(--skel-shine) 50%,
-    transparent 100%
-  );
-  background-size: 45vw 100%;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  animation: skel-sweep 1.7s cubic-bezier(0.45, 0, 0.35, 1) infinite;
-}
-@keyframes skel-sweep {
-  from {
-    background-position: -45vw 0;
-  }
-  to {
-    background-position: 100vw 0;
-  }
-}
-.skel-in {
-  animation: skel-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-@keyframes skel-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.985);
-  }
-}
-.glass-lite .skel {
-  background-image: none;
-  animation: skel-breathe 1.4s ease-in-out infinite;
-}
-@keyframes skel-breathe {
-  50% {
-    opacity: 0.55;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .skel,
-  .skel-in {
-    animation: none;
-  }
-}
+.skel { background-color: var(--chip-fill); }
 
-/* ── Khung ứng dụng kiểu Google Drive (20/11/2026) ─────────────────────────────────────────────
-   Vùng nội dung chính (MainLayout.jsx): tấm đặc, không viền, không bóng, không kính — nổi khỏi nền
-   chỉ nhờ khác màu, như Drive. `position: relative` + `z-index: 0` giữ stacking context cũ của <main>. */
-.shell-main {
-  background-color: var(--shell-main);
-}
-/* Nút nổi trên nền trang (nút "Mới" ở thanh bên). */
-.shell-raised {
-  background-color: var(--shell-raised);
-  box-shadow: var(--shell-raised-shadow);
-}
-.shell-raised:hover {
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.14),
-    0 4px 8px 3px rgba(15, 23, 42, 0.08);
-}
-.dark .shell-raised:hover {
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.55),
-    0 4px 8px 3px rgba(0, 0, 0, 0.3);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   DANH SÁCH TỆP TRÊN ĐIỆN THOẠI (< 640px)
-
-   Trước đây danh sách là dải phẳng chạy hết mép, và bảng `min-w-[560px]` rộng hơn màn hình nên
-   cột Kích thước / Sửa đổi / nút ⋮ nằm ngoài mép phải. Nay mỗi hàng là một thẻ bo góc có nền khác
-   tấm trắng phía sau (tạo lớp, không còn "phẳng"), cách nhau một khe. Vẫn là `<table>` — chỉ đổi
-   cách vẽ — nên chọn nhiều, phím tắt, menu chuột phải, cuộn ảo… giữ nguyên.
-
-   Nền thẻ và viền ở BỐN cạnh từng ô (không phải trên <tr>): bo góc và nền của <tr> không vẽ được
-   ổn định khi `border-collapse: separate`, còn bóng đổ theo ô thì lộ đường nối giữa các ô.
-   ═══════════════════════════════════════════════════════════════════════════ */
-:root {
-  --row-card: #f6f8fb;
-}
-.dark {
-  --row-card: rgba(255, 255, 255, 0.045);
-}
 @media (width < 40rem) {
   .file-table {
     border-collapse: separate;
     border-spacing: 0 6px;
   }
-  .file-table thead th {
-    padding-top: 0.375rem;
-    padding-bottom: 0.375rem;
+  .file-table thead th:not([scope="col"]),
+  .file-table thead th[scope="col"] > * {
+    padding-block: 0.375rem;
   }
   .file-rows > tr > td {
-    background-color: var(--row-card);
-    border-block: 1px solid var(--glass-hairline);
+    background-color: var(--panel);
+    border-block: 1px solid var(--app-border);
     padding-top: 0.625rem;
     padding-bottom: 0.625rem;
   }
   .file-rows > tr > td:first-child {
-    border-inline-start: 1px solid var(--glass-hairline);
-    border-start-start-radius: 14px;
-    border-end-start-radius: 14px;
+    border-inline-start: 1px solid var(--app-border);
+    border-start-start-radius: 10px;
+    border-end-start-radius: 10px;
   }
   .file-rows > tr > td:last-child {
-    border-inline-end: 1px solid var(--glass-hairline);
-    border-start-end-radius: 14px;
-    border-end-end-radius: 14px;
+    border-inline-end: 1px solid var(--app-border);
+    border-start-end-radius: 10px;
+    border-end-end-radius: 10px;
   }
   .file-rows > tr.row-selected > td {
     background-color: var(--row-selected);
@@ -1414,5 +697,85 @@ button:hover > [data-nav-icon] > .nav-icon.is-idle {
   /* Bấm một hàng phải thấy phản hồi ngay (điện thoại không có :hover). */
   .file-rows > tr:active > td {
     background-color: var(--row-selected);
+  }
+}
+
+/* Điều hướng và thanh công cụ dùng chung chiều cao, cuộn riêng với danh sách. */
+@layer components {
+  .toolbar-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--ink-muted);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .toolbar-button:enabled:hover,
+  .toolbar-button[aria-expanded="true"]:not([aria-controls="drive-sidebar"]) {
+    background-color: var(--row-hover);
+    color: var(--ink);
+  }
+
+  .nav-item {
+    display: flex;
+    position: relative;
+    width: 100%;
+    height: 40px;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    text-align: left;
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .is-collapsed .nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .nav-item:hover {
+    background-color: var(--nav-hover);
+    color: var(--ink);
+  }
+
+  .nav-item[aria-current="page"] {
+    background-color: var(--row-selected);
+    color: var(--selected-ink);
+    font-weight: 650;
+  }
+
+  @media (max-height: 780px) and (pointer: fine) {
+    .nav-item { height: 36px; }
+  }
+
+  /* Thu khoảng cách đều theo chiều cao laptop, nhãn dài vẫn cuộn riêng. */
+  @media (width >= 64rem) and (max-height: 720px) and (pointer: fine) {
+    .nav-item { height: clamp(30px, 8dvh - 21.5px, 36px); }
+  }
+
+  @media (width < 40rem) {
+    .toolbar-button { width: 2.25rem; }
+  }
+}
+
+.selection-bar button:hover { background-color: var(--app-surface); }
+@media (width < 40rem) {
+  .selection-actions button { padding-inline: 10px; }
+  .selection-actions svg { width: 18px; height: 18px; }
+}
+
+@keyframes draw-check { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .check-stroke {
+    stroke-dasharray: 1;
+    animation: draw-check 200ms ease-out backwards;
   }
 }

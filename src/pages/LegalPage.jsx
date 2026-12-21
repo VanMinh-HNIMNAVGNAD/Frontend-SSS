@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Envelope as Mail } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
-import LiquidGroup from '../components/ui/LiquidGroup';
 import legalVi from '../locales/legal.vi';
 import legalEn from '../locales/legal.en';
 import {
@@ -122,7 +121,7 @@ export default function LegalPage({ docId }) {
         return (
           <div
             key={index}
-            className="overflow-x-auto -mx-1 rounded-xl border border-glass-divider bg-white/40 dark:bg-white/[0.03]"
+            className="overflow-x-auto -mx-1 rounded-lg surface-muted"
           >
             <table className="w-full min-w-[520px] text-sm border-collapse">
               <thead>
@@ -131,7 +130,7 @@ export default function LegalPage({ docId }) {
                     <th
                       key={i}
                       scope="col"
-                      className="text-left font-bold text-gray-800 dark:text-gray-200 px-4 py-3 border-b border-glass-divider"
+                      className="text-left font-bold text-gray-800 dark:text-gray-200 px-4 py-3 border-b border-divider"
                     >
                       {cell}
                     </th>
@@ -140,7 +139,7 @@ export default function LegalPage({ docId }) {
               </thead>
               <tbody>
                 {block.rows.map((row, i) => (
-                  <tr key={i} className="border-b border-glass-divider last:border-0 align-top">
+                  <tr key={i} className="border-b border-divider last:border-0 align-top">
                     {row.map((cell, j) => (
                       <td key={j} className="px-4 py-3 text-gray-700 dark:text-gray-300">
                         {fill(cell)}
@@ -177,7 +176,7 @@ export default function LegalPage({ docId }) {
     <div className="min-h-screen text-gray-700 dark:text-gray-300">
       {/* Thanh trên: đường ra khỏi trang + nút đổi ngôn ngữ. `sticky` vì tài liệu
           dài, mà người đọc giữa mục 9 vẫn cần một đường quay lại. */}
-      <header className="sticky top-2 z-20 mx-2 sm:mx-auto sm:max-w-3xl mt-2 glass-strong rounded-full">
+      <header className="sticky top-0 z-20 border-b border-divider bg-[var(--app-header)]">
         <div className="max-w-3xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
           <Link
             to="/login"
@@ -187,11 +186,8 @@ export default function LegalPage({ docId }) {
             <span>{t('legal.back')}</span>
           </Link>
 
-          {/* Viên kính "đang chọn" trượt giữa VI / EN (LiquidGroup) — thay cho nút xanh đặc: chọn
-              ngôn ngữ không phải thao tác chính của trang nên không mang màu nhấn. */}
-          <LiquidGroup
-            activeKey={language}
-            className="flex items-center rounded-full glass-soft p-0.5 text-xs font-bold"
+          <div
+            className="flex items-center rounded-lg surface-muted p-0.5 text-xs font-bold"
             role="group"
             aria-label={t('legal.language')}
           >
@@ -199,10 +195,9 @@ export default function LegalPage({ docId }) {
               <button
                 key={code}
                 type="button"
-                data-liquid-key={code}
                 onClick={() => changeLanguage(code)}
                 aria-pressed={language === code}
-                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                className={`choice px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                   language === code
                     ? 'text-gray-900 dark:text-white'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
@@ -211,11 +206,11 @@ export default function LegalPage({ docId }) {
                 {code.toUpperCase()}
               </button>
             ))}
-          </LiquidGroup>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-3xl my-4 sm:my-6 mx-2 sm:mx-auto px-5 sm:px-8 py-8 sm:py-10 glass rounded-[28px]">
+      <main className="max-w-3xl my-4 sm:my-6 mx-2 sm:mx-auto px-5 sm:px-8 py-8 sm:py-10 panel-surface rounded-xl">
         <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">{doc.title}</h1>
 
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -226,7 +221,7 @@ export default function LegalPage({ docId }) {
 
         {/* Mục lục — mười ba mục thì cuộn tay không còn là cách đọc hợp lý.
             Dùng neo #id thay vì router: cùng một trang, không đổi route. */}
-        <nav className="mt-8 rounded-xl border border-glass-divider bg-white/40 dark:bg-white/[0.03] p-4" aria-label={t('legal.toc')}>
+        <nav className="mt-8 rounded-lg surface-muted p-4" aria-label={t('legal.toc')}>
           <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
             {t('legal.toc')}
           </p>
@@ -257,7 +252,7 @@ export default function LegalPage({ docId }) {
 
         {/* Chân trang: hộp thư liên hệ và hai tài liệu còn lại. Đặt ở đây vì
             người đọc hết một tài liệu pháp lý thường cần đúng hai thứ đó. */}
-        <footer className="mt-14 pt-8 border-t border-glass-divider space-y-4">
+        <footer className="mt-14 pt-8 border-t border-divider space-y-4">
           <p className="flex items-center gap-2 text-sm">
             <Mail className="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" />
             <span className="text-gray-600 dark:text-gray-400">{t('legal.contact')}</span>

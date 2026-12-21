@@ -59,7 +59,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
   const chunk = isChunkLoadError(error);
 
   const box = (
-    <div className="glass-strong relative w-full max-w-md rounded-[28px] p-6 text-center text-gray-900 dark:text-gray-100">
+    <div className="popup-surface relative w-full max-w-md rounded-[28px] p-6 text-center text-gray-900 dark:text-gray-100">
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--tone-warn-soft)] text-[var(--tone-warn)]">
         {chunk ? <RefreshCw className="h-7 w-7" /> : <AlertTriangle className="h-7 w-7" />}
       </div>
@@ -77,7 +77,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
           <button
             type="button"
             onClick={onRetry}
-            className="flex items-center gap-2 rounded-2xl glass-soft px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
+            className="flex items-center gap-2 rounded-2xl surface-muted px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" /> {t('crash.retry')}
           </button>
@@ -86,7 +86,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-2xl glass-soft px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
+            className="rounded-2xl surface-muted px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
           >
             {t('common.close')}
           </button>
@@ -94,7 +94,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
           variant === 'page' && (
             <a
               href="/app"
-              className="flex items-center gap-2 rounded-2xl glass-soft px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
+              className="flex items-center gap-2 rounded-2xl surface-muted px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
             >
               <Home className="h-4 w-4" /> {t('crash.home')}
             </a>
@@ -106,7 +106,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
 
   if (variant === 'overlay') {
     return (
-      <div className="fixed inset-0 glass-overlay z-[200] flex items-center justify-center p-4">{box}</div>
+      <div className="fixed inset-0 modal-overlay z-[200] flex items-center justify-center p-4">{box}</div>
     );
   }
   if (variant === 'inline') {

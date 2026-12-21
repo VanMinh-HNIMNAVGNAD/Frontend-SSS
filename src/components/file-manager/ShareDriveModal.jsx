@@ -5,7 +5,6 @@ import { sharedDrivesApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import tRich from '../../utils/tRich';
-import LiquidGroup from '../ui/LiquidGroup';
 
 /**
  * Chia sẻ một BỘ NHỚ DÙNG CHUNG — khác hẳn `ShareModal` của tệp/thư mục.
@@ -27,7 +26,7 @@ const ROLE_MAP = Object.fromEntries(ROLE_OPTIONS.map((r) => [r.value, r]));
 function Avatar({ name }) {
     const initials = name?.charAt(0)?.toUpperCase() || '?';
     return (
-        <div className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-zinc-400 to-zinc-600 dark:from-zinc-500 dark:to-zinc-700 flex items-center justify-center text-white font-semibold text-sm">
+        <div className="w-9 h-9 shrink-0 rounded-full bg-[var(--avatar)] flex items-center justify-center text-white font-semibold text-sm">
             {initials}
         </div>
     );
@@ -115,7 +114,7 @@ export default function ShareDriveModal({ isOpen, drive, onClose, onChanged }) {
                 render inline nên nằm trong đó — chặn event tại đây để còn Dán được vào ô email */}
             <div className="space-y-5" onContextMenu={(e) => e.stopPropagation()}>
                 {/* Giải thích bản chất share của Bộ nhớ dùng chung */}
-                <div className="glass-soft flex gap-2.5 p-3 rounded-2xl text-[12px] text-[var(--ink-muted)] leading-relaxed">
+                <div className="surface-muted flex gap-2.5 p-3 rounded-2xl text-[12px] text-[var(--ink-muted)] leading-relaxed">
                     <Users className="w-4 h-4 shrink-0 mt-0.5 text-[var(--ink-muted)]" />
                     <p>
                         {tRich(t('driveShare.explain'), {
@@ -146,7 +145,7 @@ export default function ShareDriveModal({ isOpen, drive, onClose, onChanged }) {
                                 value={email}
                                 onChange={(e) => { setEmail(e.target.value); setErrorMsg(''); }}
                                 placeholder={t('driveShare.email.placeholder')}
-                                className="glass-input flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all"
+                                className="form-field flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all"
                             />
                             <button
                                 type="submit"
@@ -156,21 +155,18 @@ export default function ShareDriveModal({ isOpen, drive, onClose, onChanged }) {
                                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>{t('driveShare.add')}</span>}
                             </button>
                         </div>
-                        {/* Vai trò: khay ba lựa chọn có giọt kính (06/11/2026, cũ: <select>). */}
-                        <LiquidGroup
-                            activeKey={role}
+                        <div
                             role="group"
                             aria-label={t('driveShare.role.label')}
-                            className="grid grid-cols-3 gap-1 p-1 rounded-2xl glass-soft"
+                            className="grid grid-cols-3 gap-1 p-1 rounded-2xl surface-muted"
                         >
                             {ROLE_OPTIONS.map(({ value, labelKey, icon: Icon }) => (
                                 <button
                                     key={value}
                                     type="button"
-                                    data-liquid-key={value}
                                     onClick={() => setRole(value)}
                                     aria-pressed={role === value}
-                                    className={`min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                                    className={`choice min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
                                         role === value
                                             ? 'text-[var(--ink)] font-semibold'
                                             : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
@@ -180,7 +176,7 @@ export default function ShareDriveModal({ isOpen, drive, onClose, onChanged }) {
                                     <span className="truncate">{t(labelKey)}</span>
                                 </button>
                             ))}
-                        </LiquidGroup>
+                        </div>
                         <p className="text-[11px] text-slate-400">{ROLE_MAP[role]?.hintKey ? t(ROLE_MAP[role].hintKey) : ''}</p>
                     </form>
                 ) : (
@@ -263,7 +259,7 @@ export default function ShareDriveModal({ isOpen, drive, onClose, onChanged }) {
                     </p>
                 )}
 
-                <div className="flex justify-end pt-3 border-t border-glass-divider">
+                <div className="flex justify-end pt-3 border-t border-divider">
                     <button
                         onClick={onClose}
                         className="px-5 py-2 btn-accent hover:brightness-105 text-sm font-semibold rounded-full transition-all cursor-pointer"

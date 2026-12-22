@@ -114,18 +114,18 @@ export default function DocxRenderer({ url, onDownload }) {
 
       {status === 'loading' && (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-slate-400">
-          <Loader2 className="w-8 h-8 animate-spin text-zinc-400" />
+          <Loader2 className="w-8 h-8 animate-spin" />
           <p className="text-sm font-medium">{t('preview.docx.converting')}</p>
         </div>
       )}
 
       {status === 'error' && (
         <div className="flex flex-col items-center justify-center gap-3 p-6 text-center max-w-md mx-auto">
-          <p className="max-w-full wrap-anywhere text-sm text-red-300 font-medium">{message}</p>
+          <p className="max-w-full wrap-anywhere text-sm text-[var(--tone-danger)] font-medium">{message}</p>
           {onDownload && (
             <button
               onClick={onDownload}
-              className="px-4 py-2 bg-white/10 text-xs font-semibold rounded-xl text-white transition-all cursor-pointer"
+              className="px-4 py-2 surface-muted text-xs font-semibold rounded-xl transition-all cursor-pointer"
             >
               {t('preview.downloadToView')}
             </button>

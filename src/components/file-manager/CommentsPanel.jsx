@@ -18,7 +18,7 @@ function Avatar({ author }) {
         src={author.avatarUrl}
         alt=""
         referrerPolicy="no-referrer"
-        className="w-8 h-8 rounded-full object-cover shrink-0 bg-white/10"
+        className="w-8 h-8 rounded-full object-cover shrink-0 bg-[var(--panel)]"
       />
     );
   }
@@ -116,7 +116,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
       className={`flex flex-col preview-panel text-[var(--ink)] ${className}`}
       aria-label={t('preview.comments.title')}
     >
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/10">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-divider">
         <h3 className="text-sm font-semibold">
           {t('preview.comments.title')}
           {comments.count > 0 && <span className="ml-2 text-[var(--ink-subtle)] font-normal">{comments.count}</span>}
@@ -124,7 +124,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-full text-white/80 transition-colors cursor-pointer"
+          className="p-1.5 rounded-full row-hover transition-colors cursor-pointer"
           title={t('common.close')}
           aria-label={t('common.close')}
         >
@@ -134,18 +134,18 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
 
       <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-4 select-text">
         {comments.loading && (
-          <div className="flex justify-center py-8 text-white/60">
+          <div className="flex justify-center py-8 text-[var(--ink-subtle)]">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         )}
 
         {!comments.loading && comments.error && (
-          <div className="py-6 text-center text-sm text-white/70 space-y-3">
+          <div className="py-6 text-center text-sm text-[var(--ink-subtle)] space-y-3">
             <p>{t('preview.comments.loadFailed')}</p>
             <button
               type="button"
               onClick={comments.reload}
-              className="px-3 py-1.5 rounded-full border border-white/25 text-xs cursor-pointer"
+              className="px-3 py-1.5 rounded-full surface-muted text-xs cursor-pointer"
             >
               {t('preview.comments.retry')}
             </button>
@@ -187,7 +187,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                     <button
                       type="button"
                       onClick={() => setEditing(null)}
-                      className="px-3 py-1 rounded-full text-xs text-white/80 cursor-pointer"
+                      className="px-3 py-1 rounded-full text-xs row-hover cursor-pointer"
                     >
                       {t('preview.comments.cancel')}
                     </button>
@@ -202,7 +202,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                   </div>
                 </div>
               ) : (
-                <p className="mt-0.5 text-sm text-white/90 whitespace-pre-wrap break-words">{c.content}</p>
+                <p className="mt-0.5 text-sm whitespace-pre-wrap break-words">{c.content}</p>
               )}
 
               {editing?.id !== c.id && (c.canEdit || c.canDelete) && (
@@ -211,7 +211,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                     <button
                       type="button"
                       onClick={() => setEditing({ id: c.id, text: c.content })}
-                      className="hover:text-white cursor-pointer"
+                      className="hover:text-[var(--ink)] cursor-pointer"
                     >
                       {t('preview.comments.edit')}
                     </button>
@@ -220,7 +220,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                     <button
                       type="button"
                       onClick={() => remove(c.id)}
-                      className={`cursor-pointer ${confirmDelete === c.id ? 'text-[var(--tone-danger)] font-medium' : 'hover:text-white'}`}
+                      className={`cursor-pointer ${confirmDelete === c.id ? 'text-[var(--tone-danger)] font-medium' : 'hover:text-[var(--ink)]'}`}
                     >
                       {confirmDelete === c.id ? t('preview.comments.confirmDelete') : t('preview.comments.delete')}
                     </button>
@@ -232,7 +232,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
         ))}
       </div>
 
-      <div className="border-t border-white/10 p-3 space-y-2">
+      <div className="border-t border-divider p-3 space-y-2">
         <textarea
           ref={composerRef}
           value={draft}

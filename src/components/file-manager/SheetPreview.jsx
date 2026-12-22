@@ -80,7 +80,7 @@ export default function SheetPreview({ url, onDownload }) {
   if (status === 'loading') {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-slate-400 m-auto">
-        <Loader2 className="w-8 h-8 animate-spin text-zinc-400" />
+        <Loader2 className="w-8 h-8 animate-spin" />
         <p className="text-sm font-medium">{t('preview.sheet.loading')}</p>
       </div>
     );
@@ -89,11 +89,11 @@ export default function SheetPreview({ url, onDownload }) {
   if (status === 'error') {
     return (
       <div className="flex flex-col items-center justify-center gap-3 p-6 text-center max-w-md m-auto">
-        <p className="text-sm text-red-300 font-medium">{message}</p>
+        <p className="text-sm text-[var(--tone-danger)] font-medium">{message}</p>
         {onDownload && (
           <button
             onClick={onDownload}
-            className="px-4 py-2 bg-white/10 text-xs font-semibold rounded-xl text-white transition-all cursor-pointer"
+            className="px-4 py-2 surface-muted text-xs font-semibold rounded-xl transition-all cursor-pointer"
           >
             {t('preview.downloadToView')}
           </button>
@@ -168,7 +168,7 @@ export default function SheetPreview({ url, onDownload }) {
 
       {book && book.SheetNames.length > 1 && (
         <div
-          className="flex items-center gap-1 px-3 py-2 overflow-x-auto border-t dark:border-white/10 bg-slate-100 dark:bg-black/20 shrink-0 border-divider"
+          className="flex items-center gap-1 px-3 py-2 overflow-x-auto border-t dark:border-white/10 bg-[var(--panel)] shrink-0 border-divider"
         >
           {book.SheetNames.map((sheetName, index) => (
             <button

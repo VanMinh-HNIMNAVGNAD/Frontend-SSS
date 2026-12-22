@@ -99,18 +99,14 @@ async function readTextHead(res, limit) {
 }
 
 // ─── Helper: icon MIME ────────────────────────────────────────────────────────
-// Đơn sắc (26/10/2026): cùng sắc DỊU với icon trong app (utils/fileColors.js `getIconColors`, bản
-// Tối) thay cho bảng màu tươi riêng của trang này (thư mục vàng đặc, ảnh lục, PDF hồng…). Viết
-// thành chuỗi tĩnh để Tailwind sinh được class.
 function mimeColor(mimeType, type, name) {
-  if (type === 'folder') return 'text-zinc-300';
-  if (PREVIEW_IMAGE(mimeType, name)) return 'text-[#9E8CC6]';
-  if (PREVIEW_VIDEO(mimeType, name)) return 'text-[#9A82C4]';
-  if (PREVIEW_AUDIO(mimeType, name)) return 'text-[#B97B9A]';
-  if (PREVIEW_PDF(mimeType, name)) return 'text-[#C08585]';
-  if (PREVIEW_DOCX(mimeType, name)) return 'text-[#7C93C4]';
-  if (PREVIEW_SHEET(mimeType, name)) return 'text-[#6A9F7E]';
-  if (PREVIEW_TEXT(mimeType, name)) return 'text-[#6A9DB5]';
+  if (type === 'folder') return 'text-[var(--ink-muted)]';
+  if (PREVIEW_IMAGE(mimeType, name) || PREVIEW_VIDEO(mimeType, name)) return 'text-[var(--hue-purple)]';
+  if (PREVIEW_AUDIO(mimeType, name)) return 'text-[var(--hue-indigo)]';
+  if (PREVIEW_PDF(mimeType, name)) return 'text-[var(--hue-red)]';
+  if (PREVIEW_DOCX(mimeType, name)) return 'text-[var(--hue-blue)]';
+  if (PREVIEW_SHEET(mimeType, name)) return 'text-emerald-700 dark:text-emerald-400';
+  if (PREVIEW_TEXT(mimeType, name)) return 'text-[var(--hue-cyan)]';
   return 'text-[var(--ink-subtle)]';
 }
 
@@ -121,7 +117,7 @@ function Skeleton({ className = '' }) {
 
 function SharePageSkeleton() {
   return (
-    <div className="dark min-h-screen bg-[var(--app-surface)] text-white flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <header className="border-b border-divider px-6 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
           <Skeleton className="h-10 w-10" />
@@ -142,12 +138,12 @@ function SharePageSkeleton() {
 function SharePageError({ message, onGoHome }) {
   const { t } = useLanguage();
   return (
-    <div className="dark min-h-screen bg-[var(--app-surface)] text-white flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4">
       <a href="/" className="mb-10 text-2xl font-bold tracking-tight select-none">
-        cloud<span className="text-blue-400">SSS</span>
+        cloud<span className="text-[var(--accent)]">SSS</span>
       </a>
       <div className="w-20 h-20 rounded-full bg-rose-500/10 flex items-center justify-center mb-6 ring-1 ring-rose-500/30">
-        <svg className="w-10 h-10 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <svg className="w-10 h-10 text-[var(--tone-danger)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
         </svg>
       </div>
@@ -274,7 +270,7 @@ function PdfCanvasViewer({ url, sizeBytes, zoom: externalZoom, rotation: externa
 
   if (error) {
     return (
-      <div className="text-rose-300 text-sm text-center py-10 bg-rose-500/10 rounded-xl border border-rose-500/20 px-6">
+      <div className="text-[var(--tone-danger)] text-sm text-center py-10 bg-[var(--tone-danger-soft)] rounded-xl border border-divider px-6">
         {error}
       </div>
     );
@@ -292,13 +288,13 @@ function PdfCanvasViewer({ url, sizeBytes, zoom: externalZoom, rotation: externa
       </div>
 
       {/* Điều hướng trang + Thu phóng (nếu không có external controls) */}
-      <div className="flex items-center gap-3 px-4 py-2 bg-white/5 border border-divider rounded-full select-none">
+      <div className="flex items-center gap-3 px-4 py-2 preview-panel rounded-full select-none">
         {externalZoom === undefined && (
           <>
             <button
               onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
               title={t('sharePage.zoomOut')}
-              className="p-1.5 rounded-full text-[var(--ink-subtle)] hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 rounded-full text-[var(--ink-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
@@ -310,13 +306,13 @@ function PdfCanvasViewer({ url, sizeBytes, zoom: externalZoom, rotation: externa
             <button
               onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
               title={t('sharePage.zoomIn')}
-              className="p-1.5 rounded-full text-[var(--ink-subtle)] hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 rounded-full text-[var(--ink-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
               </svg>
             </button>
-            <span className="w-px h-4 bg-white/10 mx-1" />
+            <span className="w-px h-4 bg-[var(--app-border)] mx-1" />
           </>
         )}
 
@@ -325,7 +321,7 @@ function PdfCanvasViewer({ url, sizeBytes, zoom: externalZoom, rotation: externa
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
-              className="p-1.5 rounded-full text-white disabled:opacity-30 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full choice disabled:opacity-30 transition-colors cursor-pointer"
               title={t('preview.page.prev')}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -338,7 +334,7 @@ function PdfCanvasViewer({ url, sizeBytes, zoom: externalZoom, rotation: externa
             <button
               onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
               disabled={currentPage >= numPages}
-              className="p-1.5 rounded-full text-white disabled:opacity-30 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full choice disabled:opacity-30 transition-colors cursor-pointer"
               title={t('preview.page.next')}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -439,7 +435,7 @@ function CodeTextPreview({ url, name }) {
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-mono text-[var(--ink)] truncate" title={name}>{name}</span>
           {isMd && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white/70 font-mono hidden sm:inline-block">
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--chip-fill)] text-[var(--ink-muted)] font-mono hidden sm:inline-block">
               Markdown
             </span>
           )}
@@ -457,9 +453,7 @@ function CodeTextPreview({ url, name }) {
                   key={id}
                   onClick={() => setMdViewMode(id)}
                   aria-pressed={mdViewMode === id}
-                  className={`choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer ${
-                    mdViewMode === id ? 'text-white' : 'text-[var(--ink-subtle)] hover:text-zinc-200'
-                  }`}
+                  className="choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer"
                 >
                   {t(labelKey)}
                 </button>
@@ -476,14 +470,14 @@ function CodeTextPreview({ url, name }) {
       </div>
       <div className="overflow-auto max-h-[60vh] text-xs font-mono">
         {isMd && mdViewMode === 'preview' ? (
-          <Suspense fallback={<pre className="m-0 p-6 sm:p-8 text-white/80 whitespace-pre-wrap">{content}</pre>}>
+          <Suspense fallback={<pre className="m-0 p-6 sm:p-8 whitespace-pre-wrap">{content}</pre>}>
             <MarkdownPreview
               className="p-4 sm:p-8 max-w-4xl mx-auto markdown-preview-content font-sans"
               text={content}
             />
           </Suspense>
         ) : (
-          <Suspense fallback={<pre className="m-0 p-4 text-white/80 whitespace-pre">{content}</pre>}>
+          <Suspense fallback={<pre className="m-0 p-4 whitespace-pre">{content}</pre>}>
             <CodeHighlighter
               language={language}
               showLineNumbers={true}
@@ -503,11 +497,11 @@ function RestrictedPreviewNotice({ file, message }) {
   const { t } = useLanguage();
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-[var(--ink-subtle)] text-center">
-      <div className="rounded-2xl border border-divider bg-white/5 p-5">
+      <div className="rounded-2xl surface-muted p-5">
         <FileTypeIcon mimeType={file.mimeType} type={file.type} name={file.name} />
       </div>
       <div className="space-y-1 max-w-md">
-        <p className="text-sm text-white/80 font-medium">{message}</p>
+        <p className="text-sm text-[var(--ink)] font-medium">{message}</p>
         <p className="text-xs text-[var(--ink-subtle)]">{t('sharePage.downloadOnly')}</p>
       </div>
     </div>
@@ -576,7 +570,7 @@ function PreviewArea({ file, previewUrl, loadingPreview, previewBlocked, token, 
     return <SharedInlineImage file={file} previewUrl={previewUrl} token={token} authToken={authToken} />;
   }
   if (PREVIEW_VIDEO(mimeType, name)) {
-    return <video controls className="max-h-[70vh] w-full rounded-xl bg-black" preload="metadata" src={previewUrl} />;
+    return <video controls className="max-h-[70vh] w-full rounded-xl" preload="metadata" src={previewUrl} />;
   }
   if (PREVIEW_AUDIO(mimeType, name)) {
     return (
@@ -701,7 +695,7 @@ function ChildFilePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col preview-stage animate-fade-in text-white select-none"
+      className="fixed inset-0 z-50 flex flex-col preview-stage animate-fade-in select-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -717,7 +711,7 @@ function ChildFilePreviewModal({
             </span>
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-white truncate max-w-md" title={file.name}>
+            <h3 className="text-sm font-semibold truncate max-w-md" title={file.name}>
               {file.name}
             </h3>
             <div className="flex items-center gap-2 text-xs text-[var(--ink-subtle)]">
@@ -739,20 +733,20 @@ function ChildFilePreviewModal({
               <button
                 onClick={zoomOut}
                 disabled={zoom <= ZOOM_MIN}
-                className="p-2 rounded-xl bg-white/10 disabled:opacity-30 text-white transition-all cursor-pointer"
+                className="p-2 rounded-xl surface-muted disabled:opacity-30 transition-all cursor-pointer"
                 title={t('preview.zoomOut')}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
                 </svg>
               </button>
-              <span className="text-xs font-mono px-2 py-1 bg-white/10 rounded-lg text-zinc-300 min-w-[50px] text-center">
+              <span className="text-xs font-mono px-2 py-1 bg-[var(--panel)] rounded-lg text-[var(--ink-muted)] min-w-[50px] text-center">
                 {Math.round(zoom * 100)}%
               </span>
               <button
                 onClick={zoomIn}
                 disabled={zoom >= ZOOM_MAX}
-                className="p-2 rounded-xl bg-white/10 disabled:opacity-30 text-white transition-all cursor-pointer"
+                className="p-2 rounded-xl surface-muted disabled:opacity-30 transition-all cursor-pointer"
                 title={t('preview.zoomIn')}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -761,7 +755,7 @@ function ChildFilePreviewModal({
               </button>
               <button
                 onClick={() => setRotation((r) => (r + 90) % 360)}
-                className="p-2 rounded-xl bg-white/10 text-white transition-all cursor-pointer"
+                className="p-2 rounded-xl surface-muted transition-all cursor-pointer"
                 title={t('preview.rotate')}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -795,7 +789,7 @@ function ChildFilePreviewModal({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-[var(--chip-fill)] hover:bg-[var(--app-border)] text-white transition-colors sm:ml-2 cursor-pointer"
+            className="p-2 rounded-full bg-[var(--chip-fill)] hover:bg-[var(--app-border)] transition-colors sm:ml-2 cursor-pointer"
             title={t('preview.close')}
             aria-label={t('preview.close')}
           >
@@ -826,12 +820,12 @@ function ChildFilePreviewModal({
         )}
 
         {error && !loading && !previewBlocked && (
-          <div className="max-w-md p-6 bg-red-500/10 border border-red-500/30 rounded-2xl text-center space-y-3">
-            <p className="text-sm text-red-300 font-medium">{error}</p>
+          <div className="max-w-md p-6 bg-[var(--tone-danger-soft)] border border-divider rounded-2xl text-center space-y-3">
+            <p className="text-sm text-[var(--tone-danger)] font-medium">{error}</p>
             {isDownloadAllowed && (
               <button
                 onClick={handleDownloadClick}
-                className="px-4 py-2 bg-white/10 text-xs font-semibold rounded-xl text-white transition-all cursor-pointer"
+                className="px-4 py-2 surface-muted text-xs font-semibold rounded-xl transition-all cursor-pointer"
               >
                 {t('preview.downloadToView')}
               </button>
@@ -859,27 +853,27 @@ function ChildFilePreviewModal({
             )}
 
             {isVid && (
-              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden bg-black border border-divider relative group flex flex-col items-center justify-center">
+              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden shadow-[var(--elev-sheet)] relative group flex flex-col items-center justify-center">
                 <video src={previewUrl} controls playsInline className="w-full max-h-[75vh] object-contain" />
               </div>
             )}
 
             {isAud && (
               <div className="p-8 preview-panel rounded-3xl flex flex-col items-center gap-6 text-center max-w-md w-full">
-                <div className="w-20 h-20 rounded-2xl bg-white/10 text-white/80 flex items-center justify-center border border-white/15 shadow-inner">
+                <div className="w-20 h-20 rounded-2xl surface-muted text-[var(--ink-muted)] flex items-center justify-center">
                   <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="m9 9 10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66A2.25 2.25 0 0 0 9 15.553Z" />
                   </svg>
                 </div>
                 <div className="space-y-1 max-w-full">
-                  <h4 className="font-bold text-white text-base truncate px-2" title={file.name}>
+                  <h4 className="font-bold text-base truncate px-2" title={file.name}>
                     {file.name}
                   </h4>
                   <p className="text-xs text-[var(--ink-subtle)]">
                     {t('preview.audio.label', { size: formatBytes(file.sizeBytes) })}
                   </p>
                 </div>
-                <div className="w-full bg-black/25 p-3 rounded-2xl border border-white/5">
+                <div className="w-full surface-muted p-3 rounded-2xl">
                   <audio src={previewUrl} controls className="w-full" />
                 </div>
               </div>
@@ -912,7 +906,7 @@ function ChildFilePreviewModal({
                 <svg className="w-16 h-16 text-[var(--ink-subtle)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25M9 16.5v.75m3-3v3M15 12v5.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
-                <h4 className="font-bold text-white text-sm wrap-anywhere">{file.name}</h4>
+                <h4 className="font-bold text-sm wrap-anywhere">{file.name}</h4>
                 <p className="text-xs text-[var(--ink-subtle)]">
                   {tooLarge
                     ? t('sharePage.preview.tooLarge', {
@@ -939,7 +933,7 @@ function ChildFilePreviewModal({
             <svg className="w-16 h-16 text-[var(--ink-subtle)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25M9 16.5v.75m3-3v3M15 12v5.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
             </svg>
-            <h4 className="font-bold text-white text-sm wrap-anywhere">{file.name}</h4>
+            <h4 className="font-bold text-sm wrap-anywhere">{file.name}</h4>
             <p className="text-xs text-[var(--ink-subtle)]">{t('sharePage.preview.cannot')}</p>
             {isDownloadAllowed && (
               <button
@@ -954,7 +948,7 @@ function ChildFilePreviewModal({
       </div>
 
       {showZoom && (
-        <div className="hidden sm:pointer-fine:block px-6 py-3 bg-[var(--panel)] border-t border-divider text-right text-xs text-[var(--ink-subtle)]">
+        <div className="hidden sm:pointer-fine:block px-6 py-3 bg-[var(--app-header)] border-t border-divider text-right text-xs text-[var(--ink-subtle)]">
           {t('preview.shortcuts')}
         </div>
       )}
@@ -1085,7 +1079,7 @@ function FolderBrowser({ token, rootFolderName, isDownloadAllowed, onOpenFile, s
               <button
                 onClick={() => handleBreadcrumb(idx)}
                 disabled={idx === stack.length - 1}
-                className="hover:text-white disabled:text-white/70 disabled:cursor-default transition-colors truncate max-w-[120px]"
+                className="hover:text-[var(--ink)] disabled:text-[var(--ink-muted)] disabled:cursor-default transition-colors truncate max-w-[120px]"
               >
                 {crumb.name}
               </button>
@@ -1098,7 +1092,7 @@ function FolderBrowser({ token, rootFolderName, isDownloadAllowed, onOpenFile, s
           <button
             onClick={handleDownloadZip}
             disabled={zipLoading}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+            className="shrink-0 flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -1125,7 +1119,7 @@ function FolderBrowser({ token, rootFolderName, isDownloadAllowed, onOpenFile, s
           <span className="text-sm">{t('sharePage.folder.empty')}</span>
         </div>
       ) : (
-        <div className="divide-y divide-white/[0.04]">
+        <div className="divide-y divide-[var(--app-border)]">
           {/* Header hàng */}
           <div className="grid grid-cols-[auto_1fr_auto_auto] gap-x-4 px-5 py-2 text-xs text-[var(--ink-subtle)] uppercase tracking-widest font-medium">
             <span />
@@ -1170,7 +1164,7 @@ function FolderBrowser({ token, rootFolderName, isDownloadAllowed, onOpenFile, s
               </span>
 
               {/* Tên */}
-              <span className="truncate text-sm text-white/80 group-hover:text-white transition-colors">
+              <span className="truncate text-sm text-[var(--ink-muted)] group-hover:text-[var(--ink)] transition-colors">
                 {item.name}
               </span>
 
@@ -1421,9 +1415,9 @@ export default function SharePage() {
 
   if (requiresPassword) {
     return (
-      <div className="dark min-h-screen bg-[var(--app-surface)] text-white flex items-center justify-center px-4">
+      <div className="min-h-screen flex items-center justify-center px-4">
         <div className="w-full max-w-md rounded-2xl popup-surface p-6">
-          <div className="mb-6 flex items-center justify-center text-white/70">
+          <div className="mb-6 flex items-center justify-center text-[var(--ink-subtle)]">
             <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
             </svg>
@@ -1446,7 +1440,7 @@ export default function SharePage() {
               />
             </div>
             {passwordError && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+              <div className="rounded-xl border border-divider bg-[var(--tone-danger-soft)] px-3 py-2 text-sm text-[var(--tone-danger)]">
                 {passwordError}
               </div>
             )}
@@ -1465,7 +1459,7 @@ export default function SharePage() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="dark min-h-screen bg-[var(--app-surface)] text-white flex flex-col">
+    <div className="min-h-screen flex flex-col">
 
       {/* ── Header sticky ────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-20 border-b border-divider bg-[var(--app-header)] px-4 sm:px-6 py-3">
@@ -1485,7 +1479,7 @@ export default function SharePage() {
             )}
             <span className="truncate">
               <span className="text-[var(--ink-subtle)] mr-1">{t('sharePage.sharedBy')}</span>
-              <span className="font-medium text-white/80">{owner?.fullName ?? t('profile.defaultName')}</span>
+              <span className="font-medium text-[var(--ink)]">{owner?.fullName ?? t('profile.defaultName')}</span>
             </span>
           </div>
 
@@ -1567,14 +1561,14 @@ export default function SharePage() {
           />
         ) : (
           /* ── FILE: Preview Panel ─────────────────────────────────────────── */
-          <section className="rounded-2xl surface-muted overflow-hidden" aria-label={t('sharePage.previewAria')}>
+          <section className="rounded-2xl preview-stage border border-divider overflow-hidden" aria-label={t('sharePage.previewAria')}>
             <div className="flex items-center justify-between px-5 py-3 border-b border-divider">
               <span className="text-xs font-medium text-[var(--ink-subtle)] uppercase tracking-widest">{t('sharePage.previewLabel')}</span>
               {isDownloadAllowed && (
                 <button
                   onClick={handleDownload}
                   disabled={downloadLoading}
-                  className="flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -1621,7 +1615,7 @@ export default function SharePage() {
         <div className="mt-12 text-center">
           <p className="text-[var(--ink-subtle)] text-sm">
             {t('sharePage.cta.question')}{' '}
-            <a href="/register" className="text-white/85 hover:text-white underline underline-offset-2 transition-colors">
+            <a href="/register" className="text-[var(--accent)] hover:text-[var(--ink)] underline underline-offset-2 transition-colors">
               {t('sharePage.cta.register')}
             </a>
           </p>

@@ -55,6 +55,7 @@
   --search-hover: #dfe5ee;
   --avatar: #0b57d0;
   --overlay: rgb(0 0 0 / 40%);
+  --preview-opacity: 82%;
   --popup-shadow: 0 2px 6px rgb(60 64 67 / 14%), 0 12px 32px -4px rgb(60 64 67 / 22%);
   --card-shadow: 0 1px 2px rgb(60 64 67 / 30%), 0 1px 3px 1px rgb(60 64 67 / 15%);
   /* Ba tầng nổi: thẻ nằm yên, thẻ khi rê chuột, tấm nội dung lớn. */
@@ -214,12 +215,25 @@ body {
 }
 
 @utility preview-stage {
-  background-color: #090d14;
+  color: var(--ink);
+  background-color: var(--app-surface);
+
+  /* Làm mờ và khử màu của hình thu nhỏ phía sau để chúng không hắt màu
+     qua ảnh trong suốt. Giữ nền đặc nếu trình duyệt không hỗ trợ. */
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: color-mix(in srgb, var(--app-surface) var(--preview-opacity), transparent);
+    backdrop-filter: blur(32px) grayscale(1) contrast(0.7);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--app-surface);
+    backdrop-filter: none;
+  }
 }
 
 @utility preview-panel {
-  background-color: #1b2432;
-  border: 1px solid #40506a;
+  @apply panel-surface;
+  box-shadow: var(--elev-1);
 }
 
 @utility control-selected {
@@ -288,6 +302,7 @@ body {
 
 /* Màu nền theo đúng trạng thái mà trình đọc màn hình nhận được. */
 .choice:where(:enabled):hover,
+:where(button:enabled).preview-panel:hover,
 :where(button:enabled).surface-muted:hover {
   background-color: var(--row-hover);
 }
@@ -469,7 +484,7 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85em;
   padding: 0.2em 0.4em;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--preview-code-bg);
   border-radius: 0.25rem;
   color: var(--accent);
 }
@@ -497,8 +512,8 @@ body {
 }
 
 .markdown-preview-content th {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--panel);
+  border: 1px solid var(--preview-border);
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 600;
@@ -506,17 +521,17 @@ body {
 }
 
 .markdown-preview-content td {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--preview-border);
   padding: 0.5rem 0.75rem;
 }
 
 .markdown-preview-content tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--row-hover);
 }
 
 .markdown-preview-content hr {
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--preview-border);
   margin: 1.5rem 0;
 }
 
@@ -695,8 +710,7 @@ body {
  * được sửa khi bỏ mammoth.
  *
  * Chỉ chỉnh lại phần vỏ: wrapper mặc định của thư viện tô nền xám và chừa 30px
- * padding cho một trình xem đứng một mình, còn ở đây nó nằm trong khung tối của
- * cửa sổ xem trước nên nền xám đó cắt ngang bố cục.
+ * padding cho một trình xem đứng một mình. Ở đây dùng nền của cửa sổ xem trước.
  */
 .docx-preview-host {
   overflow-x: auto;

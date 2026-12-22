@@ -300,8 +300,8 @@ function PdfCanvasViewer({ url, sizeBytes, zoom = 1, rotation = 0, onWheelZoom }
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 text-zinc-400 py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-white/60" />
+      <div className="flex flex-col items-center justify-center gap-3 text-[var(--ink-subtle)] py-20">
+        <Loader2 className="w-8 h-8 animate-spin" />
         <p className="text-sm font-medium">{t('preview.pdf.rendering')}</p>
       </div>
     );
@@ -309,7 +309,7 @@ function PdfCanvasViewer({ url, sizeBytes, zoom = 1, rotation = 0, onWheelZoom }
 
   if (error) {
     return (
-      <div className="p-6 text-center text-red-300 bg-red-500/10 border border-red-500/20 rounded-2xl max-w-md">
+      <div className="p-6 text-center text-[var(--tone-danger)] bg-[var(--tone-danger-soft)] border border-divider rounded-2xl max-w-md">
         <p className="text-sm">{error}</p>
       </div>
     );
@@ -333,20 +333,20 @@ function PdfCanvasViewer({ url, sizeBytes, zoom = 1, rotation = 0, onWheelZoom }
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
-            className="p-1.5 rounded-full text-white disabled:opacity-30 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full choice disabled:opacity-30 transition-colors cursor-pointer"
             title={t('preview.page.prev')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <span className="text-xs font-mono text-zinc-300 font-semibold">
+          <span className="text-xs font-mono text-[var(--ink-muted)] font-semibold">
             {t('preview.page.counter', { current: currentPage, total: numPages })}
           </span>
 
           <button
             onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
             disabled={currentPage >= numPages}
-            className="p-1.5 rounded-full text-white disabled:opacity-30 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full choice disabled:opacity-30 transition-colors cursor-pointer"
             title={t('preview.page.next')}
           >
             <ChevronRight className="w-4 h-4" />
@@ -383,8 +383,8 @@ function MediaSupportNotice({ diagnosis, fileName, onDownload, t, inline = false
   const { Icon, tone } = VISUALS[diagnosis] || VISUALS['src-unsupported'];
 
   const TONES = {
-    amber: 'bg-amber-950 border-amber-500/40 text-amber-100',
-    rose: 'bg-rose-950 border-rose-500/40 text-rose-100',
+    amber: 'bg-[var(--tone-warn-soft)] border-amber-500/40 text-[var(--tone-warn)]',
+    rose: 'bg-[var(--tone-danger-soft)] border-rose-500/40 text-[var(--tone-danger)]',
   };
 
   const ext = (fileName || '').includes('.')
@@ -408,7 +408,7 @@ function MediaSupportNotice({ diagnosis, fileName, onDownload, t, inline = false
       </div>
       <button
         onClick={onDownload}
-        className="px-3 py-1.5 bg-white/15 text-white rounded-lg transition-colors font-semibold text-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
+        className="px-3 py-1.5 bg-current/10 rounded-lg transition-colors font-semibold text-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
       >
         <Download weight="bold" className="w-3.5 h-3.5" />
         <span>{t('preview.media.downloadAndOpenLocally')}</span>
@@ -895,22 +895,21 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
   // sổ (container query `@2xl`, 672px): trên thanh đầu khi rộng, dưới chân khi hẹp. Trước đây nó luôn nằm trên thanh đầu,
   // và ở màn 360–390px năm nút này đè lên tên tệp rồi đẩy nút Tải xuống cùng nút Đóng
   // ra ngoài mép phải — người dùng không đóng nổi cửa sổ xem trước.
-  // Kiểu Google Drive: các nút chỉ là biểu tượng nằm chung MỘT viên bo tròn (xem
-  // `PILL`), không mỗi nút một nền riêng.
+  // Các nút dùng chung một nền bo tròn.
   const iconButton =
-    'p-2 rounded-full text-white/90 disabled:opacity-30 transition-colors cursor-pointer';
+    'p-2 rounded-full choice disabled:opacity-30 transition-colors cursor-pointer';
   const zoomControls = (isImage || isPdf) && url ? (
     <>
       <button onClick={handleZoomOut} disabled={zoom <= ZOOM_MIN} className={iconButton} title={t('preview.zoomOut')}>
         <ZoomOut className="w-[18px] h-[18px]" />
       </button>
-      <span className="text-xs font-medium tabular-nums text-white/80 min-w-[44px] text-center">
+      <span className="text-xs font-medium tabular-nums text-[var(--ink-muted)] min-w-[44px] text-center">
         {Math.round(zoom * 100)}%
       </span>
       <button onClick={handleZoomIn} disabled={zoom >= ZOOM_MAX} className={iconButton} title={t('preview.zoomIn')}>
         <ZoomIn className="w-[18px] h-[18px]" />
       </button>
-      <div className="w-px h-5 bg-white/15 mx-0.5" />
+      <div className="w-px h-5 bg-[var(--app-border)] mx-0.5" />
       <button onClick={handleRotate} className={iconButton} title={t('preview.rotate')}>
         <RotateCw className="w-[18px] h-[18px]" />
       </button>
@@ -919,6 +918,10 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
       </button>
     </>
   ) : null;
+
+  // Chừa chỗ phía trên tài liệu để thanh công cụ nổi không che tên tệp, tab hoặc dòng đầu.
+  const hasFloatingTools = Boolean(zoomControls) || comments.supported;
+  const reserveToolbarSpace = hasFloatingTools && (isPdf || isDocx || isSheet || isCodeOrText);
 
   return (
     // Panel AI mở ra ở cột phải và ĐÈ lên cửa sổ này. Không nhường chỗ thì nó che đúng
@@ -933,11 +936,8 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
     // không đọc bề ngang màn hình (`sm:`). Panel AI mở ra thì cửa sổ chỉ còn phần bên
     // trái — điện thoại xoay ngang 844px còn 428px — mà breakpoint theo màn hình vẫn
     // tưởng là màn rộng, bày đủ nút zoom lên thanh đầu và đẩy nút Đóng ra ngoài.
-    //
-    // Nền xem trước luôn tối. Lớp `dark` đồng bộ màu của thanh công cụ và nội dung
-    // với nền này ngay cả khi ứng dụng đang dùng giao diện sáng.
     <div
-      className={`dark @container fixed inset-0 z-50 flex flex-col preview-stage animate-fade-in text-white select-none transition-[padding] duration-200 ${
+      className={`@container fixed inset-0 z-50 flex flex-col preview-stage animate-fade-in select-none transition-[padding] duration-200 ${
         aiDocked ? 'sm:pr-[27.5rem] lg:pr-[31.5rem]' : ''
       }`}
     >
@@ -946,19 +946,19 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
         <div className="flex items-center gap-1 @lg:gap-2 min-w-0 flex-1">
           <button
             onClick={onClose}
-            className="p-2.5 rounded-full text-white/90 transition-colors cursor-pointer shrink-0"
+            className="p-2.5 rounded-full row-hover transition-colors cursor-pointer shrink-0"
             title={t('preview.close')}
             aria-label={t('preview.close')}
           >
             <X className="w-5 h-5" />
           </button>
           <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white/90 bg-white/12 ring-1 ring-white/15"
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[var(--ink-muted)] surface-muted"
           >
             {isImage ? <FileImage className="w-4 h-4" /> : isVideo ? <FileVideo className="w-4 h-4" /> : isAudio ? <FileAudio className="w-4 h-4" /> : isSheet ? <FileSpreadsheet className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
           </div>
           <div className="min-w-0 pl-1">
-            <h3 className="text-sm @2xl:text-base font-medium text-white truncate @2xl:max-w-xl" title={item.name}>
+            <h3 className="text-sm @2xl:text-base font-medium truncate @2xl:max-w-xl" title={item.name}>
               {item.name}
             </h3>
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-subtle)] whitespace-nowrap min-w-0">
@@ -998,10 +998,10 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               setCommentsOpen(false);
               openAi(item, 'chat');
             }}
-            className="relative flex items-center gap-2 px-2.5 @lg:px-4 py-2 rounded-full preview-panel text-white text-sm font-medium transition-colors cursor-pointer"
+            className="relative flex items-center gap-2 px-2.5 @lg:px-4 py-2 rounded-full preview-panel text-sm font-medium transition-colors cursor-pointer"
             title={t('preview.askAi')}
           >
-            <Sparkles className="w-4 h-4 text-white/90" />
+            <Sparkles className="w-4 h-4" />
             <span className="hidden @lg:inline">{t('preview.askAi')}</span>
           </button>
 
@@ -1017,12 +1017,12 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
         </div>
       </div>
 
-      {/* Vùng xem và cột nhận xét dùng chung giao diện tối. */}
+      {/* Vùng xem và cột nhận xét */}
       <div className="flex-1 min-h-0 flex relative">
-      <div className="flex-1 min-w-0 flex items-center justify-center overflow-hidden p-2 @lg:p-6 relative">
+      <div className={`flex-1 min-w-0 flex items-center justify-center overflow-hidden p-2 @lg:p-6 relative ${reserveToolbarSpace ? '@2xl:pt-14' : ''}`}>
         {/* Góc trên bên trái, như Google: viên phóng/xoay + viên "Nhận xét". Cửa sổ hẹp thì
             viên phóng/xoay nằm ở thanh dưới, nút nhận xét nằm trên thanh đầu. */}
-        {(zoomControls || comments.supported) && (
+        {hasFloatingTools && (
           <div className="hidden @2xl:flex absolute top-1 left-3 z-10 items-center gap-2">
             {zoomControls && (
               <div className="relative flex items-center gap-0.5 px-1.5 py-1 rounded-full preview-panel">
@@ -1051,7 +1051,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
           <button
             type="button"
             onClick={goPrev}
-            className="absolute left-2 @2xl:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center preview-panel text-white transition-colors cursor-pointer"
+            className="absolute left-2 @2xl:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center preview-panel transition-colors cursor-pointer"
             title={t('preview.prevFile', { name: prevItem.name })}
             aria-label={t('preview.prevFile', { name: prevItem.name })}
           >
@@ -1062,7 +1062,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
           <button
             type="button"
             onClick={goNext}
-            className="absolute right-2 @2xl:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center preview-panel text-white transition-colors cursor-pointer"
+            className="absolute right-2 @2xl:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 @2xl:w-11 @2xl:h-11 rounded-full flex items-center justify-center preview-panel transition-colors cursor-pointer"
             title={t('preview.nextFile', { name: nextItem.name })}
             aria-label={t('preview.nextFile', { name: nextItem.name })}
           >
@@ -1071,18 +1071,18 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
         )}
 
         {loading && (
-          <div className="flex flex-col items-center gap-3 text-zinc-400">
-            <Loader2 className="w-10 h-10 animate-spin text-white/60" />
+          <div className="flex flex-col items-center gap-3 text-[var(--ink-subtle)]">
+            <Loader2 className="w-10 h-10 animate-spin" />
             <p className="text-sm font-medium">{t('preview.loading')}</p>
           </div>
         )}
 
         {error && !loading && (
-          <div className="max-w-md mx-2 p-6 bg-red-500/10 border border-red-500/30 rounded-2xl text-center space-y-3">
-            <p className="text-sm text-red-600 dark:text-red-300 font-medium">{error}</p>
+          <div className="max-w-md mx-2 p-6 bg-[var(--tone-danger-soft)] border border-divider rounded-2xl text-center space-y-3">
+            <p className="text-sm text-[var(--tone-danger)] font-medium">{error}</p>
             <button
               onClick={handleDownload}
-              className="px-4 py-2 bg-white dark:bg-white/10 border border-zinc-200 dark:border-transparent text-xs font-semibold rounded-xl text-zinc-700 dark:text-white transition-all cursor-pointer"
+              className="px-4 py-2 surface-muted text-xs font-semibold rounded-xl transition-all cursor-pointer"
             >
               {t('preview.downloadToView')}
             </button>
@@ -1109,7 +1109,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               />
             )}
             {isImage && !previewImage.src && (
-              <Loader2 className="w-10 h-10 animate-spin text-white/70" />
+              <Loader2 className="w-10 h-10 animate-spin text-[var(--ink-subtle)]" />
             )}
             {isImage && (
               <ImageStagePill
@@ -1120,14 +1120,14 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isVideo && (
-              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/10 relative group flex flex-col items-center justify-center">
+              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden shadow-[var(--elev-sheet)] relative group flex flex-col items-center justify-center">
                 {/* Lời nhắc chung: chỉ hiện khi RÊ CHUỘT và chỉ khi chưa phát hiện vấn đề
                     gì cụ thể. Đã có kết luận thật thì khối cảnh báo bên dưới nói rõ hơn,
                     hai khối cùng lúc chỉ chèn lên nhau. */}
                 {!playerDiagnosis && (
-                  <div className="absolute top-4 left-4 right-4 preview-panel text-xs text-zinc-200 p-3 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 flex flex-wrap items-center justify-between gap-2">
+                  <div className="absolute top-4 left-4 right-4 preview-panel text-xs p-3 rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-200 z-10 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-white/70 animate-pulse shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
                       <span className="leading-relaxed">
                         <strong>{t('preview.audio.noticeTitle')}</strong> {t('preview.audio.notice')}
                       </span>
@@ -1182,18 +1182,18 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
 
             {isAudio && (
               <div className="relative p-8 preview-panel rounded-[28px] flex flex-col items-center gap-6 text-center max-w-md w-full">
-                <div className="w-20 h-20 rounded-2xl bg-white/10 text-white/80 flex items-center justify-center border border-white/15 shadow-inner">
+                <div className="w-20 h-20 rounded-2xl surface-muted text-[var(--ink-muted)] flex items-center justify-center">
                   <FileAudio className="w-10 h-10" />
                 </div>
                 <div className="space-y-1 max-w-full">
-                  <h4 className="font-bold text-white text-base truncate px-2" title={item.name}>
+                  <h4 className="font-bold text-base truncate px-2" title={item.name}>
                     {item.name}
                   </h4>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-[var(--ink-subtle)]">
                     {t('preview.audio.label', { size: formatBytes(item.sizeBytes) })}
                   </p>
                 </div>
-                <div className="w-full bg-black/25 p-3 rounded-2xl border border-white/5">
+                <div className="w-full surface-muted p-3 rounded-2xl">
                   <audio
                     key={`${item.id}:${mediaReloadNonce}`}
                     ref={mediaRef}
@@ -1219,7 +1219,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                 />
                 <button
                   onClick={handleDownload}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 bg-white/10 text-xs font-semibold rounded-xl text-white transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 surface-muted text-xs font-semibold rounded-xl transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>{t('preview.audio.download')}</span>
@@ -1238,15 +1238,15 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden panel-surface flex flex-col">
                 <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
-                    <span className="hidden @lg:inline font-semibold text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
+                    <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-[var(--ink-subtle)]" />
+                    <span className="hidden @lg:inline font-semibold text-[var(--ink)] truncate">{item.name}</span>
                   </div>
                   <span>{t('preview.wordDocument')} • {formatBytes(item.sizeBytes)}</span>
                 </div>
                 {/* Không còn class typography nào ở đây: `docx-preview` dựng lại
                     font, cỡ chữ, lề và khổ giấy ĐÚNG như trong tệp, nên mọi thứ áp
                     từ ngoài vào đều là ghi đè lên định dạng thật của tài liệu. */}
-                <div className="flex-1 overflow-auto p-4 @lg:p-8 bg-zinc-100 dark:bg-black/25 flex justify-center">
+                <div className="flex-1 overflow-auto p-4 @lg:p-8 bg-[var(--panel)] flex justify-center">
                   <DocxRenderer url={url} onDownload={handleDownload} />
                 </div>
               </div>
@@ -1256,8 +1256,8 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden panel-surface flex flex-col">
                 <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileSpreadsheet weight="bold" className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
-                    <span className="hidden @lg:inline font-semibold text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
+                    <FileSpreadsheet weight="bold" className="w-3.5 h-3.5 shrink-0 text-[var(--ink-subtle)]" />
+                    <span className="hidden @lg:inline font-semibold text-[var(--ink)] truncate">{item.name}</span>
                   </div>
                   <span className="shrink-0">{t('preview.sheet.label')} • {formatBytes(item.sizeBytes)}</span>
                 </div>
@@ -1269,10 +1269,10 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
               <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden panel-surface flex flex-col">
                 <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
-                    <span className="hidden @lg:inline font-semibold text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
+                    <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-[var(--ink-subtle)]" />
+                    <span className="hidden @lg:inline font-semibold text-[var(--ink)] truncate">{item.name}</span>
                     {isMd && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/10 text-zinc-600 dark:text-zinc-300 font-mono hidden @lg:inline-block">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--chip-fill)] text-[var(--ink-muted)] font-mono hidden @lg:inline-block">
                         Markdown
                       </span>
                     )}
@@ -1290,9 +1290,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                             key={id}
                             onClick={() => setMdViewMode(id)}
                             aria-pressed={mdViewMode === id}
-                            className={`choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer ${
-                              mdViewMode === id ? 'text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
+                            className="choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer"
                           >
                             {t(labelKey)}
                           </button>
@@ -1301,17 +1299,17 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                     )}
                     <button
                       onClick={handleCopyText}
-                      className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-transparent text-[11px] font-sans font-semibold text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg panel-surface row-hover text-[11px] font-sans font-semibold text-[var(--ink-muted)] transition-colors cursor-pointer"
                     >
                       {copied ? t('preview.copied') : t('preview.copy')}
                     </button>
                     <span className="hidden @lg:inline">UTF-8 • {formatBytes(item.sizeBytes)}</span>
                   </div>
                 </div>
-                <div className="flex-1 overflow-auto text-xs text-zinc-700 dark:text-zinc-200 selection:bg-zinc-400/40">
+                <div className="flex-1 overflow-auto text-xs text-[var(--ink)] selection:bg-zinc-400/40">
                   {isLoadingText ? (
-                    <div className="flex flex-col items-center justify-center gap-3 text-zinc-400 py-20">
-                      <Loader2 className="w-8 h-8 animate-spin text-white/60" />
+                    <div className="flex flex-col items-center justify-center gap-3 text-[var(--ink-subtle)] py-20">
+                      <Loader2 className="w-8 h-8 animate-spin" />
                       <p className="text-sm font-medium">{t('preview.text.loading')}</p>
                     </div>
                   ) : textError ? (
@@ -1320,11 +1318,11 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                        nó chạy qua Prism, được tô màu cú pháp, và bấm Sao chép thì chép
                        đúng câu báo lỗi đó vào clipboard. */
                     <div className="flex flex-col items-center justify-center gap-3 py-20 px-6 text-center">
-                      <AlertTriangle className="w-8 h-8 text-red-400" />
-                      <p className="text-sm text-red-500 dark:text-red-300 font-medium">{textError}</p>
+                      <AlertTriangle className="w-8 h-8 text-[var(--tone-danger)]" />
+                      <p className="text-sm text-[var(--tone-danger)] font-medium">{textError}</p>
                       <button
                         onClick={handleDownload}
-                        className="px-4 py-2 bg-zinc-100 dark:bg-white/10 text-xs font-semibold rounded-xl text-zinc-700 dark:text-white transition-all cursor-pointer"
+                        className="px-4 py-2 surface-muted text-xs font-semibold rounded-xl transition-all cursor-pointer"
                       >
                         {t('preview.downloadToView')}
                       </button>
@@ -1333,7 +1331,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                     isMd && mdViewMode === 'preview' ? (
                       <Suspense
                         fallback={
-                          <pre className="m-0 p-6 @lg:p-10 max-w-4xl mx-auto text-sm text-zinc-200 whitespace-pre-wrap">
+                          <pre className="m-0 p-6 @lg:p-10 max-w-4xl mx-auto text-sm whitespace-pre-wrap">
                             {textContent}
                           </pre>
                         }
@@ -1348,10 +1346,10 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                       // đưa cho nó vài MB là treo tab. Tệp lớn hiển thị thô, đọc
                       // được và cuộn được, chỉ không có màu cú pháp.
                       <div className="flex flex-col h-full">
-                        <div className="px-4 py-2 text-[11px] text-amber-300 bg-amber-500/10 border-b border-amber-500/20 shrink-0">
+                        <div className="px-4 py-2 text-[11px] text-[var(--tone-warn)] bg-[var(--tone-warn-soft)] border-b border-divider shrink-0">
                           {t('preview.highlightOff', { size: formatBytes(item.sizeBytes) })}
                         </div>
-                        <pre className="flex-1 overflow-auto p-4 m-0 text-xs font-mono text-zinc-200 whitespace-pre">
+                        <pre className="flex-1 overflow-auto p-4 m-0 text-xs font-mono whitespace-pre">
                           {textContent}
                         </pre>
                       </div>
@@ -1360,7 +1358,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                       // thay vì một khung trống.
                       <Suspense
                         fallback={
-                          <pre className="m-0 p-4 text-xs font-mono text-zinc-200 whitespace-pre">
+                          <pre className="m-0 p-4 text-xs font-mono whitespace-pre">
                             {textContent}
                           </pre>
                         }
@@ -1395,7 +1393,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                           return map[ext] || 'text';
                         })()}
                         showLineNumbers={true}
-                        customStyle={{ margin: 0, padding: '1rem', background: 'transparent', minHeight: '100%', color: '#e2e8f0' }}
+                        customStyle={{ margin: 0, padding: '1rem', background: 'transparent', minHeight: '100%' }}
                         wrapLines={true}
                       >
                         {textContent}
@@ -1403,7 +1401,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                       </Suspense>
                     )
                   ) : (
-                    <div className="text-zinc-400 p-6 font-mono text-center">{t('preview.text.empty')}</div>
+                    <div className="text-[var(--ink-subtle)] p-6 font-mono text-center">{t('preview.text.empty')}</div>
                   )}
                 </div>
               </div>
@@ -1411,9 +1409,9 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
 
             {!isImage && !isVideo && !isAudio && !isPdf && !isCodeOrText && !isDocx && !isSheet && (
               <div className="relative p-8 preview-panel rounded-[28px] flex flex-col items-center gap-4 text-center max-w-sm">
-                <FileText className="w-16 h-16 text-white/50" />
-                <h4 className="font-bold text-white text-sm">{item.name}</h4>
-                <p className="text-xs text-zinc-400">
+                <FileText className="w-16 h-16 text-[var(--ink-subtle)]" />
+                <h4 className="font-bold text-sm">{item.name}</h4>
+                <p className="text-xs text-[var(--ink-subtle)]">
                   {Number(item.sizeBytes) > PREVIEW_MAX_BYTES
                     ? t('preview.tooBig')
                     : t('preview.unsupported')}

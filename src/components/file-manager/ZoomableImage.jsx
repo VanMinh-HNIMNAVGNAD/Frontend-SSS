@@ -306,7 +306,7 @@ export default function ZoomableImage({
           transition: isInteracting ? 'none' : 'transform 180ms cubic-bezier(0.2, 0, 0.2, 1)',
           willChange: 'transform',
         }}
-        className={`${layout ? '' : 'max-w-full max-h-full '}object-contain shadow-2xl shadow-black/50 pointer-events-none select-none`}
+        className={`${layout ? '' : 'max-w-full max-h-full '}object-contain pointer-events-none select-none`}
       />
     </div>
   );

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/prism-async-light';
 import languageLoaders from 'react-syntax-highlighter/dist/esm/async-languages/prism';
+import a11yOneLight from 'react-syntax-highlighter/dist/esm/styles/prism/a11y-one-light';
 import vscDarkPlus from 'react-syntax-highlighter/dist/esm/styles/prism/vsc-dark-plus';
+import useTheme from '../../hooks/useTheme';
 
 /**
  * Tô màu mã nguồn cho khung xem trước + trang chia sẻ — bản NẠP DẦN (##85).
@@ -63,6 +65,7 @@ async function prepare(language) {
 }
 
 export default function CodeHighlighter({ language, ...props }) {
+  const { isDark } = useTheme();
   const lang = ALIASES[language] ?? language;
   const needsPrepare = Boolean(COMPANIONS[lang]) && !prepared.has(lang);
   const [readyLang, setReadyLang] = useState(needsPrepare ? null : lang);
@@ -85,5 +88,5 @@ export default function CodeHighlighter({ language, ...props }) {
   // Lúc chuẩn bị: vẽ chữ thô bằng CHÍNH bộ tô này ('text' không tải gì) — cùng khung, cùng số
   // dòng, nên lúc màu đổ vào không có cú nhảy bố cục nào.
   const shown = needsPrepare && readyLang !== lang ? 'text' : lang;
-  return <SyntaxHighlighter language={shown} style={vscDarkPlus} {...props} />;
+  return <SyntaxHighlighter language={shown} style={isDark ? vscDarkPlus : a11yOneLight} {...props} />;
 }

@@ -13,7 +13,7 @@ import { formatBytes } from '../../utils/formatFileSize';
 export default function ImageStagePill({ stage, sizeBytes, onLoadOriginal }) {
   const { t } = useLanguage();
   const base =
-    'absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-full preview-panel text-xs text-white/90 whitespace-nowrap';
+    'absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-full preview-panel text-xs whitespace-nowrap';
   const original = stage.original;
 
   if (stage.stage === 'placeholder' && stage.src) {
@@ -33,8 +33,8 @@ export default function ImageStagePill({ stage, sizeBytes, onLoadOriginal }) {
           {pct == null ? t('preview.image.loadingOriginal') : t('preview.image.loadingOriginalPct', { percent: pct })}
         </span>
         {pct != null && (
-          <span className="block w-40 h-1 rounded-full bg-white/15 overflow-hidden">
-            <span className="block h-full bg-white/70 transition-[width] duration-150" style={{ width: `${pct}%` }} />
+          <span className="block w-40 h-1 rounded-full bg-[var(--app-border)] overflow-hidden">
+            <span className="block h-full bg-[var(--accent)] transition-[width] duration-150" style={{ width: `${pct}%` }} />
           </span>
         )}
       </div>

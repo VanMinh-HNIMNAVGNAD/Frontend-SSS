@@ -121,7 +121,7 @@ export default function SelectDropdown({
     return (
         <div className="relative inline-block shrink-0 whitespace-nowrap text-left" ref={dropdownRef}>
             <div
-                className={`flex items-center h-9 rounded-lg border transition-colors select-none ${
+                className={`flex items-center h-9 rounded-full border transition-colors select-none ${
                     active ? 'control-selected text-[var(--selected-ink)] border-transparent' : 'bg-[var(--app-surface)] border-[var(--control-border)] hover:bg-[var(--row-hover)]'
                 }`}
             >
@@ -139,8 +139,8 @@ export default function SelectDropdown({
                     aria-haspopup="listbox"
                     aria-expanded={isOpen}
                     title={label}
-                    className={`flex items-center gap-1.5 h-full rounded-lg text-[13px] cursor-pointer focus-visible:-outline-offset-2 ${
-                        showClear ? 'pl-3 pr-1' : 'px-3'
+                    className={`flex items-center gap-1.5 h-full rounded-full text-[13px] cursor-pointer focus-visible:-outline-offset-2 ${
+                        showClear ? 'pl-3.5 pr-1' : 'px-3.5'
                     } ${active ? 'font-semibold' : 'font-medium'}`}
                 >
                     {Icon && (
@@ -173,7 +173,7 @@ export default function SelectDropdown({
                     role="listbox"
                     aria-label={label}
                     onKeyDown={handleMenuKey}
-                    className="fixed popup-surface rounded-xl p-1.5 z-[1000] overflow-y-auto overscroll-contain animate-fade-in"
+                    className="fixed popup-surface rounded-2xl p-1.5 z-[1000] overflow-y-auto overscroll-contain animate-fade-in"
                     style={menuPosition}
                 >
                     {options.map((option) => {

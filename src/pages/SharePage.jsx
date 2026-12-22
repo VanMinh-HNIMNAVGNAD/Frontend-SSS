@@ -777,7 +777,7 @@ function ChildFilePreviewModal({
               onClick={handleDownloadClick}
               disabled={downloading}
               aria-label={downloading ? t('sharePage.downloading') : t('common.download')}
-              className="flex items-center gap-2 p-2.5 sm:px-3 sm:py-2 rounded-xl btn-accent text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+              className="flex items-center gap-2 p-2.5 sm:px-3 sm:py-2 rounded-full btn-accent text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
             >
               {downloading ? (
                 <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -924,7 +924,7 @@ function ChildFilePreviewModal({
                 {isDownloadAllowed && (
                   <button
                     onClick={handleDownloadClick}
-                    className="w-full py-2.5 btn-accent hover:brightness-110 text-xs font-semibold rounded-xl text-white shadow-lg transition-all cursor-pointer"
+                    className="w-full py-2.5 btn-accent hover:brightness-110 text-xs font-semibold rounded-full text-white shadow-lg transition-all cursor-pointer"
                   >
                     {t('preview.downloadOriginal')}
                   </button>
@@ -944,7 +944,7 @@ function ChildFilePreviewModal({
             {isDownloadAllowed && (
               <button
                 onClick={handleDownloadClick}
-                className="w-full py-2.5 btn-accent hover:brightness-110 text-xs font-semibold rounded-xl text-white shadow-lg transition-all cursor-pointer"
+                className="w-full py-2.5 btn-accent hover:brightness-110 text-xs font-semibold rounded-full text-white shadow-lg transition-all cursor-pointer"
               >
                 {t('preview.downloadOriginal')}
               </button>
@@ -1441,7 +1441,7 @@ export default function SharePage() {
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder={t('sharePage.password.placeholder')}
-                className="form-field w-full rounded-lg px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)]"
+                className="form-field w-full rounded-xl px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)]"
                 autoFocus
               />
             </div>
@@ -1453,7 +1453,7 @@ export default function SharePage() {
             <button
               type="submit"
               disabled={passwordSubmitting}
-              className="w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-60"
+              className="w-full rounded-full btn-accent px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-60"
             >
               {passwordSubmitting ? t('sharePage.password.submitting') : t('sharePage.password.submit')}
             </button>

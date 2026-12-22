@@ -409,7 +409,7 @@ function MovePanel({ items, onClose, onMoved }) {
                             type="button"
                             onClick={handleMove}
                             disabled={Boolean(blockedReason) || isMoving}
-                            className="flex items-center gap-2 px-5 py-2 text-sm font-semibold btn-accent hover:brightness-105 rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                            className="flex items-center gap-2 px-5 py-2 text-sm font-semibold btn-accent hover:brightness-105 rounded-full shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                         >
                             {isMoving && <Loader2 className="w-4 h-4 animate-spin" />}
                             {isMoving ? t('move.moving') : t('move.here')}

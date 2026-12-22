@@ -177,7 +177,7 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
         <div className="pt-2 border-t flex justify-end border-divider">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-sm font-semibold btn-accent rounded-lg cursor-pointer"
+            className="px-5 py-2 text-sm font-semibold btn-accent rounded-full cursor-pointer"
           >
             {t('common.close')}
           </button>

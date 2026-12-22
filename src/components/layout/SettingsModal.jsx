@@ -502,7 +502,7 @@ export default function SettingsModal({ isOpen, onClose }) {
         <div className="flex justify-end px-5 py-3 border-t bg-[var(--panel)] border-divider">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-sm font-semibold btn-accent rounded-lg transition-colors cursor-pointer"
+            className="px-5 py-2 text-sm font-semibold btn-accent rounded-full transition-colors cursor-pointer"
           >
             {t('settings.saveAndClose')}
           </button>

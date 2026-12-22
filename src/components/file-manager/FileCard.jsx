@@ -91,7 +91,7 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
             onDoubleClick={() => onDoubleClick && onDoubleClick(file)}
             onContextMenu={(e) => onContextMenu && onContextMenu(e, file)}
             style={colorVars}
-            className={`group relative flex flex-col px-2.5 phone:px-2 pt-1.5 pb-1.5 rounded-xl cursor-pointer transition-colors border ${FILE_CARD_HEIGHT_CLASS}
+            className={`group relative flex flex-col px-2.5 phone:px-2 pt-1.5 pb-1.5 elev-card rounded-2xl cursor-pointer border ${FILE_CARD_HEIGHT_CLASS}
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${
@@ -158,7 +158,7 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
             </div>
 
             {/* Khung xem trước — to ra tối đa, nhường toàn bộ không gian cho ảnh/video */}
-            <div className="flex-1 min-h-0 my-1 rounded-lg flex flex-col items-center justify-center text-center overflow-hidden relative
+            <div className="flex-1 min-h-0 my-1 rounded-xl flex flex-col items-center justify-center text-center overflow-hidden relative
                 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)]
                 border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
                 {thumbType === 'image' && thumbUrl ? (
@@ -184,7 +184,7 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
 
                 ) : thumbType === 'sheet' && sheetData ? (
                     /* ── XLSX/CSV mini table ── */
-                    <div className="w-full h-full rounded-lg overflow-hidden p-1 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)]">
+                    <div className="w-full h-full rounded-xl overflow-hidden p-1 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)]">
                         <table className="w-full text-left border-collapse" style={{ fontSize: '6px', lineHeight: '1.2' }}>
                             <tbody>
                                 {sheetData.map((row, ri) => (

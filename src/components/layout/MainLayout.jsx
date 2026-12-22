@@ -293,7 +293,7 @@ export default function MainLayout() {
     );
 
     return (
-        <div className="flex flex-col h-dvh w-full overflow-hidden relative text-[var(--ink)] bg-[var(--app-bg)]">
+        <div className="flex flex-col h-dvh w-full overflow-hidden relative text-[var(--ink)]">
             {/* Input ẩn phục vụ phím tắt Ctrl + Win + U */}
             <input
                 type="file"

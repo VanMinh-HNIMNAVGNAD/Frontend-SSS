@@ -173,7 +173,7 @@ export default function RenameModal({ isOpen, item, onClose, onRename }) {
                         <button
                             type="submit"
                             disabled={isSubmitting || extError || !name.trim() || name.trim() + lockedExt === item.name}
-                            className="px-5 py-2 text-sm font-semibold btn-accent hover:brightness-105 rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                            className="px-5 py-2 text-sm font-semibold btn-accent hover:brightness-105 rounded-full shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                         >
                             {isSubmitting ? t('rename.saving') : t('rename.submit')}
                         </button>

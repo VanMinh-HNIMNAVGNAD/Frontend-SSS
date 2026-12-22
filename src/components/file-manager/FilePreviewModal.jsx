@@ -1134,7 +1134,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                     </div>
                     <button
                       onClick={handleDownload}
-                      className="px-3 py-1.5 btn-accent hover:brightness-105 rounded-lg transition-colors font-semibold shadow-sm text-xs shrink-0 flex items-center gap-1.5"
+                      className="px-3 py-1.5 btn-accent hover:brightness-105 rounded-full transition-colors font-semibold shadow-sm text-xs shrink-0 flex items-center gap-1.5"
                     >
                       <Download weight="bold" className="w-3.5 h-3.5" />
                       <span>{t('preview.downloadOriginal')}</span>
@@ -1420,7 +1420,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                 </p>
                 <button
                   onClick={handleDownload}
-                  className="w-full py-2.5 btn-accent hover:brightness-110 text-xs font-semibold rounded-xl transition cursor-pointer"
+                  className="w-full py-2.5 btn-accent hover:brightness-110 text-xs font-semibold rounded-full transition cursor-pointer"
                 >
                   {t('preview.downloadOriginal')}
                 </button>

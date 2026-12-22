@@ -365,8 +365,8 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
 
     if (selectedCount > 0) {
         return (
-            <header className="h-14 sm:h-16 flex items-center shrink-0 px-2 sm:px-4 bg-[var(--app-header)]">
-            <div onClickCapture={onIconPress} className="selection-bar animate-fade-in flex flex-1 items-center justify-between h-12 rounded-full pl-1 pr-2 sm:pr-3 bg-[var(--row-selected)] text-[var(--selected-ink)] gap-1 sm:gap-3">
+            <header className="h-14 sm:h-16 flex items-center shrink-0 px-2 sm:px-4">
+            <div onClickCapture={onIconPress} className="selection-bar animate-fade-in flex flex-1 items-center justify-between h-12 rounded-full shadow-[var(--elev-1)] pl-1 pr-2 sm:pr-3 bg-[var(--row-selected)] text-[var(--selected-ink)] gap-1 sm:gap-3">
                 {/* Left */}
                 <div className="relative flex items-center gap-2 sm:gap-4 min-w-0">
                     <button onClick={deselectAll} className="toolbar-button !text-current" aria-label={t('common.close')} title={t('common.close')}>
@@ -443,7 +443,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     }
 
     return (
-        <header onClickCapture={onIconPress} className="relative h-14 sm:h-16 flex items-center gap-1 sm:gap-2 shrink-0 px-2 sm:px-4 bg-[var(--app-header)]">
+        <header onClickCapture={onIconPress} className="relative h-14 sm:h-16 flex items-center gap-1 sm:gap-2 shrink-0 px-2 sm:px-4">
             {/* Khối trái rộng bằng thanh bên trên máy tính để ô tìm kiếm thẳng hàng với tấm nội dung
                 — như Google Drive. */}
             <div className={`flex items-center gap-1 shrink-0 ${!compact && !isSidebarCollapsed ? 'lg:w-[232px]' : ''}`}>
@@ -609,7 +609,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                     {isMoreOpen && (
                         <>
                             <div className="fixed inset-0 z-40" onClick={() => setIsMoreOpen(false)} />
-                            <div className="absolute right-0 top-full mt-2 w-56 max-h-[calc(100dvh-5rem)] overflow-y-auto z-50 p-1.5 popup-surface rounded-xl animate-fade-in">
+                            <div className="absolute right-0 top-full mt-2 w-56 max-h-[calc(100dvh-5rem)] overflow-y-auto z-50 p-1.5 popup-surface rounded-2xl animate-fade-in">
                                 {[
                                     { label: t('header.ai'), icon: <Sparkles size={20} />, action: handleOpenAi, disabled: isAuthLoading, className: 'min-[360px]:hidden' },
                                     { label: t('header.activityLog'), icon: <History size={20} />, action: handleOpenActivityLog, disabled: isAuthLoading },

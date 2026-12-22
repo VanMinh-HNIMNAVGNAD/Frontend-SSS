@@ -817,7 +817,7 @@ export default function BillingAndQuota() {
                 <p className="text-[14px] text-gray-500 dark:text-gray-400 mb-5">{plansError}</p>
                 <button
                   onClick={() => setPlansToken((n) => n + 1)}
-                  className="px-5 py-2.5 rounded-xl btn-accent hover:brightness-105 font-semibold text-[14px] transition-all inline-flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-full btn-accent hover:brightness-105 font-semibold text-[14px] transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" /> {t('common.retry')}
                 </button>
@@ -996,7 +996,7 @@ export default function BillingAndQuota() {
                   <p className="text-[14px] text-gray-500 dark:text-gray-400 mb-5">{txError}</p>
                   <button
                     onClick={fetchTransactions}
-                    className="px-5 py-2.5 rounded-xl btn-accent hover:brightness-105 font-semibold text-[14px] transition-all inline-flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 rounded-full btn-accent hover:brightness-105 font-semibold text-[14px] transition-all inline-flex items-center gap-2 cursor-pointer"
                   >
                     <RefreshCw className="w-4 h-4" /> {t('common.retry')}
                   </button>
@@ -1259,7 +1259,7 @@ export default function BillingAndQuota() {
                 // Khoá luôn trong lúc chờ báo giá: bấm sớm là tạo hoá đơn cho một con số mà
                 // khách chưa kịp nhìn thấy.
                 disabled={isCreatingLink || quoteLoading || !canPurchase}
-                className="w-full py-4 rounded-xl btn-accent hover:brightness-105 font-semibold text-[15px] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-4 rounded-full btn-accent hover:brightness-105 font-semibold text-[15px] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isCreatingLink ? (
                   <>

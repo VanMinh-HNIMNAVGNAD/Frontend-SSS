@@ -1942,7 +1942,7 @@ export default function GeminiModal({
                         <Link
                             to="/app/billing"
                             onClick={onClose}
-                            className="shrink-0 px-3 py-2 rounded-lg btn-accent hover:brightness-105 font-medium text-xs transition-colors flex items-center gap-1.5"
+                            className="shrink-0 px-3 py-2 rounded-full btn-accent hover:brightness-105 font-medium text-xs transition-colors flex items-center gap-1.5"
                         >
                             {t('ai.quota.upgradeCta')}
                             <ArrowUpRight weight="bold" className="w-3.5 h-3.5" />
@@ -2129,7 +2129,7 @@ export default function GeminiModal({
                                 disabled={!prompt.trim() || inputLocked || uploading}
                                 title={t('ai.send')}
                                 aria-label={t('ai.send')}
-                                className="shrink-0 px-3 py-2 btn-accent hover:brightness-105 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center cursor-pointer"
+                                className="shrink-0 px-3 py-2 btn-accent hover:brightness-105 rounded-full disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center cursor-pointer"
                             >
                                 <Send className="w-4 h-4" />
                             </button>
@@ -2392,7 +2392,7 @@ export default function GeminiModal({
                                 {item && viewing.fileId === item.id ? (
                                     <button
                                         onClick={continueConversation}
-                                        className="w-full py-2 rounded-lg btn-accent hover:brightness-105 text-xs font-medium transition-colors cursor-pointer"
+                                        className="w-full py-2 rounded-full btn-accent hover:brightness-105 text-xs font-medium transition-colors cursor-pointer"
                                     >
                                         {t('ai.history.continue')}
                                     </button>

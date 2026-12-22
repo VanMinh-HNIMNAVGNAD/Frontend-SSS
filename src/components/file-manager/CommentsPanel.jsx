@@ -181,7 +181,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
                     onKeyDown={(e) => sendOnShortcut(e, saveEdit)}
                     rows={3}
                     autoFocus
-                    className="w-full resize-none rounded-lg form-field px-3 py-2 text-sm"
+                    className="w-full resize-none rounded-xl form-field px-3 py-2 text-sm"
                   />
                   <div className="flex justify-end gap-2">
                     <button
@@ -242,7 +242,7 @@ export default function CommentsPanel({ comments, onClose, className = '' }) {
           disabled={Boolean(comments.error)}
           aria-label={t('preview.comments.placeholder')}
           placeholder={t('preview.comments.placeholder')}
-          className="w-full resize-none rounded-lg form-field px-3 py-2 text-sm placeholder:text-[var(--ink-subtle)] disabled:opacity-50"
+          className="w-full resize-none rounded-xl form-field px-3 py-2 text-sm placeholder:text-[var(--ink-subtle)] disabled:opacity-50"
         />
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] text-[var(--ink-subtle)]">

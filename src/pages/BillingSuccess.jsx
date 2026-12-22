@@ -348,7 +348,7 @@ function BackLinks({ primaryLabel }) {
     <div className="mt-4 space-y-3">
       <Link
         to="/app/billing"
-        className="w-full py-3.5 px-4 rounded-xl btn-accent hover:brightness-105 font-bold text-[15px] shadow-lg transition-all flex items-center justify-center gap-2"
+        className="w-full py-3.5 px-4 rounded-full btn-accent hover:brightness-105 font-bold text-[15px] shadow-lg transition-all flex items-center justify-center gap-2"
       >
         <ArrowLeft className="w-4 h-4" /> {primaryLabel ?? t('payResult.backToBilling')}
       </Link>

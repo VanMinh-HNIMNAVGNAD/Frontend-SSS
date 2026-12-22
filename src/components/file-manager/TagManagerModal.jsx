@@ -93,7 +93,7 @@ function TagRow({ tag }) {
                         }
                     }}
                     aria-label={t('tags.name')}
-                    className="w-full px-3 py-1.5 rounded-lg form-field text-sm text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                    className="w-full px-3 py-1.5 rounded-xl form-field text-sm text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <ColorDots value={color} onChange={setColor} disabled={busy} />
@@ -109,7 +109,7 @@ function TagRow({ tag }) {
                             type="button"
                             onClick={save}
                             disabled={busy || !name.trim()}
-                            className="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent hover:brightness-105 disabled:opacity-50 cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-full text-xs font-semibold btn-accent hover:brightness-105 disabled:opacity-50 cursor-pointer flex items-center gap-1"
                         >
                             {busy && <Loader2 weight="bold" className="w-3 h-3 animate-spin" />}
                             {t('common.save')}

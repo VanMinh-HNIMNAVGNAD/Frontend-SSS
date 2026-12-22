@@ -273,12 +273,12 @@ export default function ColorPickerPanel({ item, currentColor, onSelectColor, on
                     aria-label={t('color.hexAria')}
                     aria-invalid={!validHex}
                     aria-describedby={validHex ? undefined : hexHintId}
-                    className="form-field flex-1 min-w-0 px-2 py-1.5 rounded-lg font-mono text-xs text-[var(--ink)] aria-invalid:border-[var(--tone-danger)]"
+                    className="form-field flex-1 min-w-0 px-2 py-1.5 rounded-xl font-mono text-xs text-[var(--ink)] aria-invalid:border-[var(--tone-danger)]"
                 />
                 <button
                     onClick={handleApplyDraft}
                     disabled={!canApply}
-                    className="shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold btn-accent hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="shrink-0 px-2.5 py-1.5 rounded-full text-[12px] font-semibold btn-accent hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                     {t('color.apply')}
                 </button>

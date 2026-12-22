@@ -15,7 +15,7 @@ function PendingPanel({ onClose }) {
 
     return (
         <div className="fixed inset-0 z-[100] flex justify-center items-start pt-20" onClick={onClose}>
-            <button type="button" className="popup-surface rounded-lg text-sm px-4 py-2 cursor-pointer">
+            <button type="button" className="popup-surface rounded-xl text-sm px-4 py-2 cursor-pointer">
                 {t('common.loading')} · {t('common.cancel')}
             </button>
         </div>

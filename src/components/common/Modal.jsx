@@ -40,7 +40,7 @@ export default function Modal({
                 role="dialog"
                 aria-modal="true"
                 aria-label={typeof title === 'string' ? title : undefined}
-                className={`popup-surface relative w-full ${maxWidth} max-h-[calc(100dvh-2rem)] rounded-2xl overflow-y-auto overscroll-contain cursor-default`}
+                className={`popup-surface relative w-full ${maxWidth} max-h-[calc(100dvh-2rem)] rounded-3xl overflow-y-auto overscroll-contain cursor-default`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}

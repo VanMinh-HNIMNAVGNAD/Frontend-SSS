@@ -528,7 +528,7 @@ function TagMenu({ item, closeMenu }) {
                         }}
                         placeholder={t('tags.newPlaceholder')}
                         aria-label={t('tags.name')}
-                        className="form-field flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border text-[13px] outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/15"
+                        className="form-field flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-[13px] outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/15"
                     />
                     <button
                         type="button"
@@ -536,7 +536,7 @@ function TagMenu({ item, closeMenu }) {
                         disabled={busy || !draft.trim()}
                         title={t('tags.create')}
                         aria-label={t('tags.create')}
-                        className="shrink-0 p-1.5 rounded-lg btn-accent hover:brightness-105 disabled:opacity-50 cursor-pointer"
+                        className="shrink-0 p-1.5 rounded-full btn-accent hover:brightness-105 disabled:opacity-50 cursor-pointer"
                     >
                         {busy ? <Loader2 weight="bold" className="w-3.5 h-3.5 animate-spin" /> : <Check weight="bold" className="w-3.5 h-3.5" />}
                     </button>

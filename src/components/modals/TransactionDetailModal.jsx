@@ -209,7 +209,7 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
           <div className="space-y-3">
             <Link
               to={`/billing/success?orderCode=${transaction.orderCode}`}
-              className="w-full py-3 rounded-xl btn-accent hover:brightness-105 font-bold text-[14px] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-full btn-accent hover:brightness-105 font-bold text-[14px] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <ExternalLink className="w-4 h-4" /> {t('tx.recheck')}
             </Link>

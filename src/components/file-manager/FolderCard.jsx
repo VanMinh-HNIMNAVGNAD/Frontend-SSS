@@ -35,7 +35,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
             onDoubleClick={() => onDoubleClick && onDoubleClick(folder)}
             onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
             style={colorVars}
-            className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-2.5 phone:p-2 compact:min-h-16 rounded-xl cursor-pointer transition-colors border
+            className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-2.5 phone:p-2 compact:min-h-16 elev-card rounded-2xl cursor-pointer border
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${
@@ -43,7 +43,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
             } ${isSelected ? 'ring-2 ring-[var(--accent)]' : ''}`}
         >
             <div className="flex flex-1 items-center gap-2.5 phone:gap-1.5 min-w-0 pr-1 compact:pr-0">
-                <div className="relative p-2 tablet:p-1.5 phone:p-1 rounded-lg shrink-0 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)] border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
+                <div className="relative p-2 tablet:p-1.5 phone:p-1 rounded-xl shrink-0 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)] border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
                     <Folder weight="fill" className={`w-5 h-5 text-[var(--fc-icon-l)] dark:text-[var(--fc-icon-d)] transition-opacity ${
                         isSelected ? 'opacity-0' : 'group-hover:opacity-0'
                     }`} />

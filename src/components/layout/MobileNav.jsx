@@ -13,8 +13,8 @@ function TabButton({ icon: Icon, label, isActive, onClick }) {
         >
             {/* Mục hiện tại dùng cả biểu tượng đặc và nhãn đậm. */}
             <span
-                className={`flex items-center justify-center h-8 w-12 rounded-lg transition-colors duration-150 ${
-                    isActive ? 'bg-[var(--row-selected)] text-[var(--selected-ink)]' : ''
+                className={`flex items-center justify-center h-8 w-14 rounded-full transition-colors duration-150 ${
+                    isActive ? 'bg-[var(--row-selected)] text-[var(--selected-ink)] shadow-[var(--elev-1)]' : ''
                 }`}
             >
                 <Icon size={22} weight={isActive ? 'fill' : 'regular'} />
@@ -40,7 +40,7 @@ export default function MobileNav({ toggleSidebar }) {
     return (
         <nav
             aria-label={t('mobileNav.aria')}
-            className="lg:hidden shrink-0 flex items-stretch border-t border-divider bg-[var(--app-header)] px-1 pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
+            className="lg:hidden shrink-0 flex items-stretch px-1 pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
         >
             <TabButton icon={House} label={t('nav.home')} isActive={activeTab === 'home'} onClick={() => setActiveTab('home')} />
             <TabButton

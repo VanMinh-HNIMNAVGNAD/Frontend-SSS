@@ -125,8 +125,8 @@ export default function Sidebar({ isSidebarCollapsed, drawerOpen, closeDrawer })
         ref={asideRef}
         id="drive-sidebar"
         aria-label={t('mobileNav.aria')}
-        className={`fixed inset-y-0 left-0 z-50 lg:static lg:z-auto lg:flex flex-col shrink-0 bg-[var(--app-sidebar)] select-none
-          max-lg:rounded-r-2xl max-lg:shadow-[var(--popup-shadow)] max-lg:bg-[var(--app-surface)]
+        className={`fixed inset-y-0 left-0 z-50 lg:static lg:z-auto lg:flex flex-col shrink-0 lg:bg-transparent select-none
+          max-lg:rounded-r-3xl max-lg:shadow-[var(--popup-shadow)] max-lg:bg-[var(--app-surface)]
           ${drawerOpen ? 'flex is-drawer' : 'hidden'}
           ${isSidebarCollapsed ? 'w-[72px] is-collapsed' : 'w-72 max-w-[calc(100vw-2rem)] lg:w-64'}
         `}

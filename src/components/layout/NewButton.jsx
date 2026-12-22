@@ -194,7 +194,7 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className={`popup-surface absolute rounded-xl p-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto z-50 animate-fade-in ${
+          className={`popup-surface absolute rounded-2xl p-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto z-50 animate-fade-in ${
             isMobile
               ? 'bottom-full mb-3 right-0 w-64 max-w-[75vw]'
               : 'top-0 left-0 w-72 max-w-[calc(100vw-2rem)]'

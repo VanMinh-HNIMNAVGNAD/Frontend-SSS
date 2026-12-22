@@ -18,6 +18,7 @@ import { downloadSingleItem } from '../../utils/downloadItems';
 import tRich from '../../utils/tRich';
 import { alertDialog, promptDialog } from '../../utils/dialog';
 import { FOLDER_GRID_CLASS, FILE_GRID_CLASS } from './gridLayout';
+import useListMotion from '../../hooks/useListMotion';
 
 export default function FileGridView() {
     const { t } = useLanguage();
@@ -234,6 +235,12 @@ export default function FileGridView() {
         selectRange(id, folders, files);
     }, [selectRange, folders, files]);
 
+    // Thẻ lướt tới chỗ mới khi danh sách đổi, hiện dần khi mở thư mục (anime.js/WAAPI).
+    const folderGridRef = useRef(null);
+    const fileGridRef = useRef(null);
+    useListMotion(folderGridRef, (folders || []).map((f) => f.id));
+    useListMotion(fileGridRef, (files || []).map((f) => f.id));
+
     if (isLoading) {
         return <FileSkeleton type="grid" count={10} />;
     }
@@ -295,11 +302,11 @@ export default function FileGridView() {
                 {/* Section 1: Thư mục (Folders) */}
                 {folders && folders.length > 0 && (
                     <div>
-                        <div className="flex items-center gap-2 mb-3 phone:mb-2 text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider">
+                        <div className="flex items-center gap-2 mb-3 phone:mb-2 text-sm font-medium text-[var(--ink)]">
                             <Folder weight="bold" className="w-3.5 h-3.5" />
                             <span>{t('list.group.folders', { count: folders.length })}</span>
                         </div>
-                        <div className={FOLDER_GRID_CLASS}>
+                        <div ref={folderGridRef} className={FOLDER_GRID_CLASS}>
                             {folders.map((folder) => (
                                 <FolderCard
                                     key={folder.id}
@@ -322,11 +329,11 @@ export default function FileGridView() {
                 {/* Section 2: Tệp (Files) */}
                 {files && files.length > 0 && (
                     <div>
-                        <div className="flex items-center gap-2 mb-3 phone:mb-2 text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider">
+                        <div className="flex items-center gap-2 mb-3 phone:mb-2 text-sm font-medium text-[var(--ink)]">
                             <FileText weight="bold" className="w-3.5 h-3.5" />
                             <span>{t('list.group.files', { count: files.length })}</span>
                         </div>
-                        <div className={FILE_GRID_CLASS}>
+                        <div ref={fileGridRef} className={FILE_GRID_CLASS}>
                             {files.map((file) => (
                                 <FileCard
                                     key={file.id}

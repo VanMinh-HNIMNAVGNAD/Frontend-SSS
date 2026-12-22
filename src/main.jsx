@@ -7,6 +7,7 @@ import cloudLogo from './assets/icon/cloud-acceleration-svgrepo-com.svg'
 import { registerServiceWorker } from './utils/serviceWorker'
 import { installChunkErrorRecovery } from './utils/chunkReload'
 import { preconnectRememberedCdn } from './utils/preconnect'
+import { installRipple } from './utils/motion'
 import ErrorBoundary from './components/common/ErrorBoundary'
 
 const favicon = document.querySelector('link[rel="icon"]')
@@ -23,6 +24,9 @@ installChunkErrorRecovery()
 
 // Mở sẵn kết nối tới CDN thumbnail trong lúc chờ đăng nhập + danh sách tệp (##85).
 preconnectRememberedCdn()
+
+// Gợn sóng khi bấm nút thanh bên / thanh công cụ (kiểu Material của Google Drive).
+installRipple()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

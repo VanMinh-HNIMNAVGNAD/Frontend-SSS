@@ -203,6 +203,7 @@ const vi = {
   'notifications.type.STORAGE_WARNING': 'Dung lượng',
   'notifications.type.AI_QUOTA_WARNING': 'Hạn mức AI',
   'notifications.type.INFO': 'Thông báo hệ thống',
+  'header.logo.title': 'Về Trang chủ',
   'header.account': 'Thông tin tài khoản',
   // Nhãn nút có kèm phím tắt — để nguyên trong bản dịch, không ghép ngoài JSX
   'header.action.cut': 'Cắt (Ctrl+X)',

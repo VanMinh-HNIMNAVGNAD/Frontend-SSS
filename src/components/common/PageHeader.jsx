@@ -21,7 +21,7 @@ export default function PageHeader({ icon: Icon, title, meta, subtitle, actions,
                 <div className="min-w-0">
                     <div className="flex items-baseline gap-2 min-w-0">
                         {typeof title === 'string' ? (
-                            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{title}</h1>
+                            <h1 className="text-[22px] leading-7 font-normal text-[var(--ink)] truncate">{title}</h1>
                         ) : (
                             title
                         )}

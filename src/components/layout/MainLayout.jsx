@@ -17,6 +17,7 @@ import TermsAcceptanceGate from '../security/TermsAcceptanceGate';
 import ErrorBoundary, { ErrorFallback } from '../common/ErrorBoundary';
 import UploadProgress from '../file-manager/UploadProgress';
 import ResumeUploads from '../file-manager/ResumeUploads';
+import { pageIn } from '../../utils/motion';
 
 // Xem trước kéo theo bộ đọc PDF, Word và tô cú pháp. Cả hai ngăn chỉ tải khi mở.
 const FileInfoDrawer = lazy(() => import('../file-manager/FileInfoDrawer'));
@@ -25,9 +26,9 @@ const FilePreviewModal = lazy(() => import('../file-manager/FilePreviewModal'));
 // id của ô tìm kiếm trên Header — dùng cho phím tắt Ctrl + Win + K
 export const SEARCH_INPUT_ID = 'global-search-input';
 
-function FileDragArea({ pageKey, children }) {
+function FileDragArea({ ref, pageKey, children }) {
     const dragEvents = useFileDrag(pageKey);
-    return <div className="h-full" {...dragEvents}>{children}</div>;
+    return <div ref={ref} className="h-full" {...dragEvents}>{children}</div>;
 }
 
 export default function MainLayout() {
@@ -108,6 +109,15 @@ export default function MainLayout() {
         window.addEventListener('keydown', onEscape);
         return () => window.removeEventListener('keydown', onEscape);
     }, [drawerOpen]);
+
+    // Đổi trang: nội dung mới trồi lên và rõ dần (anime.js, utils/motion.js → pageIn).
+    const pageRef = useRef(null);
+    const lastPathRef = useRef(location.pathname);
+    useEffect(() => {
+        if (lastPathRef.current === location.pathname) return;
+        lastPathRef.current = location.pathname;
+        pageIn(pageRef.current);
+    }, [location.pathname]);
 
     const [shareTargetItem, setShareTargetItem] = useState(null);
     const [renameTargetItem, setRenameTargetItem] = useState(null);
@@ -283,7 +293,7 @@ export default function MainLayout() {
     );
 
     return (
-        <div className="flex h-dvh w-full overflow-hidden relative text-[var(--ink)]">
+        <div className="flex flex-col h-dvh w-full overflow-hidden relative text-[var(--ink)] bg-[var(--app-bg)]">
             {/* Input ẩn phục vụ phím tắt Ctrl + Win + U */}
             <input
                 type="file"
@@ -294,30 +304,36 @@ export default function MainLayout() {
                 aria-label={t('shortcut.aria.pickFile')}
             />
 
-            <Sidebar
-                isSidebarCollapsed={!compact && collapsed}
-                drawerOpen={drawerOpen}
-                closeDrawer={() => setDrawerOpen(false)}
-            />
-
-            <div inert={drawerOpen} className="flex-1 flex flex-col min-w-0 bg-[var(--app-surface)]">
+            {/* Bố cục kiểu Google Drive: thanh đầu trang trải hết chiều ngang (logo, ô tìm kiếm,
+                nút), bên dưới là thanh bên + tấm nội dung trắng bo góc nằm trên nền trang. */}
+            <div inert={drawerOpen} className="shrink-0">
                 <Header
                     isSidebarCollapsed={compact ? !drawerOpen : collapsed}
                     compact={compact}
                     toggleSidebar={toggleSidebar}
                 />
+            </div>
 
-                {/* Các menu và hộp thoại fixed trong trang cần nằm trên cả thanh điều hướng dưới. */}
-                <main className="flex-1 min-h-0 overflow-hidden relative px-3 sm:px-5 lg:px-6 pt-3 sm:pt-5 pb-2 sm:pb-4">
-                    <FileDragArea pageKey={location.key}>
-                        <ErrorBoundary variant="inline" resetKey={location.pathname}>
-                            <Outlet />
-                        </ErrorBoundary>
-                    </FileDragArea>
-                </main>
+            <div className="flex-1 flex min-h-0">
+                <Sidebar
+                    isSidebarCollapsed={!compact && collapsed}
+                    drawerOpen={drawerOpen}
+                    closeDrawer={() => setDrawerOpen(false)}
+                />
 
-                {/* Thanh tab và nút tạo mới — chỉ điện thoại / tablet dọc (< lg), xem MobileNav. */}
-                <MobileNav toggleSidebar={toggleSidebar} />
+                <div inert={drawerOpen} className="flex-1 flex flex-col min-w-0">
+                    {/* Các menu và hộp thoại fixed trong trang cần nằm trên cả thanh điều hướng dưới. */}
+                    <main className="content-card flex-1 min-h-0 overflow-hidden relative mx-2 sm:mx-3 lg:ml-0 lg:mr-4 mb-2 lg:mb-4 px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-2 sm:pb-4">
+                        <FileDragArea ref={pageRef} pageKey={location.key}>
+                            <ErrorBoundary variant="inline" resetKey={location.pathname}>
+                                <Outlet />
+                            </ErrorBoundary>
+                        </FileDragArea>
+                    </main>
+
+                    {/* Thanh tab và nút tạo mới — chỉ điện thoại / tablet dọc (< lg), xem MobileNav. */}
+                    <MobileNav toggleSidebar={toggleSidebar} />
+                </div>
             </div>
 
             {/* Google Drive Info Drawer Panel */}

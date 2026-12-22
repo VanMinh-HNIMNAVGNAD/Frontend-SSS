@@ -2,6 +2,7 @@ import { CaretRight as ChevronRight, HardDrives as HardDrive } from '@phosphor-i
 
 import { useLayoutEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { slideInEnd } from '../../utils/motion';
 
 /**
  * Đường dẫn thư mục, đồng thời là TIÊU ĐỀ của trang (26/10/2026): chặng đang đứng to và đậm như
@@ -19,13 +20,20 @@ export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon:
     const { t } = useLanguage();
     const atRoot = path.length === 0;
 
-    // Trên màn hình hẹp, giữ tên thư mục đang mở trong khung nhìn.
+    // Trên màn hình hẹp, giữ tên thư mục đang mở trong khung nhìn. Đi sâu thêm một cấp (dãy cũ là
+    // phần đầu của dãy mới): chặng mới trượt vào. Đi lên hay nhảy sang nhánh khác thì không.
     const navRef = useRef(null);
-    const currentId = path.at(-1)?.id;
+    const idsKey = path.map((p) => p.id).join('/');
+    const lastIdsRef = useRef(idsKey);
     useLayoutEffect(() => {
         const nav = navRef.current;
         if (nav) nav.scrollLeft = nav.scrollWidth;
-    }, [currentId]);
+        const ids = idsKey ? idsKey.split('/') : [];
+        const prev = lastIdsRef.current ? lastIdsRef.current.split('/') : [];
+        lastIdsRef.current = idsKey;
+        const deeper = ids.length === prev.length + 1 && prev.every((id, i) => ids[i] === id);
+        if (deeper) slideInEnd(nav?.lastElementChild);
+    }, [idsKey]);
 
     return (
         <nav ref={navRef} className="flex items-center gap-1 min-w-0 overflow-x-auto py-0.5">
@@ -38,7 +46,7 @@ export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon:
                 }`}
             >
                 <RootIcon className="w-[22px] h-[22px] shrink-0 text-[var(--ink-muted)]" />
-                <span className={atRoot ? 'text-xl font-bold tracking-tight' : 'text-[15px] font-semibold'}>
+                <span className={atRoot ? 'text-[22px] leading-7 font-normal' : 'text-[15px] font-medium'}>
                     {rootLabel ?? t('breadcrumb.myDriveRoot')}
                 </span>
             </button>
@@ -56,7 +64,7 @@ export default function Breadcrumb({ path = [], onNavigate, rootLabel, rootIcon:
                             title={item.nameKey ? t(item.nameKey) : item.name}
                             className={`truncate max-w-[16rem] transition-colors cursor-pointer ${
                                 isLast
-                                    ? 'text-xl font-bold tracking-tight text-[var(--ink)]'
+                                    ? 'text-[22px] leading-7 font-normal text-[var(--ink)]'
                                     : 'text-[15px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]'
                             }`}
                         >

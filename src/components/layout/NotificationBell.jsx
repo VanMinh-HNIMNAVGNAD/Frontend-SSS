@@ -21,6 +21,7 @@ import {
     X,
 } from '@phosphor-icons/react';
 import { popBadge, ringBell } from '../../utils/motion';
+import useListMotion from '../../hooks/useListMotion';
 import NotificationDetailDialog from './NotificationDetailDialog';
 import { notificationsApi } from '../../services/api';
 import { useLanguage } from '../../context/LanguageContext';
@@ -94,6 +95,9 @@ export default function NotificationBell() {
         prevUnreadRef.current = unread;
     }, [unread]);
     const [items, setItems] = useState([]);
+    // Thông báo hiện dần khi mở chuông, lướt lại chỗ khi một mục bị xoá (anime.js/WAAPI).
+    const listRef = useRef(null);
+    useListMotion(listRef, items.map((n) => n.id));
     const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
@@ -409,7 +413,7 @@ export default function NotificationBell() {
                                     <p className="text-[11px] text-[var(--ink-subtle)]">{retentionNote}</p>
                                 </div>
                             ) : (
-                                <ul className="divide-y divide-[var(--app-border)]">
+                                <ul ref={listRef} className="divide-y divide-[var(--app-border)]">
                                     {items.map((n) => {
                                         const { Icon, tone } = TYPE_STYLE[n.type] ?? DEFAULT_STYLE;
                                         return (

@@ -199,6 +199,7 @@ const en = {
   'notifications.type.STORAGE_WARNING': 'Storage',
   'notifications.type.AI_QUOTA_WARNING': 'AI quota',
   'notifications.type.INFO': 'System notice',
+  'header.logo.title': 'Go to Home',
   'header.account': 'Account details',
   // Button labels that carry a shortcut — kept inside the translation, not
   // concatenated in JSX

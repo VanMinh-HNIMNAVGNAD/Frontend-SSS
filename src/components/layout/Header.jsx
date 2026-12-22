@@ -1,4 +1,4 @@
-import { lazy, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useFiles, useFileSelection, useClipboard, useDriveAccess } from '../../context/FileContext';
 import { downloadItemsAsZip, triggerDownload } from '../../utils/downloadItems';
@@ -32,6 +32,14 @@ import {
 } from '@phosphor-icons/react';
 import useTheme from '../../hooks/useTheme';
 import FramedAvatar from '../ui/FramedAvatar';
+import AnimatedBrand from './AnimatedBrand';
+import cloudLogo from '../../assets/icon/cloud-acceleration-svgrepo-com.svg';
+import { bounceIcon, tickNumber } from '../../utils/motion';
+
+/** Bấm một nút tròn trên thanh: icon bên trong nảy lò xo như ở thanh bên (anime.js). */
+function onIconPress(e) {
+    bounceIcon(e.target?.closest?.('button')?.querySelector(':scope > svg') ?? null);
+}
 
 const SettingsModal = lazy(() => import('./SettingsModal'));
 const AccountModal = lazy(() => import('./AccountModal'));
@@ -65,6 +73,15 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     const { selectedIds, selectedCount, deselectAll, selectAll } = useFileSelection();
 
     const { cutItems, copyItems } = useClipboard();
+
+    // "Đã chọn N mục" nhích nhẹ mỗi lần N đổi (không nhích lúc thanh chọn vừa hiện).
+    const selectedCountRef = useRef(null);
+    const lastSelectedCountRef = useRef(selectedCount);
+    useEffect(() => {
+        const prev = lastSelectedCountRef.current;
+        lastSelectedCountRef.current = selectedCount;
+        if (prev > 0 && selectedCount > 0 && prev !== selectedCount) tickNumber(selectedCountRef.current);
+    }, [selectedCount]);
 
     const { t } = useLanguage();
 
@@ -348,13 +365,14 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
 
     if (selectedCount > 0) {
         return (
-            <header className="selection-bar flex items-center justify-between h-14 sm:h-16 shrink-0 px-2 sm:px-5 lg:px-6 bg-[var(--row-selected)] border-b border-[var(--accent-soft)] gap-1 sm:gap-3">
+            <header className="h-14 sm:h-16 flex items-center shrink-0 px-2 sm:px-4 bg-[var(--app-header)]">
+            <div onClickCapture={onIconPress} className="selection-bar animate-fade-in flex flex-1 items-center justify-between h-12 rounded-full pl-1 pr-2 sm:pr-3 bg-[var(--row-selected)] text-[var(--selected-ink)] gap-1 sm:gap-3">
                 {/* Left */}
                 <div className="relative flex items-center gap-2 sm:gap-4 min-w-0">
-                    <button onClick={deselectAll} className="p-2 rounded-lg transition-colors cursor-pointer shrink-0" aria-label={t('common.close')} title={t('common.close')}>
+                    <button onClick={deselectAll} className="toolbar-button !text-current" aria-label={t('common.close')} title={t('common.close')}>
                         <X className="w-5 h-5" />
                     </button>
-                    <span aria-live="polite" className="font-semibold text-sm sm:text-base truncate tabular-nums">{t('header.selected', { count: selectedCount })}</span>
+                    <span ref={selectedCountRef} aria-live="polite" className="inline-block font-medium text-sm sm:text-base truncate tabular-nums">{t('header.selected', { count: selectedCount })}</span>
 
                     <div className="w-px h-6 bg-black/10 dark:bg-white/15 mx-2 hidden sm:block" />
 
@@ -419,12 +437,16 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                         </>
                     )}
                 </div>
+            </div>
             </header>
         );
     }
 
     return (
-        <header className="relative h-14 sm:h-16 flex items-center gap-1 sm:gap-4 shrink-0 px-2 sm:px-5 lg:px-6 bg-[var(--app-header)] border-b border-divider">
+        <header onClickCapture={onIconPress} className="relative h-14 sm:h-16 flex items-center gap-1 sm:gap-2 shrink-0 px-2 sm:px-4 bg-[var(--app-header)]">
+            {/* Khối trái rộng bằng thanh bên trên máy tính để ô tìm kiếm thẳng hàng với tấm nội dung
+                — như Google Drive. */}
+            <div className={`flex items-center gap-1 shrink-0 ${!compact && !isSidebarCollapsed ? 'lg:w-[232px]' : ''}`}>
             <button
                 type="button"
                 onClick={toggleSidebar}
@@ -438,9 +460,14 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                 <Menu className="lg:hidden w-[22px] h-[22px]" />
             </button>
 
-            <div className="flex-1 min-w-0 max-w-2xl relative">
-                <div className="flex items-center h-10 rounded-lg pl-2.5 sm:pl-3.5 pr-1 border border-[var(--control-border)] bg-[var(--panel)] focus-within:bg-[var(--field)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
-                    <Search className="hidden sm:block w-5 h-5 text-[var(--ink-muted)] mr-2.5 shrink-0" />
+            <AnimatedBrand logoSrc={cloudLogo} onClick={() => navigate('/app/home')} title={t('header.logo.title')} />
+            </div>
+
+            <div className="flex-1 min-w-0 max-w-[720px] relative">
+                <div className="search-pill flex items-center h-11 sm:h-12 pl-2 sm:pl-1.5 pr-1.5 sm:pr-2">
+                    <span className="hidden sm:inline-flex toolbar-button pointer-events-none mr-1">
+                        <Search className="w-5 h-5" />
+                    </span>
                     <input
                         id="global-search-input"
                         ref={searchInputRef}
@@ -483,13 +510,11 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                         title={t('header.search.filter')}
                         aria-label={t('header.search.filter')}
                         aria-expanded={isFilterOpen}
-                        className={`relative p-2 sm:p-1.5 rounded-full transition-colors ml-1 sm:ml-2 shrink-0 cursor-pointer ${
-                            isFilterOpen ? 'control-selected text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                        }`}
+                        className={`toolbar-button ml-1 ${isFilterOpen ? 'control-selected !text-[var(--ink)]' : ''}`}
                     >
-                        <SlidersHorizontal className="w-4 h-4" weight="bold" />
+                        <SlidersHorizontal className="w-5 h-5" />
                         {(filterType !== 'all' || filterDate !== 'all' || filterOwner !== 'all') && (
-                            <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[var(--ink)]" aria-hidden="true" />
+                            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                         )}
                     </button>
                 </div>
@@ -611,7 +636,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                 </div>
 
                 {/* Nút Thông tin tài khoản — 3 trạng thái: loading / chưa login / đã login */}
-                <div className="relative flex items-center sm:ml-2 sm:pl-3 sm:border-l border-divider">
+                <div className="relative flex items-center sm:ml-2">
                     {isAuthLoading ? (
                         /* Skeleton khi đang kiểm tra auth */
                         <div className="w-9 h-9 rounded-full skel ml-1" />
@@ -619,7 +644,8 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                         /* Chưa đăng nhập → hiện nút Đăng nhập */
                         <button
                             onClick={() => navigate('/login')}
-                            className="ml-1 px-3 sm:px-4 py-1.5 rounded-full btn-accent hover:brightness-105 text-[13px] sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
+                            data-ripple=""
+                            className="relative ml-1 h-10 px-4 sm:px-6 rounded-full btn-accent text-[13px] sm:text-sm font-medium transition cursor-pointer whitespace-nowrap"
                         >
                             {t('common.login')}
                         </button>
@@ -632,7 +658,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                                 title={t('header.account')}
                                 aria-label={t('header.account')}
                                 aria-expanded={isAccountOpen}
-                                className="relative inline-flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center rounded-full ml-1 mr-0.5 cursor-pointer"
+                                className="relative inline-flex w-10 h-10 sm:w-12 sm:h-12 items-center justify-center rounded-full ml-1 mr-0.5 cursor-pointer hover:bg-[var(--nav-hover)] transition-colors"
                             >
                                 {/* Ảnh không có khung dùng đường viền cùng màu với các nút trên thanh công cụ. */}
                                 <FramedAvatar

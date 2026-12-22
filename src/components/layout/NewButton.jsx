@@ -3,9 +3,24 @@ import { useFiles, useDriveAccess } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTags } from '../../context/TagsContext';
 // Phosphor như thanh bên (SideBar.jsx) — nút này đứng đầu cột icon của thanh bên.
-import { CaretDown, Plus, FolderSimplePlus, FileArrowUp, UploadSimple, CircleNotch } from '@phosphor-icons/react';
+import { FolderSimplePlus, FileArrowUp, UploadSimple, CircleNotch } from '@phosphor-icons/react';
 import { collectInputEntries } from '../../utils/uploadTree';
 import { alertDialog, promptDialog } from '../../utils/dialog';
+
+/**
+ * Dấu + bốn màu (xanh, đỏ, vàng, lục) của nút "Mới" kiểu Google Drive. Mỗi nhánh là một nét riêng
+ * để hoạt ảnh xoay khi mở menu vẫn giữ màu đúng chỗ.
+ */
+function ColorPlus({ size = 24 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="new-plus shrink-0">
+      <path d="M12 4v8" stroke="var(--g-blue)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M12 12h8" stroke="var(--g-red)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M12 12v8" stroke="var(--g-green)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M4 12h8" stroke="var(--g-yellow)" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /**
  * @param {object}  props
@@ -140,7 +155,7 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
   };
 
   return (
-    <div className={isMobile ? 'relative' : 'relative flex-1'} ref={dropdownRef}>
+    <div className="relative" ref={dropdownRef}>
       {/* Hidden input: chọn nhiều file */}
       <input
         type="file"
@@ -165,20 +180,15 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
       <button
         onClick={() => setIsOpen(!isOpen)}
         type="button"
-        className={`btn-accent flex items-center justify-center gap-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
-          isMobile ? 'w-11 h-11' : isCollapsed ? 'w-10 h-10 mx-auto' : 'w-full h-10 px-3'
+        className={`new-fab ${
+          isMobile ? '!h-12 !w-12 !p-0 justify-center !rounded-2xl' : isCollapsed ? '!w-14 !p-0 justify-center' : ''
         }`}
         title={t('newBtn.title')}
         aria-label={t('newBtn.title')}
         aria-expanded={isOpen}
       >
-        <Plus size={isMobile ? 26 : 20} weight="bold" />
-        {!isCollapsed && !isMobile && (
-          <>
-            <span>{t('newBtn.label')}</span>
-            <CaretDown size={15} weight="bold" className="ml-auto" />
-          </>
-        )}
+        <ColorPlus size={isMobile ? 26 : 24} />
+        {!isCollapsed && !isMobile && <span>{t('newBtn.label')}</span>}
       </button>
 
       {/* Dropdown Menu */}
@@ -187,7 +197,7 @@ export default function NewButton({ isCollapsed, variant = 'sidebar' }) {
           className={`popup-surface absolute rounded-xl p-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto z-50 animate-fade-in ${
             isMobile
               ? 'bottom-full mb-3 right-0 w-64 max-w-[75vw]'
-              : `top-full mt-2 left-0 max-w-[calc(100vw-2rem)] ${isCollapsed ? 'w-64' : 'w-full min-w-52'}`
+              : 'top-0 left-0 w-72 max-w-[calc(100vw-2rem)]'
           }`}
         >
           {/* Thư mục người khác chia sẻ: nói lý do NGAY trong menu và khoá ba lệnh — không để

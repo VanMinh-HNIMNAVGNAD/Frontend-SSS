@@ -23,6 +23,7 @@ import { downloadSingleItem } from '../../utils/downloadItems';
 import { formatListDate } from '../../utils/relativeTime';
 import { localeTagOf } from '../../utils/locale';
 import { alertDialog, promptDialog } from '../../utils/dialog';
+import useListMotion from '../../hooks/useListMotion';
 import {
     Folder,
     DotsThreeVertical as MoreVertical,
@@ -394,13 +395,13 @@ function SortHeader({ field, label, className = '', onSort, sortField, sortDirec
         <th
             scope="col"
             aria-sort={active ? (ascending ? 'ascending' : 'descending') : undefined}
-            className={`font-semibold ${active ? 'text-[var(--ink)]' : ''} ${className}`}
+            className={`font-medium ${active ? 'text-[var(--ink)]' : ''} ${className}`}
         >
             {onSort ? (
                 <button
                     type="button"
                     onClick={() => onSort(field)}
-                    className="flex items-center gap-1 w-full py-2 px-3 uppercase tracking-wider cursor-pointer hover:text-[var(--ink)] focus-visible:-outline-offset-2"
+                    className="flex items-center gap-1 w-full py-2.5 px-3 cursor-pointer hover:text-[var(--ink)] focus-visible:-outline-offset-2"
                 >
                     {label}
                     {active && (ascending
@@ -674,6 +675,10 @@ export default function FileListView() {
         selectRange(id, folders, files);
     }, [selectRange, folders, files]);
 
+    // Hàng lướt tới chỗ mới khi sắp xếp/xoá/thêm, hiện dần khi mở thư mục (anime.js/WAAPI).
+    const rowsRef = useRef(null);
+    useListMotion(rowsRef, [...sortedFolders, ...sortedFiles].map((item) => item.id));
+
     if (isLoading) {
         return <FileSkeleton count={10} type="table" />;
     }
@@ -741,7 +746,7 @@ export default function FileListView() {
                 {/* Cột tên nhận phần chiều rộng còn lại. Nhãn tự xuống dòng trước khi đẩy nút ⋮ ra ngoài. */}
                 <table className="file-table w-full text-left border-collapse table-fixed">
                     <thead>
-                        <tr className="border-b bg-[var(--panel)] text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider select-none border-divider">
+                        <tr className="border-b text-[13px] font-medium text-[var(--ink-muted)] select-none border-divider">
                             {/* Checkbox Header */}
                             <th className="py-2 pl-3 pr-1 w-8 text-center">
                                 <button
@@ -780,7 +785,7 @@ export default function FileListView() {
                         </tr>
                     </thead>
 
-                    <tbody className="file-rows divide-y divide-[var(--app-border)] text-sm">
+                    <tbody ref={rowsRef} className="file-rows divide-y divide-[var(--app-border)] text-sm">
                         {/* Render Folders */}
                         {sortedFolders.map((folder) => (
                             <FolderTableRow

@@ -122,7 +122,7 @@ export default function SelectDropdown({
         <div className="relative inline-block shrink-0 whitespace-nowrap text-left" ref={dropdownRef}>
             <div
                 className={`flex items-center h-9 rounded-lg border transition-colors select-none ${
-                    active ? 'control-selected text-[var(--selected-ink)] border-[var(--accent)]' : 'bg-[var(--app-surface)] border-[var(--control-border)] hover:bg-[var(--row-hover)]'
+                    active ? 'control-selected text-[var(--selected-ink)] border-transparent' : 'bg-[var(--app-surface)] border-[var(--control-border)] hover:bg-[var(--row-hover)]'
                 }`}
             >
                 <button

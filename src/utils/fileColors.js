@@ -42,7 +42,7 @@ export const DEFAULT_FILE_COLOR   = '#0EA5E9'; // sky-500  — xanh da trời nh
  * những chấm màu dịu đủ để nhận ra PDF hay ảnh. Màu người dùng TỰ CHỌN (customColor) vẫn tô cả thẻ
  * như cũ — đó là lựa chọn có chủ ý của họ.
  */
-const NEUTRAL_CARD_COLOR = '#536783';
+const NEUTRAL_CARD_COLOR = '#5B6676';
 const TYPE_TINT_SATURATION = 0.78;
 
 // ─── Map extension → màu HEX ─────────────────────────────────
@@ -206,7 +206,7 @@ export function getEffectiveColor(item) {
 
 // Cùng màu với --app-surface trong index.css.
 const BASE_LIGHT = '#FFFFFF';
-const BASE_DARK  = '#101722';
+const BASE_DARK  = '#1E1F20';
 
 function hexToRgb(hex) {
   const m = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(String(hex).trim());

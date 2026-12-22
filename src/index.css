@@ -2,7 +2,7 @@
 @import "./styles/avatar-frames.css";
 
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Google Sans", "Google Sans Text", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* Bật dark mode theo class `.dark` trên <html> (Tailwind v4 mặc định chỉ theo
@@ -36,93 +36,114 @@
 }
 
 
-/* Bảng màu theo vai trò. Các phần tử nổi dùng nền đặc, riêng lớp phủ
-   phía sau hộp thoại cho thấy phần giao diện đang tạm khóa. */
+/* Bảng màu theo vai trò, theo hệ Material 3 của Google Drive: nền trang xám-xanh rất nhạt, vùng
+   nội dung là một tấm trắng bo góc lớn, mục đang chọn là viên thuốc xanh nhạt. Các phần tử nổi
+   dùng nền đặc + bóng mềm, riêng lớp phủ phía sau hộp thoại cho thấy phần giao diện đang tạm khóa. */
 :root {
   color-scheme: light;
-  --app-bg: #eef2f8;
-  --app-sidebar: #eff3f9;
-  --app-header: #fff;
+  --app-bg: #f8fafd;
+  --app-sidebar: #f8fafd;
+  --app-header: #f8fafd;
   --app-surface: #fff;
-  --panel: #f5f7fb;
+  --panel: #f0f4f9;
   --popup: #fff;
-  --app-border: #d2dae6;
-  --control-border: #b4c0d1;
+  --popup-border: transparent;
+  --app-border: #dde3ea;
+  --control-border: #747775;
   --field: #fff;
-  --avatar: #385582;
-  --overlay: rgb(9 21 42 / 44%);
-  --popup-shadow: 0 8px 24px rgb(17 33 61 / 14%);
-  --ink: #101b30;
-  --ink-muted: #36465e;
-  --ink-subtle: #506079;
-  --accent: #134fc5;
-  --primary: #1858d9;
-  --primary-hover: #1048b6;
-  --accent-soft: #b1ccff;
-  --chip-fill: #e5ebf4;
-  --row-hover: #eaf0f9;
-  --row-selected: #dbe9ff;
-  --selected-ink: #103f9a;
-  --nav-hover: #e1e8f3;
-  --switch-off: #697891;
-  --tone-danger: #a7192f;
-  --tone-danger-soft: #ffe6eb;
-  --tone-warn: #824400;
-  --tone-warn-soft: #fff1d1;
-  --hue-blue: #1858d9;
+  --search: #e9eef6;
+  --search-hover: #dfe5ee;
+  --avatar: #0b57d0;
+  --overlay: rgb(0 0 0 / 40%);
+  --popup-shadow: 0 1px 3px rgb(60 64 67 / 30%), 0 4px 8px 3px rgb(60 64 67 / 15%);
+  --card-shadow: 0 1px 2px rgb(60 64 67 / 30%), 0 1px 3px 1px rgb(60 64 67 / 15%);
+  --fab: #fff;
+  --fab-hover: #edf2fc;
+  --ink: #1f1f1f;
+  --ink-muted: #444746;
+  --ink-subtle: #545857;
+  --accent: #0b57d0;
+  --primary: #0b57d0;
+  --primary-hover: #0842a0;
+  --accent-soft: #a8c7fa;
+  --chip-fill: #e9eef6;
+  --row-hover: #eef2f8;
+  --row-selected: #c2e7ff;
+  --selected-ink: #001d35;
+  --nav-hover: #e6eaf0;
+  --switch-off: #747775;
+  --tone-danger: #b3261e;
+  --tone-danger-soft: #fce8e6;
+  --tone-warn: #7a4100;
+  --tone-warn-soft: #fef7e0;
+  --hue-blue: #0b57d0;
   --hue-indigo: #4b45b6;
-  --hue-cyan: #006c89;
-  --hue-purple: #7640bf;
-  --hue-red: #c32137;
-  --scrollbar-thumb: #97a5b8;
-  --scrollbar-thumb-hover: #65758e;
+  --hue-cyan: #00677d;
+  --hue-purple: #8430ce;
+  --hue-red: #c5221f;
+  --g-blue: #4285f4;
+  --g-red: #ea4335;
+  --g-yellow: #fbbc04;
+  --g-green: #34a853;
+  --scrollbar-thumb: #b9c0c9;
+  --scrollbar-thumb-hover: #80868b;
   --color-gray-400: var(--ink-subtle);
-  --color-gray-500: #475972;
+  --color-gray-500: #4e5253;
   --color-slate-400: var(--ink-subtle);
-  --color-slate-500: #475972;
+  --color-slate-500: #4e5253;
 }
 
 .dark {
   color-scheme: dark;
-  --app-bg: #0b1018;
-  --app-sidebar: #0d131e;
-  --app-header: #141c29;
-  --app-surface: #101722;
-  --panel: #1a2433;
-  --popup: #1b2534;
-  --app-border: #334155;
-  --control-border: #50627b;
-  --field: #101823;
-  --overlay: rgb(0 4 12 / 64%);
-  --popup-shadow: 0 8px 24px rgb(0 0 0 / 32%);
-  --ink: #f5f8ff;
-  --ink-muted: #cbd6e6;
-  --ink-subtle: #aebed4;
-  --accent: #8dbaff;
-  --primary: #245fd7;
-  --primary-hover: #194fbe;
-  --accent-soft: #416aa0;
-  --chip-fill: #2a374a;
-  --row-hover: #202e42;
-  --row-selected: #193761;
-  --selected-ink: #bcdaff;
-  --nav-hover: #1c283a;
-  --switch-off: #62738b;
-  --tone-danger: #ffabb7;
-  --tone-danger-soft: #481e2c;
-  --tone-warn: #ffd18a;
-  --tone-warn-soft: #40301b;
-  --hue-blue: #8dbaff;
-  --hue-indigo: #b5b3ff;
-  --hue-cyan: #69d7ef;
-  --hue-purple: #c7a6ff;
-  --hue-red: #ff8395;
-  --scrollbar-thumb: #566882;
-  --scrollbar-thumb-hover: #889bb6;
+  --app-bg: #131314;
+  --app-sidebar: #131314;
+  --app-header: #131314;
+  --app-surface: #1e1f20;
+  --panel: #282a2c;
+  --popup: #2a2b2d;
+  --popup-border: #3c4043;
+  --app-border: #3c4043;
+  --control-border: #8e918f;
+  --field: #1e1f20;
+  --search: #282a2c;
+  --search-hover: #333537;
+  --overlay: rgb(0 0 0 / 60%);
+  --popup-shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 4px 8px 3px rgb(0 0 0 / 30%);
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 1px 3px 1px rgb(0 0 0 / 30%);
+  --fab: #37393b;
+  --fab-hover: #424548;
+  --ink: #e3e3e3;
+  --ink-muted: #c4c7c5;
+  --ink-subtle: #bdc1c6;
+  --accent: #a8c7fa;
+  --primary: #0b57d0;
+  --primary-hover: #0842a0;
+  --accent-soft: #0842a0;
+  --chip-fill: #333537;
+  --row-hover: #2a2c2e;
+  --row-selected: #004a77;
+  --selected-ink: #c2e7ff;
+  --nav-hover: #26282a;
+  --switch-off: #8e918f;
+  --tone-danger: #f2b8b5;
+  --tone-danger-soft: #601410;
+  --tone-warn: #fdd663;
+  --tone-warn-soft: #41330a;
+  --hue-blue: #a8c7fa;
+  --hue-indigo: #c2c1ff;
+  --hue-cyan: #7fd3e8;
+  --hue-purple: #d7aefb;
+  --hue-red: #f28b82;
+  --g-blue: #8ab4f8;
+  --g-red: #f28b82;
+  --g-yellow: #fdd663;
+  --g-green: #81c995;
+  --scrollbar-thumb: #5f6368;
+  --scrollbar-thumb-hover: #9aa0a6;
   --color-gray-400: var(--ink-subtle);
-  --color-gray-500: #a1b2c9;
+  --color-gray-500: #a9acaa;
   --color-slate-400: var(--ink-subtle);
-  --color-slate-500: #a1b2c9;
+  --color-slate-500: #a9acaa;
 }
 
 html, body, #root {
@@ -156,7 +177,7 @@ body {
 
 @utility popup-surface {
   background-color: var(--popup);
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--popup-border);
   box-shadow: var(--popup-shadow);
 }
 
@@ -278,12 +299,44 @@ body {
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes slide-left { from { transform: translateX(12px); } }
+@keyframes slide-left { from { transform: translateX(24px); opacity: 0; } }
+/* Menu, popover của Google: mở ra từ mép neo, hơi thu nhỏ + rõ dần. */
+@keyframes menu-in { from { opacity: 0; transform: scale(0.94) translateY(-4px); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .animate-fade-in, .animate-toast-in { animation: fade-in 100ms ease-out; }
-  .animate-slide-left { animation: slide-left 140ms ease-out; }
-  .animate-toast-out { animation: fade-out 100ms ease-in forwards; }
+  .animate-fade-in { animation: menu-in 160ms cubic-bezier(0.2, 0, 0, 1); transform-origin: top; }
+  .animate-toast-in { animation: toast-in 220ms cubic-bezier(0.2, 0, 0, 1); }
+  .animate-slide-left { animation: slide-left 260ms cubic-bezier(0.2, 0, 0, 1); }
+  .animate-toast-out { animation: fade-out 120ms ease-in forwards; }
+  #drive-sidebar.is-drawer { animation: drawer-in 260ms cubic-bezier(0.2, 0, 0, 1); }
+  .modal-overlay { animation: fade-in 180ms ease-out; }
+  .skel {
+    background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 55%) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  .dark .skel { background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 7%) 50%, transparent 100%); }
+}
+
+/* Gợn sóng Material khi bấm (utils/motion.js → installRipple). Lớp chủ cắt vòng tròn theo bo góc
+   của nút; nút chỉ cần `position: relative`. */
+.ripple-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ripple-ink {
+  position: absolute;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.14;
+  transform: scale(0);
 }
 
 ::-webkit-scrollbar {
@@ -704,14 +757,16 @@ body {
 @layer components {
   .toolbar-button {
     display: inline-flex;
+    position: relative;
     justify-content: center;
     align-items: center;
     flex-shrink: 0;
     width: 2.5rem;
     height: 2.5rem;
     color: var(--ink-muted);
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .toolbar-button:enabled:hover,
@@ -720,40 +775,89 @@ body {
     color: var(--ink);
   }
 
+  /* Mục thanh bên kiểu Google Drive: viên thuốc bo tròn hẳn, mục đang mở tô xanh nhạt + chữ đậm. */
   .nav-item {
     display: flex;
     position: relative;
     width: 100%;
-    height: 40px;
+    height: 36px;
     align-items: center;
-    gap: 12px;
-    padding-inline: 12px;
-    border-radius: 8px;
+    gap: 14px;
+    padding-inline: 16px 12px;
+    border-radius: 999px;
     cursor: pointer;
-    color: var(--ink-muted);
+    color: var(--ink);
     text-align: left;
     font-weight: 500;
     font-size: 14px;
+    letter-spacing: 0.1px;
+    transition: background-color 150ms ease;
   }
+
+  .nav-item svg { color: var(--ink-muted); }
 
   .is-collapsed .nav-item {
     justify-content: center;
     padding: 0;
+    width: 48px;
+    margin-inline: auto;
   }
 
   .nav-item:hover {
     background-color: var(--nav-hover);
-    color: var(--ink);
   }
 
   .nav-item[aria-current="page"] {
     background-color: var(--row-selected);
     color: var(--selected-ink);
-    font-weight: 650;
+    font-weight: 700;
   }
+  .nav-item[aria-current="page"] svg { color: var(--selected-ink); }
 
   @media (max-height: 780px) and (pointer: fine) {
-    .nav-item { height: 36px; }
+    .nav-item { height: 32px; }
+  }
+
+  /* Nút "+ Mới" nổi của Google Drive: nền trắng, bo 16px, đổ bóng nhẹ; rê chuột thì nền ngả
+     xanh và bóng đậm hơn. */
+  .new-fab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding-inline: 16px 20px;
+    border-radius: 16px;
+    background-color: var(--fab);
+    color: var(--ink);
+    box-shadow: var(--card-shadow);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 150ms ease, box-shadow 200ms ease;
+  }
+  .new-fab:hover {
+    background-color: var(--fab-hover);
+    box-shadow: 0 1px 3px rgb(60 64 67 / 30%), 0 4px 8px 3px rgb(60 64 67 / 15%);
+  }
+  .new-fab[aria-expanded="true"] { background-color: var(--fab-hover); }
+
+  /* Ô tìm kiếm viên thuốc của Google: nền xám-xanh, khi gõ thì thành tấm trắng nổi. */
+  .search-pill {
+    background-color: var(--search);
+    border-radius: 999px;
+    transition: background-color 150ms ease, box-shadow 200ms ease;
+  }
+  .search-pill:hover { background-color: var(--search-hover); }
+  .search-pill:focus-within {
+    background-color: var(--popup);
+    box-shadow: var(--popup-shadow);
+  }
+
+  /* Vùng nội dung: tấm trắng bo 16px nằm trên nền trang (MainLayout). */
+  .content-card {
+    background-color: var(--app-surface);
+    border-radius: 16px;
   }
 
   /* Thu khoảng cách đều theo chiều cao laptop, nhãn dài vẫn cuộn riêng. */
@@ -762,20 +866,18 @@ body {
   }
 
   @media (width < 40rem) {
-    .toolbar-button { width: 2.25rem; }
+    .toolbar-button { width: 2.25rem; height: 2.25rem; }
   }
 }
 
-.selection-bar button:hover { background-color: var(--app-surface); }
+.selection-bar button { position: relative; border-radius: 999px; }
+.selection-bar button:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* Dấu + bốn màu của nút "Mới": xoay thành ✕ khi menu đang mở (thấy rõ trên điện thoại, nơi menu
+   mở lên phía trên nút). */
+.new-plus { transition: transform 260ms cubic-bezier(0.2, 0, 0, 1); }
+.new-fab[aria-expanded="true"] .new-plus { transform: rotate(45deg); }
 @media (width < 40rem) {
   .selection-actions button { padding-inline: 10px; }
   .selection-actions svg { width: 18px; height: 18px; }
-}
-
-@keyframes draw-check { from { stroke-dashoffset: 1; } }
-@media (prefers-reduced-motion: no-preference) {
-  .check-stroke {
-    stroke-dasharray: 1;
-    animation: draw-check 200ms ease-out backwards;
-  }
 }

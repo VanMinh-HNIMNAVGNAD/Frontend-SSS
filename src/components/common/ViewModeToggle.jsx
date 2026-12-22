@@ -1,4 +1,4 @@
-import { ListBullets as List, SquaresFour as LayoutGrid } from '@phosphor-icons/react';
+import { Check, ListBullets as List, SquaresFour as LayoutGrid } from '@phosphor-icons/react';
 import { useLanguage } from '../../context/LanguageContext';
 
 const MODES = [
@@ -16,7 +16,8 @@ export default function ViewModeToggle({ viewMode, setViewMode, className = '' }
     const { t } = useLanguage();
 
     return (
-        <div className={`flex items-center gap-0.5 h-9 rounded-lg bg-[var(--panel)] border border-[var(--control-border)] p-0.5 shrink-0 ${className}`}>
+        // Nút đôi viên thuốc như Google Drive: nửa đang chọn tô xanh nhạt và có dấu ✓.
+        <div className={`flex items-center h-9 rounded-full border border-[var(--control-border)] overflow-hidden shrink-0 ${className}`}>
             {MODES.map(({ id, Icon, labelKey }) => (
                 <button
                     key={id}
@@ -25,10 +26,12 @@ export default function ViewModeToggle({ viewMode, setViewMode, className = '' }
                     title={t(labelKey)}
                     aria-label={t(labelKey)}
                     aria-pressed={viewMode === id}
-                    className={`inline-flex items-center justify-center h-full w-9 rounded-md transition-colors cursor-pointer ${
-                        viewMode === id ? 'bg-[var(--primary)] text-white' : 'text-[var(--ink-muted)] hover:bg-[var(--row-hover)]'
+                    data-ripple=""
+                    className={`relative inline-flex items-center justify-center gap-1 h-full w-14 first:border-r border-[var(--control-border)] transition-colors cursor-pointer ${
+                        viewMode === id ? 'bg-[var(--row-selected)] text-[var(--selected-ink)]' : 'text-[var(--ink-muted)] hover:bg-[var(--row-hover)]'
                     }`}
                 >
+                    {viewMode === id && <Check weight="bold" className="w-3.5 h-3.5" />}
                     <Icon className="w-[18px] h-[18px]" />
                 </button>
             ))}

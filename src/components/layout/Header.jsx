@@ -357,7 +357,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
             <div onClickCapture={onIconPress} className="selection-bar animate-fade-in flex flex-1 items-center justify-between h-12 rounded-full shadow-[var(--elev-1)] pl-1 pr-2 sm:pr-3 bg-[var(--row-selected)] text-[var(--selected-ink)] gap-1 sm:gap-3">
                 {/* Left */}
                 <div className="relative flex items-center gap-2 sm:gap-4 min-w-0">
-                    <button onClick={deselectAll} className="toolbar-button !text-current" aria-label={t('common.close')} title={t('common.close')}>
+                    <button onClick={deselectAll} className="toolbar-button !text-current" aria-label={t('common.close')} title={`${t('common.close')} (Esc)`}>
                         <X className="w-5 h-5" />
                     </button>
                     <span ref={selectedCountRef} aria-live="polite" className="inline-block font-medium text-sm sm:text-base truncate tabular-nums">

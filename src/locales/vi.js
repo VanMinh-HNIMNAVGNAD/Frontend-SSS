@@ -397,6 +397,7 @@ const vi = {
   'myDrive.drop.hint': 'Thả được nhiều thư mục cùng lúc — cấu trúc thư mục con được giữ nguyên',
   'myDrive.drop.reading': 'Đang đọc thư mục vừa thả...',
   'myDrive.paste': 'Dán ({count})',
+  'myDrive.cancelPaste': 'Huỷ dán',
   'trash.empty.button': 'Dọn sạch thùng rác',
   'trash.empty.confirm': 'Dọn sạch thùng rác? Mọi tệp trong đó sẽ bị xoá vĩnh viễn.',
   'trash.empty.keptDriveItems': 'Đã dọn thùng rác. Giữ lại {count} mục của Bộ nhớ dùng chung — chỉ Quản trị viên mới xoá vĩnh viễn được.',

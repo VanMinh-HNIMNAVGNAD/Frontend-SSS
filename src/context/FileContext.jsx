@@ -2695,12 +2695,17 @@ export function FileProvider({ children }) {
       // Không can thiệp nếu người dùng đang nhập văn bản trong ô input/textarea
       if (isInputActive) return;
 
-      // Esc = huỷ clipboard đang chờ, cho cả cut VÀ copy. Sau khi copy, clipboard
+      // Esc = bỏ chọn trước (như Ctrl+A ngược lại); không còn mục nào được chọn thì
+      // huỷ clipboard đang chờ, cho cả cut VÀ copy. Sau khi copy, clipboard
       // được giữ lại để dán nhiều lần nên nút "Dán (n)" ở thanh công cụ vẫn hiện —
       // Esc là cách để tắt nó đi. Xử lý TRƯỚC cờ tắt phím tắt: đây là thao tác huỷ
       // bỏ, nếu chặn thì người dùng không còn cách nào dẹp nút Dán.
       if (e.key === 'Escape') {
-        if (clipboardRef.current.items.length > 0) {
+        // Đang mở hộp thoại / menu / ngăn bên / xem trước: Esc là để đóng lớp đó.
+        if (e.defaultPrevented || document.querySelector('[aria-modal="true"], [role="menu"], [role="listbox"], .modal-overlay, .preview-stage')) return;
+        if (selectedIdsRef.current.size > 0) {
+          deselectAll();
+        } else if (clipboardRef.current.items.length > 0) {
           clearClipboard();
         }
         return;
@@ -2732,7 +2737,7 @@ export function FileProvider({ children }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [copyItems, cutItems, pasteItems, clearClipboard]);
+  }, [copyItems, cutItems, pasteItems, clearClipboard, deselectAll]);
 
   // --- Upload Queue Engine ---
   // updateJob, trackJobBytes, enqueueJob, resetJob — được inject từ UploadContext (xem trên)

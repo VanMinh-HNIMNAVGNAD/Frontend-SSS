@@ -393,6 +393,7 @@ const en = {
   'myDrive.drop.hint': 'Drop several folders at once — the subfolder structure is preserved',
   'myDrive.drop.reading': 'Reading the dropped folder...',
   'myDrive.paste': 'Paste ({count})',
+  'myDrive.cancelPaste': 'Cancel paste',
   'trash.empty.button': 'Empty trash',
   'trash.empty.confirm': 'Empty the trash? Everything in it is deleted permanently.',
   'trash.empty.keptDriveItems': 'Trash emptied. {count} shared-drive item(s) kept — only their admins can delete them permanently.',

@@ -810,19 +810,29 @@ body {
   .file-rows > tr[data-file-drop-active] > td { background-color: var(--row-selected); }
 }
 
-/* Mục đang chọn: viền xanh sáng. Để ngoài @layer để thắng bóng của `.elev-card` cả khi rê chuột. */
+/* Mục đang chọn: viền xanh dịu, không quầng sáng — khung cuộn chỉ chừa 2px nên quầng bị cắt thành
+   vệt vuông. Để ngoài @layer để thắng bóng của `.elev-card` cả khi rê chuột. */
 .selected-glow, .elev-card.selected-glow:hover {
-  box-shadow: 0 0 0 2px var(--selected-glow), 0 0 10px 2px rgb(59 130 246 / 45%);
+  --selected-ring: color-mix(in srgb, var(--selected-glow) 60%, var(--panel));
+  border-color: var(--selected-ring);
+  box-shadow: 0 0 0 1px var(--selected-ring);
 }
 /* Hàng danh sách: ghép viền từ từng ô, vì bóng đặt trên <tr> không bo góc được. */
 .file-rows > tr.row-selected > td {
-  box-shadow: inset 0 2px 0 var(--selected-glow), inset 0 -2px 0 var(--selected-glow);
+  --selected-ring: color-mix(in srgb, var(--selected-glow) 60%, var(--panel));
+  box-shadow: inset 0 1px 0 var(--selected-ring), inset 0 -1px 0 var(--selected-ring);
 }
 .file-rows > tr.row-selected > td:first-child {
-  box-shadow: inset 2px 0 0 var(--selected-glow), inset 0 2px 0 var(--selected-glow), inset 0 -2px 0 var(--selected-glow);
+  box-shadow: inset 1px 0 0 var(--selected-ring), inset 0 1px 0 var(--selected-ring), inset 0 -1px 0 var(--selected-ring);
 }
 .file-rows > tr.row-selected > td:last-child {
-  box-shadow: inset -2px 0 0 var(--selected-glow), inset 0 2px 0 var(--selected-glow), inset 0 -2px 0 var(--selected-glow);
+  box-shadow: inset -1px 0 0 var(--selected-ring), inset 0 1px 0 var(--selected-ring), inset 0 -1px 0 var(--selected-ring);
+}
+/* Điện thoại: hàng đã có viền sẵn — đổi màu viền đó, không vẽ thêm vòng thứ hai bên trong. */
+@media (width < 40rem) {
+  .file-rows > tr.row-selected > td,
+  .file-rows > tr.row-selected > td:first-child,
+  .file-rows > tr.row-selected > td:last-child { border-color: var(--selected-ring); box-shadow: none; }
 }
 
 /* Điều hướng và thanh công cụ dùng chung chiều cao, cuộn riêng với danh sách. */

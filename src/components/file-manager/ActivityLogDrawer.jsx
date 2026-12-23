@@ -521,7 +521,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                                 <History className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
-                                <h2 className="font-semibold text-base text-[var(--ink)] truncate">
+                                <h2 className="font-normal text-lg text-[var(--ink)] truncate">
                                     {t('activity.drawer.title')}
                                 </h2>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate flex items-center gap-1.5 mt-0.5">
@@ -545,14 +545,14 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                             <button
                                 onClick={fetchLogs}
                                 disabled={isLoading}
-                                className="p-2 rounded-full text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors cursor-pointer disabled:opacity-50"
+                                className="toolbar-button disabled:opacity-50"
                                 title={t('activity.refresh')}
                             >
                                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
                             </button>
                             <button
                                 onClick={onClose}
-                                className="p-2 rounded-full text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors cursor-pointer"
+                                className="toolbar-button"
                                 title={t('preview.close')}
                             >
                                 <X className="w-5 h-5" />
@@ -570,7 +570,7 @@ export default function ActivityLogDrawer({ isOpen, onClose, fileId = null, file
                                     key={group.id}
                                     onClick={() => setSelectedGroup(group.id)}
                                     aria-pressed={isSelected}
-                                    className={`choice h-8 px-2.5 rounded-lg text-xs transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                                    className={`choice h-8 px-3 rounded-full text-xs transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer ${
                                         isSelected
                                             ? 'font-semibold text-[var(--ink)]'
                                             : 'surface-muted font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]'

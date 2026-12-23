@@ -21,6 +21,9 @@ import {
     X,
     XCircle,
 } from '@phosphor-icons/react';
+import PillGroup from '../components/ui/PillGroup';
+import Reveal from '../components/ui/Reveal';
+import Tick from '../components/ui/Tick';
 import { aiApi, billingApi, userApi } from '../services/api';
 import { aiModelsLineFor, tierOfPlanUiKey } from '../constants/aiTiers';
 import { useAuth } from '../context/AuthContext';
@@ -510,7 +513,7 @@ export default function BillingAndQuota() {
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <div className="min-w-0 flex flex-col justify-center">
-              <h1 className="text-xl leading-tight font-bold text-gray-900 dark:text-gray-100 tracking-tight">
+              <h1 className="text-[22px] leading-7 font-normal text-[var(--ink)]">
                 {t('billing.page.title')}
               </h1>
             </div>
@@ -524,28 +527,18 @@ export default function BillingAndQuota() {
               ranh giới hai tab lệch nhau và vạch ngăn trông như chia nhầm chỗ.
               `min-w-max` giữ cho cột không bị ép hẹp hơn chữ trên điện thoại — hẹp quá
               thì cả khung cuộn ngang (overflow-x-auto), không để chữ tràn đè lên nhau. */}
-          <div className="surface-muted flex items-center p-1.5 rounded-2xl border shrink-0 w-full sm:w-auto overflow-x-auto">
-            <div
+          <div className="surface-muted flex items-center p-1 rounded-full border shrink-0 w-full sm:w-auto overflow-x-auto no-scrollbar">
+            <PillGroup
+              label={t('billing.page.title')}
+              value={activeSection}
+              onChange={setActiveSection}
+              options={[
+                { value: 'pricing', label: t('billing.tab.pricing') },
+                { value: 'history', label: t('billing.tab.history') },
+              ]}
               className="flex-1 sm:flex-none grid grid-cols-2 gap-1 min-w-0 sm:min-w-max"
-            >
-              {[
-                { id: 'pricing', labelKey: 'billing.tab.pricing' },
-                { id: 'history', labelKey: 'billing.tab.history' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveSection(tab.id)}
-                  aria-pressed={activeSection === tab.id}
-                  className={`choice px-2 sm:px-5 py-2 text-[13px] sm:text-[14px] leading-tight font-semibold rounded-xl transition-colors cursor-pointer text-center sm:whitespace-nowrap ${
-                    activeSection === tab.id
-                      ? 'text-gray-900 dark:text-gray-100'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
-                >
-                  {t(tab.labelKey)}
-                </button>
-              ))}
-            </div>
+              itemClass="flex items-center justify-center min-w-0 px-1.5 sm:px-5 h-9 text-xs sm:text-sm rounded-full"
+            />
 
             <div className="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1.5 shrink-0" />
 
@@ -554,7 +547,7 @@ export default function BillingAndQuota() {
               disabled={isSyncing || (activeSection === 'history' && txLoading)}
               title={t('billing.quota.syncTitle')}
               aria-label={t('info.refresh')}
-              className="shrink-0 px-3 sm:px-5 py-2.5 sm:py-2 text-[14px] font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 active:bg-gray-100 dark:active:bg-gray-700 transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              className="shrink-0 px-3 sm:px-4 h-9 text-[13px] sm:text-sm font-medium rounded-full text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--row-hover)] transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing || (activeSection === 'history' && txLoading) ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">{t('info.refresh')}</span>
@@ -580,7 +573,7 @@ export default function BillingAndQuota() {
           {/* 0 Bytes / 0 GB đã dùng: mục này để ở dưới thanh đó */}
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pt-0.5">
             <div className="flex items-baseline gap-2">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight tabular-nums">
+              <h2 className="text-[28px] leading-9 font-normal text-[var(--ink)] tabular-nums">
                 {formatBytes(usedBytes)}
               </h2>
               <span className="text-gray-500 dark:text-gray-400 text-sm font-medium">
@@ -761,11 +754,11 @@ export default function BillingAndQuota() {
 
         {/* SECTION 1: PRICING TIERS */}
         {activeSection === 'pricing' && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-8">
+          <div className="space-y-8">
             {/* Tiêu đề & Thanh chọn chu kỳ thanh toán */}
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
+                <h2 className="text-lg font-medium text-[var(--ink)]">
                   {t('billing.plans.heading')}
                 </h2>
                 <p className="text-[14px] text-gray-500 dark:text-gray-400 mt-1">
@@ -773,36 +766,22 @@ export default function BillingAndQuota() {
                 </p>
               </div>
 
-              <div
-                className="surface-muted grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1.5 rounded-2xl border w-full lg:w-auto overflow-x-auto"
-              >
-                {CYCLES.map((cycle) => {
-                  const isSelected = billingCycle === cycle.id;
+              <PillGroup
+                label={t('billing.plans.heading')}
+                value={billingCycle}
+                onChange={setBillingCycle}
+                options={CYCLES.map((cycle) => {
                   // Chu kỳ năm: % giảm tính từ giá thật của bảng giá (quản trị viên sửa được).
                   const badge = cycle.id === 'yearly' ? yearlyBadge(plans) : cycle.badge;
-                  return (
-                    <button
-                      key={cycle.id}
-                      onClick={() => setBillingCycle(cycle.id)}
-                      aria-pressed={isSelected}
-                      className={`choice px-4 py-2.5 rounded-xl text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center justify-center gap-2 ${
-                        isSelected
-                          ? 'text-gray-900 dark:text-white'
-                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                      }`}
-                    >
-                      <span>{t(cycle.labelKey)}</span>
-                      {badge && (
-                        <span
-                          className={`chip px-1.5 py-0.5 text-[11px] ${isSelected ? 'text-[var(--ink)]' : ''}`}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                    </button>
-                  );
+                  return {
+                    value: cycle.id,
+                    label: t(cycle.labelKey),
+                    trailing: badge && <span className="chip px-1.5 py-0.5 text-[11px]">{badge}</span>,
+                  };
                 })}
-              </div>
+                className="surface-muted grid grid-cols-2 sm:flex sm:items-center gap-1 p-1 rounded-3xl sm:rounded-full border w-full sm:w-auto"
+                itemClass="px-4 h-10 rounded-full text-sm whitespace-nowrap flex items-center justify-center gap-2"
+              />
             </div>
 
             {plansLoading ? (
@@ -833,7 +812,7 @@ export default function BillingAndQuota() {
               /* Grid thẻ gói giá — render thẳng từ dữ liệu API, mỗi dòng căn đều nhau.
                  `gap-y-7`: huy hiệu "Phổ biến" nhô 12px lên trên viền thẻ, khe dọc 16px
                  cũ chỉ còn 4px khi gói đó rơi xuống hàng thứ hai (2 cột, hoặc điện thoại). */
-              <div
+              <Reveal
                 className={`grid grid-cols-1 ${resolvePlanGridCols(decoratedPlans.length)} gap-x-4 gap-y-7 lg:gap-x-5 w-full items-stretch`}
               >
                 {decoratedPlans.map((plan) => {
@@ -842,7 +821,7 @@ export default function BillingAndQuota() {
                   return (
                     <div
                       key={plan.id}
-                      className={`@container surface-muted flex flex-col rounded-2xl p-5 sm:p-6 transition-colors h-full relative ${
+                      className={`@container surface-muted flex flex-col rounded-3xl p-5 sm:p-6 transition-colors h-full relative ${
                         plan.isPopular
                           ? 'ring-2 ring-[var(--accent)]'
                           : 'hover:border-[var(--control-border)]'
@@ -855,7 +834,7 @@ export default function BillingAndQuota() {
                           thẻ còn lại. */}
                       {badge && (
                         <span
-                          className={`absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-[11px] font-bold rounded-full tracking-wider uppercase whitespace-nowrap ${badge.tone}`}
+                          className={`absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-[11px] font-bold rounded-full whitespace-nowrap ${badge.tone}`}
                         >
                           {t(badge.labelKey)}
                         </span>
@@ -863,7 +842,7 @@ export default function BillingAndQuota() {
 
                       {/* 2. Tên gói (API) - Cố định h-14 để căn đều dù 1 hay 2 dòng */}
                       <div className="h-14 flex items-center mb-3">
-                        <h3 className="text-[17px] lg:text-[18px] font-bold text-gray-900 dark:text-gray-100 leading-tight">
+                        <h3 className="text-[17px] lg:text-[18px] font-medium text-gray-900 dark:text-gray-100 leading-tight">
                           {displayPlanName(plan.name, language)}
                         </h3>
                       </div>
@@ -871,8 +850,8 @@ export default function BillingAndQuota() {
                       {/* 3. Khối giá tiền tính động theo chu kỳ - Cố định h-24 để đường kẻ ngang thẳng hàng */}
                       <div className="h-24 flex flex-col justify-start mb-5">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-[clamp(20px,15cqi,30px)] leading-none font-bold text-gray-900 dark:text-gray-100 tracking-tight tabular-nums whitespace-nowrap">
-                            {formatVnd(calculateDisplayPrice(plan, billingCycle), locale)}
+                          <span className="text-[clamp(20px,15cqi,30px)] leading-none font-medium text-gray-900 dark:text-gray-100 tracking-tight tabular-nums whitespace-nowrap">
+                            <Tick>{formatVnd(calculateDisplayPrice(plan, billingCycle), locale)}</Tick>
                           </span>
                         </div>
                         <div className="text-[13px] font-medium text-gray-500 dark:text-gray-400 mt-1">
@@ -933,7 +912,7 @@ export default function BillingAndQuota() {
                             ? t('billing.plan.reenableHint')
                             : undefined
                         }
-                        className={`mt-auto w-full h-12 rounded-2xl text-[14px] font-semibold transition-all shrink-0 flex items-center justify-center gap-2 ${
+                        className={`mt-auto w-full h-11 rounded-full text-[14px] font-semibold transition-all shrink-0 flex items-center justify-center gap-2 ${
                           (plan.isCurrent && !plan.isResumable) || plan.isFree || plan.isDowngrade
                             ? 'bg-black/[0.04] dark:bg-white/[0.06] text-gray-400 dark:text-gray-500 cursor-not-allowed'
                             : plan.isResumable
@@ -962,14 +941,14 @@ export default function BillingAndQuota() {
                     </div>
                   );
                 })}
-              </div>
+              </Reveal>
             )}
           </div>
         )}
 
         {/* SECTION 2: BILLING HISTORY */}
         {activeSection === 'history' && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-4">
+          <div className="space-y-4">
             <div className="flex items-center justify-between gap-4">
               <p className="text-[14px] text-gray-500 dark:text-gray-400">
                 {t('billing.tx.recentHint')}
@@ -977,13 +956,13 @@ export default function BillingAndQuota() {
               <button
                 onClick={fetchTransactions}
                 disabled={txLoading}
-                className="surface-muted px-4 py-2 rounded-xl border text-gray-700 dark:text-gray-300 font-semibold text-[14px] transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="surface-muted px-4 py-2 rounded-full border text-gray-700 dark:text-gray-300 font-semibold text-[14px] transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <RefreshCw className={`w-4 h-4 ${txLoading ? 'animate-spin' : ''}`} /> {t('info.refresh')}
               </button>
             </div>
 
-            <div className="surface-muted border rounded-2xl overflow-hidden">
+            <div className="surface-muted border rounded-3xl overflow-hidden">
               {txLoading ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-20 text-gray-400 dark:text-gray-500">
                   <Loader2 className="w-7 h-7 animate-spin" />
@@ -1013,7 +992,7 @@ export default function BillingAndQuota() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[600px]">
                     <thead>
-                      <tr className="bg-gray-50 dark:bg-white/5 border-b text-[12px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-divider">
+                      <tr className="bg-gray-50 dark:bg-white/5 border-b text-[13px] font-medium text-gray-500 dark:text-gray-400 border-divider">
                         <th className="py-3.5 px-6 whitespace-nowrap">{t('billing.tx.col.code')}</th>
                         <th className="py-3.5 px-6 whitespace-nowrap">{t('billing.tx.col.plan')}</th>
                         <th className="py-3.5 px-6 whitespace-nowrap">{t('billing.tx.col.amount')}</th>
@@ -1106,12 +1085,12 @@ export default function BillingAndQuota() {
 
         {/* PAYMENT MODAL — xác nhận rồi chuyển sang trang thanh toán payOS */}
         {selectedPlan && (
-          <div className="fixed inset-0 modal-overlay z-[100] flex items-center justify-center p-4 duration-200 animate-fade-in">
-            <div className="popup-surface rounded-[28px] max-w-md w-full p-8 relative border animate-fade-in">
+          <div className="fixed inset-0 modal-overlay z-[100] flex items-center justify-center p-4">
+            <div className="popup-surface rounded-[28px] max-w-md w-full p-6 sm:p-8 relative animate-dialog">
               <button
                 onClick={closePaymentModal}
                 disabled={isCreatingLink}
-                className="absolute right-5 top-5 text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 bg-gray-50 dark:bg-white/5 p-2 rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="toolbar-button absolute! right-4 top-4 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1120,7 +1099,7 @@ export default function BillingAndQuota() {
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[var(--chip-fill)] text-[var(--ink-muted)] mb-4">
                   <CreditCard className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 tracking-tight">
+                <h3 className="text-xl font-normal text-[var(--ink)] mb-2">
                   {quote?.isRenewal ? t('billing.confirm.renew') : t('billing.confirm.upgrade')}
                 </h3>
                 <p className="text-gray-500 dark:text-gray-400 text-[14px]">

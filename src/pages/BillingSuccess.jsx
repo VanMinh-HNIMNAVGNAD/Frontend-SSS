@@ -140,7 +140,7 @@ export default function BillingSuccess() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="popup-surface relative w-full max-w-md rounded-[28px] border p-8 text-center">
+      <div className="popup-surface animate-dialog relative w-full max-w-md rounded-[28px] p-8 text-center">
         {!orderCode ? (
           <MissingOrderCode />
         ) : isChecking ? (
@@ -170,7 +170,7 @@ function Shell({ tone, icon, title, children }) {
       <div className={`w-16 h-16 mx-auto mb-6 rounded-2xl flex items-center justify-center ring-1 ${tones[tone]}`}>
         {icon}
       </div>
-      <h1 className="text-2xl font-black tracking-tight text-gray-900 dark:text-gray-100 mb-2">{title}</h1>
+      <h1 className="text-2xl font-normal text-gray-900 dark:text-gray-100 mb-2">{title}</h1>
       {children}
     </>
   );
@@ -335,7 +335,7 @@ function RetryButton({ onClick }) {
   return (
     <button
       onClick={onClick}
-      className="mt-6 w-full py-3 px-4 rounded-xl bg-white dark:bg-transparent text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 font-bold text-[15px] transition-all flex items-center justify-center gap-2 cursor-pointer"
+      className="mt-6 w-full py-3 px-4 rounded-full bg-white dark:bg-transparent text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 font-medium text-[15px] transition-all flex items-center justify-center gap-2 cursor-pointer"
     >
       <RefreshCw className="w-4 h-4" /> {t('payResult.recheck')}
     </button>
@@ -348,13 +348,13 @@ function BackLinks({ primaryLabel }) {
     <div className="mt-4 space-y-3">
       <Link
         to="/app/billing"
-        className="w-full py-3.5 px-4 rounded-full btn-accent hover:brightness-105 font-bold text-[15px] shadow-lg transition-all flex items-center justify-center gap-2"
+        className="w-full py-3.5 px-4 rounded-full btn-accent hover:brightness-105 font-medium text-[15px] transition-all flex items-center justify-center gap-2"
       >
         <ArrowLeft className="w-4 h-4" /> {primaryLabel ?? t('payResult.backToBilling')}
       </Link>
       <Link
         to="/app"
-        className="block w-full py-3 px-4 rounded-xl text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 font-bold text-[15px] transition-colors"
+        className="block w-full py-3 px-4 rounded-full text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 font-medium text-[15px] transition-colors"
       >
         {t('payResult.backToApp')}
       </Link>

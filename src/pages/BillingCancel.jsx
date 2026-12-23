@@ -39,12 +39,12 @@ export default function BillingCancel() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="popup-surface relative w-full max-w-md rounded-[28px] border p-8 text-center">
+      <div className="popup-surface animate-dialog relative w-full max-w-md rounded-[28px] p-8 text-center">
         <div className="w-16 h-16 mx-auto mb-6 rounded-2xl flex items-center justify-center bg-[var(--tone-warn-soft)] text-[var(--tone-warn)]">
           <XCircle className="w-8 h-8" />
         </div>
 
-        <h1 className="text-2xl font-black tracking-tight text-gray-900 dark:text-gray-100 mb-2">
+        <h1 className="text-2xl font-normal text-gray-900 dark:text-gray-100 mb-2">
           {t('payCancel.title')}
         </h1>
         <p className="text-[15px] text-gray-500 dark:text-gray-400 leading-relaxed">
@@ -59,7 +59,7 @@ export default function BillingCancel() {
 
         {orderCode && (
           <div className="mt-6 px-4 py-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-700 text-left">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            <div className="text-[13px] font-semibold text-gray-400 dark:text-gray-500">
               {t('payResult.field.orderCode')}
             </div>
             <div className="font-mono text-[15px] font-semibold text-gray-800 dark:text-gray-200 break-all mt-0.5">
@@ -71,13 +71,13 @@ export default function BillingCancel() {
         <div className="mt-8 space-y-3">
           <Link
             to="/app/billing"
-            className="w-full py-3.5 px-4 rounded-full btn-accent hover:brightness-105 font-bold text-[15px] shadow-lg transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-full btn-accent hover:brightness-105 font-medium text-[15px] transition-all flex items-center justify-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" /> {t('billing.cancel.backToPlans')}
           </Link>
           <Link
             to="/app"
-            className="w-full py-3 px-4 rounded-xl bg-white dark:bg-transparent text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 font-bold text-[15px] transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 px-4 rounded-full bg-white dark:bg-transparent text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 font-medium text-[15px] transition-all flex items-center justify-center gap-2"
           >
             {t('billing.cancel.backToApp')}
           </Link>

@@ -60,7 +60,7 @@ function DialogCard({ dialog }) {
 
     return (
         <div
-            className="fixed inset-0 z-[300] modal-overlay flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 z-[300] modal-overlay flex items-center justify-center p-4"
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) cancel();
             }}
@@ -71,7 +71,7 @@ function DialogCard({ dialog }) {
                 aria-modal="true"
                 aria-labelledby={title ? `dialog-title-${id}` : undefined}
                 aria-describedby={`dialog-message-${id}`}
-                className="popup-surface relative w-full max-w-sm rounded-[24px] p-5 animate-fade-in"
+                className="popup-surface animate-dialog relative w-full max-w-sm rounded-[28px] p-6"
             >
                 <div className="flex items-start gap-3">
                     {danger && (
@@ -81,7 +81,7 @@ function DialogCard({ dialog }) {
                     )}
                     <div className="min-w-0 flex-1 pt-0.5">
                         {title && (
-                            <h2 id={`dialog-title-${id}`} className="text-[15px] font-semibold text-[var(--ink)] mb-1">
+                            <h2 id={`dialog-title-${id}`} className="text-lg font-normal text-[var(--ink)] mb-1">
                                 {title}
                             </h2>
                         )}

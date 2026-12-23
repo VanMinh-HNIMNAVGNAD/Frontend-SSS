@@ -74,6 +74,9 @@
   --ink: #1f1f1f;
   --ink-muted: #444746;
   --ink-subtle: #545857;
+  /* Chữ phụ đặt thẳng lên kính mờ của `preview-stage`: nền ở đó xám hơn mọi nền đặc. */
+  --stage-ink-muted: #363938;
+  --stage-ink-subtle: #3a3d3c;
   --accent: #0b57d0;
   --selected-glow: #3b82f6;
   --primary: #0b57d0;
@@ -140,6 +143,8 @@
   --ink: #e3e3e3;
   --ink-muted: #c4c7c5;
   --ink-subtle: #bdc1c6;
+  --stage-ink-muted: #e1e3e1;
+  --stage-ink-subtle: #dcdfdd;
   --accent: #a8c7fa;
   --primary: #0b57d0;
   --primary-hover: #0842a0;
@@ -217,6 +222,8 @@ body {
 }
 
 @utility preview-stage {
+  --ink-muted: var(--stage-ink-muted);
+  --ink-subtle: var(--stage-ink-subtle);
   color: var(--ink);
   background-color: var(--app-surface);
 
@@ -318,7 +325,6 @@ body {
 .choice:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
   color: var(--selected-ink);
   background-color: var(--row-selected);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .switch-track {
@@ -345,7 +351,8 @@ body {
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes slide-left { from { transform: translateX(24px); opacity: 0; } }
+@keyframes slide-left { from { transform: translateX(48px); opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(18px) scale(0.95); } }
 /* Menu, popover của Google: mở ra từ mép neo, hơi thu nhỏ + rõ dần. */
 @keyframes menu-in { from { opacity: 0; transform: scale(0.94) translateY(-4px); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
@@ -353,9 +360,14 @@ body {
 @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .animate-fade-in { animation: menu-in 160ms cubic-bezier(0.2, 0, 0, 1); transform-origin: top; }
+  /* `--spring-*`: lò xo của anime.js, đặt ở utils/motion.js. */
+  .animate-fade-in { animation: menu-in var(--spring-menu, 160ms ease-out); }
+  .animate-fade-in:not([class*="origin-"]) { transform-origin: top; }
+  .animate-dialog { animation: dialog-in var(--spring-sheet, 220ms ease-out); }
+  /* Menu có bảng con `position: fixed`: phải xong ngay — còn transform là bảng con lệch chỗ. */
+  .animate-menu-quick { animation: menu-in 160ms cubic-bezier(0.2, 0, 0, 1); transform-origin: top; }
   .animate-toast-in { animation: toast-in 220ms cubic-bezier(0.2, 0, 0, 1); }
-  .animate-slide-left { animation: slide-left 260ms cubic-bezier(0.2, 0, 0, 1); }
+  .animate-slide-left { animation: slide-left var(--spring-sheet, 260ms ease-out); }
   .animate-toast-out { animation: fade-out 120ms ease-in forwards; }
   #drive-sidebar.is-drawer { animation: drawer-in 260ms cubic-bezier(0.2, 0, 0, 1); }
   .modal-overlay { animation: fade-in 180ms ease-out; }
@@ -976,32 +988,83 @@ body {
   }
 }
 
-.selection-bar button { position: relative; border-radius: 999px; }
-.selection-bar button:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+@layer components {
+  /* Thanh thao tác của mục đang chọn (SelectionToolbar): nút tròn nhỏ chỉ có icon, cao bằng ô lọc
+     bên cạnh nên hiện ra / biến mất không đẩy danh sách bên dưới. */
+  .selection-bar button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  .selection-bar button:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+  .selection-bar svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .selection-bar .selection-menu button {
+    width: 100%;
+    height: 2.25rem;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 13px;
+    font-weight: 500;
+  }
 
-/* Điện thoại rất hẹp (< 360px): thu nút lại để cả thanh chọn vẫn vừa một hàng. */
-@media (width < 22.5rem) {
-  .selection-bar.selection-bar button { min-width: 2.25rem; padding-inline: 8px; }
+  @media (width >= 40rem) and (width < 48rem) {
+    .filter-bar .selection-bar { margin-left: auto; }
+  }
+
+  /* Cảm ứng: nút rộng thêm để bấm bằng ngón tay; nhấn giữ lên mục là để chọn,
+     không bật chú thích / bôi đen của trình duyệt. */
+  @media (pointer: coarse) {
+    .selection-bar button { width: 2.25rem; height: 2.25rem; }
+    .selection-bar svg { width: 19px; height: 19px; }
+    .selection-bar .selection-menu button { height: 2.75rem; }
+    [data-select-item] {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+  }
 }
 
-/* Cảm ứng: nút trên thanh chọn đủ to để bấm bằng ngón tay; nhấn giữ lên mục là để chọn,
-   không bật chú thích / bôi đen của trình duyệt. */
-@media (pointer: coarse) {
-  .selection-bar button { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; }
-  .selection-bar svg { width: 20px; height: 20px; }
-  [data-select-item] {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-    touch-action: manipulation;
-  }
+/* Không đủ chỗ cho cả hai: đang chọn thì thanh thao tác tạm thay chỗ ô sắp xếp + kiểu xem.
+   Để ngoài @layer để thắng utility `flex` của khối đó. */
+@media (width < 48rem) {
+  .filter-bar:has(.selection-bar) .filter-bar-view { display: none; }
+}
+
+/* Màn chờ của LazyPanel: chỉ hiện khi tải thật sự chậm, khỏi nháy lên rồi tắt. */
+.pending-panel { animation: fade-in 120ms ease-out 250ms backwards; }
+
+/* Biểu tượng AI (ui/AiSpark): từng cánh sao xoay / co quanh tâm của chính nó. */
+.ai-spark { overflow: visible; }
+.ai-spark path { transform-box: fill-box; transform-origin: center; }
+
+/* Vòng bốn màu quanh ảnh đại diện (layout/AvatarButton). Ẩn hẳn khi không dùng; lúc ẩn chờ các cung
+   chạy hết rồi mới tắt. */
+.avatar-ring { opacity: 0; transition: opacity 80ms linear 320ms; }
+.avatar-ring.is-shown { opacity: 1; transition: none; }
+
+/* Nút trong PillGroup: nền "đang chọn" là một viên riêng để trượt được, nút chỉ còn chữ. */
+.pill-choice { position: relative; }
+.choice.pill-choice[aria-pressed="true"] { background-color: transparent; }
+.pill-choice-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--row-selected);
 }
 
 /* Dấu + bốn màu của nút "Mới": xoay thành ✕ khi menu đang mở (thấy rõ trên điện thoại, nơi menu
    mở lên phía trên nút). */
 .new-plus { transition: transform 260ms cubic-bezier(0.2, 0, 0, 1); }
 .new-fab[aria-expanded="true"] .new-plus { transform: rotate(45deg); }
-@media (width < 40rem) {
-  .selection-actions button { padding-inline: 10px; }
-  .selection-actions svg { width: 18px; height: 18px; }
-}

@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { House } from '@phosphor-icons/react';
+import PillGroup from '../components/ui/PillGroup';
+import AuthError from '../components/ui/AuthError';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { localeTagOf } from '../utils/locale';
@@ -147,7 +149,7 @@ function SharePageError({ message, onGoHome }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
         </svg>
       </div>
-      <h1 className="text-2xl font-semibold mb-3 text-center">{t('sharePage.error.title')}</h1>
+      <h1 className="text-2xl font-normal mb-3 text-center">{t('sharePage.error.title')}</h1>
       <p className="text-[var(--ink-subtle)] text-center max-w-sm mb-8">
         {message || t('sharePage.error.body')}
       </p>
@@ -442,23 +444,17 @@ function CodeTextPreview({ url, name }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 shrink-0">
           {isMd && (
-            <div
-              className="flex items-center bg-[var(--panel)] p-0.5 rounded-lg border border-divider"
-            >
-              {[
-                { id: 'preview', labelKey: 'sharePage.previewLabel' },
-                { id: 'source', labelKey: 'sharePage.sourceLabel' },
-              ].map(({ id, labelKey }) => (
-                <button
-                  key={id}
-                  onClick={() => setMdViewMode(id)}
-                  aria-pressed={mdViewMode === id}
-                  className="choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer"
-                >
-                  {t(labelKey)}
-                </button>
-              ))}
-            </div>
+            <PillGroup
+              label={t('sharePage.previewLabel')}
+              value={mdViewMode}
+              onChange={setMdViewMode}
+              options={[
+                { value: 'preview', label: t('sharePage.previewLabel') },
+                { value: 'source', label: t('sharePage.sourceLabel') },
+              ]}
+              className="flex items-center gap-0.5 bg-[var(--panel)] p-0.5 rounded-full border border-divider"
+              itemClass="px-2.5 py-1 rounded-full text-[11px] font-sans"
+            />
           )}
           <button
             onClick={handleCopy}
@@ -1121,7 +1117,7 @@ function FolderBrowser({ token, rootFolderName, isDownloadAllowed, onOpenFile, s
       ) : (
         <div className="divide-y divide-[var(--app-border)]">
           {/* Header hàng */}
-          <div className="grid grid-cols-[auto_1fr_auto_auto] gap-x-4 px-5 py-2 text-xs text-[var(--ink-subtle)] uppercase tracking-widest font-medium">
+          <div className="grid grid-cols-[auto_1fr_auto_auto] gap-x-4 px-5 py-2 text-xs text-[var(--ink-muted)] font-medium">
             <span />
             <span>{t('sharePage.col.name')}</span>
             <span className="text-right hidden sm:block">{t('sharePage.col.size')}</span>
@@ -1416,19 +1412,19 @@ export default function SharePage() {
   if (requiresPassword) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl popup-surface p-6">
+        <div className="animate-dialog w-full max-w-md rounded-[28px] popup-surface p-6 sm:p-8">
           <div className="mb-6 flex items-center justify-center text-[var(--ink-subtle)]">
             <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
             </svg>
           </div>
-          <h1 className="text-2xl font-semibold text-center mb-2">{t('sharePage.password.title')}</h1>
+          <h1 className="text-2xl font-normal text-center mb-2">{t('sharePage.password.title')}</h1>
           <p className="text-sm text-[var(--ink-subtle)] text-center mb-6">
             {t('sharePage.password.hint')}
           </p>
           <form onSubmit={handleVerifyPassword} className="space-y-4">
             <div>
-              <label htmlFor="share-password" className="mb-2 block text-xs uppercase tracking-[0.2em] text-[var(--ink-subtle)]">{t('auth.password.label')}</label>
+              <label htmlFor="share-password" className="mb-2 block text-[13px] font-medium text-[var(--ink)]">{t('auth.password.label')}</label>
               <input
                 id="share-password"
                 type="password"
@@ -1439,11 +1435,7 @@ export default function SharePage() {
                 autoFocus
               />
             </div>
-            {passwordError && (
-              <div className="rounded-xl border border-divider bg-[var(--tone-danger-soft)] px-3 py-2 text-sm text-[var(--tone-danger)]">
-                {passwordError}
-              </div>
-            )}
+            <AuthError>{passwordError}</AuthError>
             <button
               type="submit"
               disabled={passwordSubmitting}
@@ -1510,7 +1502,7 @@ export default function SharePage() {
             <FileTypeIcon mimeType={file.mimeType} type={file.type} name={file.name} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-semibold break-words leading-tight mb-2" title={file.name}>
+            <h1 className="text-2xl sm:text-[28px] font-normal break-words leading-tight mb-2" title={file.name}>
               {file.name}
             </h1>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-subtle)]">
@@ -1563,7 +1555,7 @@ export default function SharePage() {
           /* ── FILE: Preview Panel ─────────────────────────────────────────── */
           <section className="rounded-2xl preview-stage border border-divider overflow-hidden" aria-label={t('sharePage.previewAria')}>
             <div className="flex items-center justify-between px-5 py-3 border-b border-divider">
-              <span className="text-xs font-medium text-[var(--ink-subtle)] uppercase tracking-widest">{t('sharePage.previewLabel')}</span>
+              <span className="text-[13px] font-medium text-[var(--ink-muted)]">{t('sharePage.previewLabel')}</span>
               {isDownloadAllowed && (
                 <button
                   onClick={handleDownload}

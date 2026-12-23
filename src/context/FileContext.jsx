@@ -600,6 +600,10 @@ export function FileProvider({ children }) {
 
   const selectedIdsRef = useRef(selectedIds);
   selectedIdsRef.current = selectedIds;
+  // Mốc của Shift + bấm. Đọc qua ref để `selectRange` ổn định: nó là prop của mọi dòng / thẻ, đổi
+  // identity theo từng cú bấm là cả danh sách vẽ lại dù chỉ một dòng đổi trạng thái chọn.
+  const lastSelectedIdRef = useRef(lastSelectedId);
+  lastSelectedIdRef.current = lastSelectedId;
 
   const currentFolderIdRef = useRef(currentFolderId);
   currentFolderIdRef.current = currentFolderId;
@@ -1840,7 +1844,8 @@ export function FileProvider({ children }) {
 
   /** Chỉ chọn đúng một mục (bấm thường), đồng thời làm mốc cho Shift + bấm. */
   const selectOnly = useCallback((id) => {
-    setSelectedIds(new Set([id]));
+    // Bấm lại mục đang chọn: giữ nguyên Set để không vẽ lại gì
+    setSelectedIds((prev) => (prev.size === 1 && prev.has(id) ? prev : new Set([id])));
     setLastSelectedId(id);
   }, []);
 
@@ -1850,7 +1855,7 @@ export function FileProvider({ children }) {
    */
   const selectRange = useCallback((endId, currentSortedFolders, currentSortedFiles) => {
     const allIds = [...(currentSortedFolders || []), ...(currentSortedFiles || [])].map((item) => item.id);
-    const startId = lastSelectedId;
+    const startId = lastSelectedIdRef.current;
     if (!startId) {
       setSelectedIds((prev) => { const n = new Set(prev); n.add(endId); return n; });
       setLastSelectedId(endId);
@@ -1871,7 +1876,7 @@ export function FileProvider({ children }) {
       return n;
     });
     setLastSelectedId(endId);
-  }, [lastSelectedId]);
+  }, []);
 
   const selectAll = useCallback((currentSortedFolders, currentSortedFiles) => {
     const allIds = [...(currentSortedFolders || []), ...(currentSortedFiles || [])].map((item) => item.id);
@@ -1879,7 +1884,7 @@ export function FileProvider({ children }) {
   }, []);
 
   const deselectAll = useCallback(() => {
-    setSelectedIds(new Set());
+    setSelectedIds((prev) => (prev.size === 0 ? prev : new Set()));
     setLastSelectedId(null);
   }, []);
 
@@ -1891,7 +1896,7 @@ export function FileProvider({ children }) {
   /**
    * Đọc `selectedIdsRef` chứ không phải `selectedIds`, để hàm này ổn định VĨNH
    * VIỄN. Nó là khoá duy nhất liên quan tới việc chọn còn ở lại trong
-   * `contextValue` (Header và MainLayout cần nó cho các thao tác hàng loạt);
+   * `contextValue` (MainLayout và useFileDrag cần nó cho các thao tác hàng loạt);
    * nếu nó đổi identity theo từng cú bấm chọn thì cả `contextValue` đổi theo,
    * và việc tách SelectionContext ra thành công cốc.
    *
@@ -1913,7 +1918,7 @@ export function FileProvider({ children }) {
       const existingIds = new Set(items.map((i) => i.id));
       setSelectedIds((prev) => {
         const filtered = new Set([...prev].filter((id) => existingIds.has(id)));
-        return filtered;
+        return filtered.size === prev.size ? prev : filtered;
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2192,7 +2197,7 @@ export function FileProvider({ children }) {
    * Ba hàm thùng rác dưới đây dùng chung một hợp đồng với `toggleStar`:
    * trả `{ ok, error }` và KHÔNG throw, kèm tuỳ chọn `silent`.
    *
-   * `silent` dành cho thao tác hàng loạt (thanh Header khi chọn nhiều mục):
+   * `silent` dành cho thao tác hàng loạt (SelectionToolbar khi chọn nhiều mục):
    *   • không bắn toast — phía gọi gộp N kết quả thành ĐÚNG MỘT thông báo,
    *     thay vì xếp chồng 10 toast đỏ khi xóa 10 tệp mà lỗi cả 10;
    *   • không gọi `fetchAnalytics()` — N mục là N lượt gọi /files/analytics
@@ -3811,15 +3816,15 @@ export function FileProvider({ children }) {
     cancelUploadJob, cancelAllUploads, pauseUploadJob, resumePausedJob,
     listResumableSessions, resumeUpload, discardResumableSession,
     // ── Chọn nhiều mục ──
-    // Chỉ còn `getSelectedItems`: Header và MainLayout gọi nó để gom danh sách
+    // Chỉ còn `getSelectedItems`: MainLayout và useFileDrag gọi nó để gom danh sách
     // đang chọn cho các thao tác hàng loạt, và nó chỉ đổi theo `selectedIds`.
     getSelectedItems,
   ]);
 
   /**
    * Ai đang được chọn. Đổi theo từng cú bấm chuột và Ctrl+A, nhưng chỉ có bốn
-   * nơi quan tâm: hai khung danh sách, thanh công cụ hàng loạt trên Header, và
-   * MainLayout (cho phím tắt).
+   * nơi quan tâm: hai khung danh sách, menu chuột phải và SelectionToolbar trên
+   * thanh bộ lọc.
    */
   const selectionValue = useMemo(() => ({
     selectedIds,

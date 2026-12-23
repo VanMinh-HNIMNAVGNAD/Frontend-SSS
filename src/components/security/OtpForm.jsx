@@ -3,9 +3,9 @@ import { ArrowRight, Check, EnvelopeOpen as MailCheck, ArrowClockwise as RotateC
 import { useLanguage } from '../../context/LanguageContext';
 import OtpInput from './OtpInput';
 import TurnstileWidget from './TurnstileWidget';
-import {
-  AUTH_ERROR, AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
+import { AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
 } from '../ui/authStyles';
+import AuthError from '../ui/AuthError';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -140,11 +140,7 @@ export default function OtpForm({
         </p>
       </div>
 
-      {error && (
-        <div className={AUTH_ERROR}>
-          {error}
-        </div>
-      )}
+      <AuthError>{error}</AuthError>
 
       <OtpInput
         value={otp}

@@ -92,7 +92,7 @@ export default function AccountSwitcher({ guard, onNavigate }) {
         <div className="mt-3">
             {others.length > 0 && (
                 <>
-                    <p className="px-1 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    <p className="px-3 mb-1 text-xs text-[var(--ink-muted)]">
                         {t('account.switch.title')}
                     </p>
                     <ul className="space-y-0.5">
@@ -161,9 +161,9 @@ export default function AccountSwitcher({ guard, onNavigate }) {
                 onClick={() => goToLogin()}
                 disabled={atLimit || Boolean(busyId)}
                 title={atLimit ? t('account.switch.addLimit', { count: maxSignedInAccounts }) : undefined}
-                className="mt-1 w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-1 w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--ink)] rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
-                <UserPlus className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                <UserPlus className="w-[18px] h-[18px] text-[var(--ink-muted)]" />
                 {t('account.switch.add')}
             </button>
         </div>

@@ -174,7 +174,7 @@ function FilterPanel({ onClose, toggleRef }) {
             ref={modalRef}
             className="popup-surface fixed inset-x-2 top-[4.25rem] max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 rounded-2xl p-4 sm:p-5 z-50 text-[var(--ink)] animate-fade-in origin-top cursor-default text-left"
         >
-            <h3 className="text-[11px] font-semibold text-[var(--ink-subtle)] uppercase tracking-wider mb-4">{t('search.filter.title')}</h3>
+            <h3 className="text-[13px] font-semibold text-[var(--ink-subtle)] mb-4">{t('search.filter.title')}</h3>
 
             <div className="space-y-4 mb-5">
                 {/* Loại tệp — cùng danh sách với thanh lọc */}

@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { filesApi } from '../../services/api';
-import { Trash as Trash2, X, FileText } from '@phosphor-icons/react';
+import { Trash as Trash2, FileText } from '@phosphor-icons/react';
+import DialogHeader from '../ui/DialogHeader';
 import { alertDialog } from '../../utils/dialog';
 
 export default function QuickCleanupModal({ isOpen, onClose }) {
@@ -82,28 +83,17 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4 duration-200 animate-fade-in"
+      className="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t('cleanup.title')}
-        className="popup-surface rounded-2xl w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5 relative"
+        className="popup-surface animate-dialog rounded-[28px] w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain px-4 sm:px-6 pb-5 space-y-5 relative"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          onClick={onClose}
-          aria-label={t('common.close')}
-          className="toolbar-button absolute right-2 top-2 sm:right-4 sm:top-4"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="pr-9">
-          <h3 className="text-lg font-bold">{t('cleanup.title')}</h3>
-          <p className="text-xs text-[var(--ink-muted)]">{t('cleanup.subtitle')}</p>
-        </div>
+        <DialogHeader icon={Trash2} title={t('cleanup.title')} subtitle={t('cleanup.subtitle')} onClose={onClose} className="pt-4" />
 
         {/* Suggestion 1: Empty Trash */}
         <div className="surface-muted p-4 rounded-2xl space-y-3">
@@ -131,7 +121,7 @@ export default function QuickCleanupModal({ isOpen, onClose }) {
 
         {/* Suggestion 2: Large Files */}
         <div className="space-y-3">
-          <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-wider flex items-center justify-between">
+          <h4 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 flex items-center justify-between">
             <span>{t('cleanup.largeFiles', { count: (largeFiles || []).length })}</span>
             <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">{'>'} 10 MB</span>
           </h4>

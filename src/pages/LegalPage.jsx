@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Envelope as Mail } from '@phosphor-icons/react';
+import PillGroup from '../components/ui/PillGroup';
 import { useLanguage } from '../context/LanguageContext';
 import legalVi from '../locales/legal.vi';
 import legalEn from '../locales/legal.en';
@@ -186,32 +187,19 @@ export default function LegalPage({ docId }) {
             <span>{t('legal.back')}</span>
           </Link>
 
-          <div
-            className="flex items-center rounded-lg surface-muted p-0.5 text-xs font-bold"
-            role="group"
-            aria-label={t('legal.language')}
-          >
-            {['vi', 'en'].map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => changeLanguage(code)}
-                aria-pressed={language === code}
-                className={`choice px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                  language === code
-                    ? 'text-gray-900 dark:text-white'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                {code.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <PillGroup
+            label={t('legal.language')}
+            value={language}
+            onChange={changeLanguage}
+            options={['vi', 'en'].map((code) => ({ value: code, label: code.toUpperCase() }))}
+            className="flex items-center gap-0.5 rounded-full surface-muted p-0.5"
+            itemClass="px-3 py-1 rounded-full text-xs"
+          />
         </div>
       </header>
 
-      <main className="max-w-3xl my-4 sm:my-6 mx-2 sm:mx-auto px-5 sm:px-8 py-8 sm:py-10 panel-surface rounded-xl">
-        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">{doc.title}</h1>
+      <main className="max-w-3xl my-4 sm:my-6 mx-2 sm:mx-auto px-5 sm:px-8 py-8 sm:py-10 panel-surface rounded-[28px]">
+        <h1 className="text-[28px] sm:text-[32px] leading-tight font-normal text-[var(--ink)]">{doc.title}</h1>
 
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
           {t('legal.effective', { date: LEGAL_EFFECTIVE_DATE })} · {SERVICE_NAME} ({tokens.site})
@@ -221,8 +209,8 @@ export default function LegalPage({ docId }) {
 
         {/* Mục lục — mười ba mục thì cuộn tay không còn là cách đọc hợp lý.
             Dùng neo #id thay vì router: cùng một trang, không đổi route. */}
-        <nav className="mt-8 rounded-lg surface-muted p-4" aria-label={t('legal.toc')}>
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+        <nav className="mt-8 rounded-2xl surface-muted p-4" aria-label={t('legal.toc')}>
+          <p className="text-[13px] font-semibold text-gray-500 dark:text-gray-400 mb-3">
             {t('legal.toc')}
           </p>
           <ol className="space-y-1.5 text-sm">
@@ -242,7 +230,7 @@ export default function LegalPage({ docId }) {
         <div className="mt-10 space-y-10">
           {doc.sections.map((section, index) => (
             <section key={index} id={`muc-${index + 1}`} className="scroll-mt-20">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{section.heading}</h2>
+              <h2 className="text-xl font-normal text-[var(--ink)] mb-4">{section.heading}</h2>
               <div className="space-y-4 text-[15px] leading-relaxed">
                 {section.blocks.map(renderBlock)}
               </div>

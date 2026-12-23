@@ -25,6 +25,7 @@ import {
     ArrowsClockwise as RefreshCw,
     CircleNotch as Loader2,
 } from '@phosphor-icons/react';
+import PillGroup from '../ui/PillGroup';
 
 export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', onClose, onOpenShare }) {
     const { openPreview } = useFilePreview();
@@ -301,7 +302,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                 </div>
                 <button
                     onClick={onClose}
-                    className="p-1.5 rounded-full text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 transition-colors shrink-0 cursor-pointer"
+                    className="toolbar-button"
                     title={t('common.close')}
                 >
                     <X className="w-5 h-5" />
@@ -309,48 +310,18 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-1 mx-4 mt-3 mb-1 p-1 rounded-full surface-muted">
-                <button
-                    onClick={() => setCurrentTab('details')}
-                    aria-pressed={currentTab === 'details'}
-                    className={`choice flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                        currentTab === 'details'
-                            ? 'text-[var(--ink)] font-semibold'
-                            : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 font-medium'
-                    }`}
-                >
-                    <InfoIcon weight="bold" className="w-3.5 h-3.5" />
-                    <span>{t('info.tab.details')}</span>
-                </button>
-
-                <button
-                    onClick={() => setCurrentTab('activity')}
-                    aria-pressed={currentTab === 'activity'}
-                    className={`choice flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                        currentTab === 'activity'
-                            ? 'text-[var(--ink)] font-semibold'
-                            : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 font-medium'
-                    }`}
-                >
-                    <ActivityIcon weight="bold" className="w-3.5 h-3.5" />
-                    <span>{t('info.tab.activity')}</span>
-                </button>
-
-                {!isFolder && (
-                    <button
-                        onClick={() => setCurrentTab('versions')}
-                        aria-pressed={currentTab === 'versions'}
-                        className={`choice flex-1 py-1.5 rounded-full text-center font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                            currentTab === 'versions'
-                                ? 'text-[var(--ink)] font-semibold'
-                                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 font-medium'
-                        }`}
-                    >
-                        <History weight="bold" className="w-3.5 h-3.5" />
-                        <span>{t('info.tab.versions')}</span>
-                    </button>
-                )}
-            </div>
+            <PillGroup
+                label={t('info.tab.details')}
+                value={currentTab}
+                onChange={setCurrentTab}
+                options={[
+                    { value: 'details', Icon: InfoIcon, label: t('info.tab.details') },
+                    { value: 'activity', Icon: ActivityIcon, label: t('info.tab.activity') },
+                    ...(isFolder ? [] : [{ value: 'versions', Icon: History, label: t('info.tab.versions') }]),
+                ]}
+                className="flex gap-1 mx-4 mt-3 mb-1 p-1 rounded-full surface-muted"
+                itemClass="flex-1 min-w-0 px-2 py-2 rounded-full text-[13px] flex items-center justify-center gap-1.5"
+            />
 
             {/* Tab Body Content */}
             <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -358,7 +329,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                     <>
                         {/* Access & Sharing Section */}
                         <div className="space-y-2.5">
-                            <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs uppercase tracking-wider text-[11px]">
+                            <h4 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
                                 {t('info.access.heading')}
                             </h4>
                             <div className="surface-muted flex flex-wrap gap-2 items-center justify-between p-3 rounded-2xl">
@@ -403,7 +374,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
 
                         {/* File Details Properties List */}
                         <div className="space-y-3 pt-2">
-                            <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs uppercase tracking-wider text-[11px] mb-3">
+                            <h4 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-3">
                                 {isFolder ? t('info.detailsOfFolder') : t('info.detailsOfFile')}
                             </h4>
 
@@ -465,7 +436,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                 ) : currentTab === 'activity' ? (
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                            <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs uppercase tracking-wider text-[11px]">
+                            <h4 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
                                 {t('activity.drawer.title')}
                             </h4>
                             {activityLogs.length > 0 && !loadingTab && (
@@ -568,7 +539,7 @@ export default function FileInfoDrawer({ isOpen, item, activeTab = 'details', on
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        <h4 className="font-bold text-gray-900 dark:text-gray-100 text-xs uppercase tracking-wider text-[11px]">
+                        <h4 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
                             {t('info.versions.heading')}
                         </h4>
                         {loadingTab ? (

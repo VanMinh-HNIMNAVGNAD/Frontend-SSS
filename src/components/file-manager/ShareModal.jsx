@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { UserPlus, X, Copy, Check, Lock, Shield, Eye, PencilSimpleLine as Edit3, CircleNotch as Loader2, WarningCircle as AlertCircle, Question as HelpCircle, LinkBreak as Link2Off, CalendarDots as CalendarClock } from '@phosphor-icons/react';
+import DialogHeader from '../ui/DialogHeader';
+import PillGroup from '../ui/PillGroup';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import { sharingApi } from '../../services/api';
@@ -253,32 +255,18 @@ export default function ShareModal({ isOpen, item, onClose }) {
 
     return (
         <div
-            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
+            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 cursor-pointer"
             onClick={onClose}
         >
             <div
                 role="dialog"
                 aria-modal="true"
-                className="popup-surface relative text-[var(--ink)] rounded-[24px] w-full max-w-lg overflow-hidden cursor-default animate-fade-in"
+                className="popup-surface animate-dialog relative text-[var(--ink)] rounded-[28px] w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain cursor-default"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-divider">
-                    <div className="flex items-center gap-2.5 font-semibold text-base text-[var(--ink)]">
-                        <div className="p-1.5 rounded-lg bg-[var(--chip-fill)]">
-                            <UserPlus className="w-4 h-4 text-[var(--ink-muted)]" />
-                        </div>
-                        <span className="truncate max-w-[320px]">{t('share.titleOf', { name: item.name })}</span>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="p-1.5 rounded-full text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 transition-colors cursor-pointer"
-                    >
-                        <X className="w-4 h-4" />
-                    </button>
-                </div>
+                <DialogHeader icon={UserPlus} title={t('share.titleOf', { name: item.name })} onClose={onClose} />
 
-                <div className="p-5 space-y-5 text-sm">
+                <div className="px-6 pt-1 pb-6 space-y-5 text-sm">
                     {/* Error message */}
                     {errorMsg && (
                         <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--tone-danger-soft)] text-[var(--tone-danger)] text-xs">
@@ -293,7 +281,7 @@ export default function ShareModal({ isOpen, item, onClose }) {
                     {/* Add people form */}
                     <form onSubmit={handleAddMember} className="space-y-2">
                         <div className="flex items-center gap-1.5">
-                            <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('share.addPeople')}</label>
+                            <label className="text-[13px] font-semibold text-gray-500 dark:text-gray-400">{t('share.addPeople')}</label>
                             {/* Tooltip gốc của trình duyệt (thuộc tính title) thay vì popover tự
                                 dựng: chỉ là một câu tĩnh, không cần state/định vị, và vẫn đọc
                                 được bằng trình đọc màn hình qua aria-label. tabIndex={0} để tới
@@ -326,36 +314,22 @@ export default function ShareModal({ isOpen, item, onClose }) {
                                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>{t('share.send')}</span>}
                             </button>
                         </div>
-                        <div
-                            role="group"
-                            aria-label={t('share.role.label')}
-                            className="mt-2 inline-flex gap-1 p-1 rounded-full surface-muted"
-                        >
-                            {[
-                                { value: 'VIEWER', Icon: Eye, labelKey: 'share.role.viewer' },
-                                { value: 'EDITOR', Icon: Edit3, labelKey: 'share.role.editor' },
-                            ].map(({ value, Icon, labelKey }) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    onClick={() => setRole(value)}
-                                    aria-pressed={role === value}
-                                    className={`choice flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${
-                                        role === value
-                                            ? 'text-[var(--ink)] font-semibold'
-                                            : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
-                                    }`}
-                                >
-                                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                                    {t(labelKey)}
-                                </button>
-                            ))}
-                        </div>
+                        <PillGroup
+                            label={t('share.role.label')}
+                            value={role}
+                            onChange={setRole}
+                            options={[
+                                { value: 'VIEWER', Icon: Eye, label: t('share.role.viewer') },
+                                { value: 'EDITOR', Icon: Edit3, label: t('share.role.editor') },
+                            ]}
+                            className="mt-2 flex w-fit max-w-full gap-1 p-1 rounded-full surface-muted"
+                            itemClass="min-w-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px]"
+                        />
                     </form>
 
                     {/* People with access */}
                     <div>
-                        <h4 className="font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 text-[11px]">
+                        <h4 className="text-[13px] font-semibold text-gray-500 dark:text-gray-400 mb-3">
                             {t('share.peopleWithAccess', { count: members.length })}
                         </h4>
                         <div className="space-y-1 max-h-[220px] overflow-y-auto pr-1">
@@ -415,7 +389,7 @@ export default function ShareModal({ isOpen, item, onClose }) {
 
                     {/* Advanced Share Link Options */}
                     <div className="pt-4 border-t space-y-3 border-divider">
-                        <h4 className="font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-[11px]">
+                        <h4 className="text-[13px] font-semibold text-gray-500 dark:text-gray-400">
                             {t('share.linkSecurity')}
                         </h4>
 

@@ -18,9 +18,10 @@ import {
     Warning as AlertTriangle,
     SpeakerSimpleX as VolumeX,
     EyeSlash as EyeOff,
-    Sparkle as Sparkles,
     ChatTeardropText as MessageSquarePlus,
 } from '@phosphor-icons/react';
+import AiSpark from '../ui/AiSpark';
+import PillGroup from '../ui/PillGroup';
 import toast from 'react-hot-toast';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -1001,7 +1002,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             className="relative flex items-center gap-2 px-2.5 @lg:px-4 py-2 rounded-full preview-panel text-sm font-medium transition-colors cursor-pointer"
             title={t('preview.askAi')}
           >
-            <Sparkles className="w-4 h-4" />
+            <AiSpark className="w-[18px] h-[18px]" />
             <span className="hidden @lg:inline">{t('preview.askAi')}</span>
           </button>
 
@@ -1279,23 +1280,17 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                   </div>
                   <div className="flex items-center gap-2 @lg:gap-3 shrink-0">
                     {isMd && (
-                      <div
-                        className="flex items-center bg-[var(--app-surface)] p-0.5 rounded-lg border border-divider"
-                      >
-                        {[
-                          { id: 'preview', labelKey: 'sharePage.previewLabel' },
-                          { id: 'source', labelKey: 'sharePage.sourceLabel' },
-                        ].map(({ id, labelKey }) => (
-                          <button
-                            key={id}
-                            onClick={() => setMdViewMode(id)}
-                            aria-pressed={mdViewMode === id}
-                            className="choice px-2 py-1 rounded-md text-[11px] font-sans font-medium transition-colors cursor-pointer"
-                          >
-                            {t(labelKey)}
-                          </button>
-                        ))}
-                      </div>
+                      <PillGroup
+              label={t('sharePage.previewLabel')}
+              value={mdViewMode}
+              onChange={setMdViewMode}
+              options={[
+                { value: 'preview', label: t('sharePage.previewLabel') },
+                { value: 'source', label: t('sharePage.sourceLabel') },
+              ]}
+              className="flex items-center gap-0.5 bg-[var(--app-surface)] p-0.5 rounded-full border border-divider"
+              itemClass="px-2.5 py-1 rounded-full text-[11px] font-sans"
+            />
                     )}
                     <button
                       onClick={handleCopyText}

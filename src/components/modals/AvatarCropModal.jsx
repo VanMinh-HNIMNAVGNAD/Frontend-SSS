@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  X,
+  
   CircleNotch as Loader2,
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
@@ -8,6 +8,7 @@ import {
   ArrowsOut,
   ArrowsIn,
 } from '@phosphor-icons/react';
+import DialogHeader from '../ui/DialogHeader';
 import { useLanguage } from '../../context/LanguageContext';
 
 /**
@@ -265,27 +266,13 @@ export default function AvatarCropModal({ file, busy = false, onCancel, onConfir
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 modal-overlay animate-fade-in" onClick={() => !busy && onCancel?.()} />
       <div
-        className="popup-surface relative rounded-[28px] w-full max-w-sm overflow-hidden p-5 space-y-4 animate-fade-in text-left"
+        className="popup-surface relative rounded-[28px] w-full max-w-sm overflow-hidden p-5 space-y-4 animate-dialog text-left"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={t('profile.avatarCrop.title')}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h4 className="text-base font-bold text-gray-900 dark:text-gray-100">{t('profile.avatarCrop.title')}</h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('profile.avatarCrop.hint')}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={busy}
-            className="p-1.5 -mr-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 disabled:opacity-40"
-            aria-label={t('common.close')}
-          >
-            <X weight="bold" className="w-4 h-4" />
-          </button>
-        </div>
+        <DialogHeader title={t('profile.avatarCrop.title')} subtitle={t('profile.avatarCrop.hint')} onClose={onCancel} disabled={busy} className="" />
 
         <div
           ref={viewportRef}

@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { renderAiMarkdownSafe, safeHref, sanitizeSearchWidgetHtml } from '../../utils/safeMarkdown';
 import toast from 'react-hot-toast';
 import {
-    Sparkle as Sparkles,
     X,
     PaperPlaneRight as Send,
     Copy,
@@ -33,6 +32,8 @@ import {
 } from '@phosphor-icons/react';
 
 import AiBubble from './AiBubble';
+import AiSpark from '../ui/AiSpark';
+import { chatPanelIn, sparkBurst } from '../../utils/motion';
 import AiEffortBar from './AiEffortBar';
 import AiModelPicker from './AiModelPicker';
 import { aiApi } from '../../services/api';
@@ -1033,6 +1034,15 @@ export default function GeminiModal({
         return () => clearInterval(timer);
     }, [isThinking, minimized]);
 
+    // Khung chat hiện ra: mở mới thì trượt từ mép phải, mở lại thì nở ra từ chỗ bong bóng.
+    const restoreFromRef = useRef(null);
+    useLayoutEffect(() => {
+        if (!isOpen || minimized) return;
+        chatPanelIn(panelRef.current, restoreFromRef.current);
+        restoreFromRef.current = null;
+        sparkBurst(panelRef.current?.querySelector('[data-ai-spark]'));
+    }, [isOpen, minimized]);
+
     // `!item` KHÔNG còn là điều kiện đóng. Đó là nguyên nhân của "bấm nút AI trên thanh
     // điều hướng thì không có gì xảy ra": `AiPanelContext.openAi(null)` đã bỏ chặn và đã
     // mount panel này với `item = null`, nhưng dòng này trả về null nên không có gì được
@@ -1453,7 +1463,8 @@ export default function GeminiModal({
                 isThinking={isThinking}
                 unseenReply={unseenReply}
                 label={t('ai.restore')}
-                onRestore={() => {
+                onRestore={(from) => {
+                    restoreFromRef.current = from ?? null;
                     setUnseenReply(false);
                     onRestore?.();
                 }}
@@ -1493,8 +1504,8 @@ export default function GeminiModal({
                 // `ai-history-open`: tấm Lịch sử phủ lên thì GIẤU phần chat bên dưới (visibility,
                 // không unmount — giữ nguyên chỗ cuộn và chữ đang gõ). Xem index.css.
                 className={`popup-surface relative flex flex-col overflow-hidden cursor-default text-gray-900 dark:text-gray-100
-                           w-full max-w-lg h-[85vh] rounded-[26px] animate-fade-in
-                           sm:h-auto sm:my-3 sm:mr-3 sm:max-w-none sm:w-[26rem] lg:w-[30rem] sm:animate-slide-left ${
+                           w-full max-w-lg h-[85vh] rounded-[26px]
+                           sm:h-auto sm:my-3 sm:mr-3 sm:max-w-none sm:w-[26rem] lg:w-[30rem] ${
                                historyOpen ? 'ai-history-open' : ''
                            }`}
                 role="dialog"
@@ -1508,7 +1519,7 @@ export default function GeminiModal({
                     nhau, trong khi chúng chỉ là ba việc bình thường. */}
                 <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-divider">
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <Sparkles className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
+                        <AiSpark className="w-5 h-5 text-[var(--hue-purple)] shrink-0" />
                         <div className="min-w-0">
                             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 leading-tight">
                                 {t('ai.title')}
@@ -1841,7 +1852,7 @@ export default function GeminiModal({
                         và họ muốn dừng nhất. Ô nhập thì luôn đứng yên ở đáy panel. */}
                     {isThinking && (
                         <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                            <Loader2 weight="bold" className="w-3.5 h-3.5 animate-spin" />
+                            <AiSpark busy className="w-[18px] h-[18px] shrink-0 text-[var(--hue-purple)]" />
                             {reconnecting
                                 ? t('ai.reconnecting')
                                 : runEffort === 'high' || runEffort === 'max'

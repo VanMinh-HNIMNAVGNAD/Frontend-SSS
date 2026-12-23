@@ -160,7 +160,7 @@ export default function ColorPickerPanel({ item, currentColor, onSelectColor, on
     return (
         <div className="px-1.5 py-1" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 mb-2">
-                <span className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider">
+                <span className="text-[13px] font-semibold text-[var(--ink-muted)]">
                     {t('color.pick')}
                 </span>
                 <span className="ml-auto font-mono text-[11px] text-[var(--ink-subtle)]">
@@ -211,7 +211,7 @@ export default function ColorPickerPanel({ item, currentColor, onSelectColor, on
                 <span
                     id={hexHintId}
                     aria-live="polite"
-                    className={`text-[11px] ${validHex ? 'font-bold text-[var(--ink-subtle)] uppercase tracking-wider' : 'font-medium text-[var(--tone-danger)]'}`}
+                    className={`text-[11px] ${validHex ? 'text-[13px] font-semibold text-[var(--ink-subtle)]' : 'font-medium text-[var(--tone-danger)]'}`}
                 >
                     {t(validHex ? 'color.custom' : 'color.hexHint')}
                 </span>

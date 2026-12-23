@@ -13,8 +13,9 @@ import OtpForm from '../components/security/OtpForm';
 import { LegalConsentCheckbox } from '../components/security/LegalConsent';
 import {
   AUTH_CARD, AUTH_TITLE, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_SOCIAL_BUTTON, AUTH_SOCIAL_LABEL,
-  AUTH_GITHUB_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT, AUTH_ERROR, AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
+  AUTH_GITHUB_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT, AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
 } from '../components/ui/authStyles';
+import AuthError from '../components/ui/AuthError';
 import { LEGAL_VERSION } from '../constants/legal';
 
 export default function RegisterPage() {
@@ -290,18 +291,14 @@ export default function RegisterPage() {
           <div className="absolute inset-0 flex items-center">
             <div className={AUTH_DIVIDER_LINE} />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
+          <div className="relative flex justify-center text-xs">
             <span className={AUTH_DIVIDER_TEXT}>
               {t('login.orEmail')}
             </span>
           </div>
         </div>
 
-        {displayError && (
-          <div className={`${AUTH_ERROR} mb-5`}>
-            {displayError}
-          </div>
-        )}
+        <AuthError className="mb-5">{displayError}</AuthError>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>

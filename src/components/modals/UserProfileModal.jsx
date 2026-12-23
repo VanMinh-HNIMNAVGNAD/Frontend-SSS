@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { useFiles } from '../../context/FileContext';
@@ -11,7 +11,7 @@ import { displayPlanName } from '../../utils/planName';
 import { localeTagOf } from '../../utils/locale';
 import tRich from '../../utils/tRich';
 import {
-    X,
+    
     User as UserIcon,
     Lock,
     FloppyDisk as Save,
@@ -39,6 +39,10 @@ import {
 } from '@phosphor-icons/react';
 import { userApi } from '../../services/api';
 import FramedAvatar from '../ui/FramedAvatar';
+import PillGroup from '../ui/PillGroup';
+import DialogHeader from '../ui/DialogHeader';
+import Switch from '../ui/Switch';
+import { popIn } from '../../utils/motion';
 import AvatarCropModal from './AvatarCropModal';
 import {
   FREE_AVATAR_FRAMES,
@@ -266,7 +270,14 @@ export default function UserProfileModal({ isOpen, onClose }) {
     }
   }, [isOpen, activeTab, fetchSessions]);
 
-  if (!isOpen || !user) return null;
+  // Hộp trồi lên khi mở; đổi khung (hoặc ảnh) thì ảnh lớn bật lên để thấy ngay thứ vừa đổi.
+  const avatarRef = useRef(null);
+  const isShown = Boolean(isOpen && user);
+  useLayoutEffect(() => {
+    if (isShown) popIn(avatarRef.current);
+  }, [isShown, user?.avatarFrame, user?.avatarUrl]);
+
+  if (!isShown) return null;
 
   // Xác nhận xoá tài khoản bằng mật khẩu hay bằng mã email — xem `serverHasPassword`.
   const needsPassword =
@@ -572,57 +583,28 @@ export default function UserProfileModal({ isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={t('profile.title')}
-        className="popup-surface relative rounded-[28px] w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] border text-left animate-fade-in"
+        className="popup-surface animate-dialog relative rounded-[28px] w-full max-w-xl overflow-hidden flex flex-col max-h-[90dvh] text-left"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="px-4 sm:px-6 py-4 border-b flex items-center justify-between bg-[var(--panel)] border-divider">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-[var(--chip-fill)] text-[var(--ink-muted)] flex items-center justify-center font-bold">
-              <UserIcon className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base">{t('profile.title')}</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('profile.subtitle')}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="p-2 rounded-full text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        <DialogHeader icon={UserIcon} title={t('profile.title')} subtitle={t('profile.subtitle')} onClose={onClose} className="px-4 sm:px-6 pt-4 pb-1" />
 
         <div className="px-4 sm:px-6 pt-3 pb-1 shrink-0">
-          <div
-            className="flex gap-1 p-1 rounded-full surface-muted overflow-x-auto no-scrollbar"
-          >
-            {[
-              { id: 'profile', Icon: UserIcon, labelKey: 'profile.tab.info' },
+          {/* Điện thoại: bỏ icon để ba tab vừa một khay (390px), khỏi phải cuộn. */}
+          <PillGroup
+            label={t('profile.title')}
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { value: 'profile', Icon: UserIcon, label: t('profile.tab.info') },
               ...(user.provider === 'local'
-                ? [{ id: 'password', Icon: KeyRound, labelKey: 'profile.tab.password' }]
+                ? [{ value: 'password', Icon: KeyRound, label: t('profile.tab.password') }]
                 : []),
-              { id: 'sessions', Icon: Laptop, labelKey: 'profile.tab.sessions' },
-            ].map(({ id, Icon, labelKey }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                aria-pressed={activeTab === id}
-                className={`choice flex-1 py-2.5 px-1 min-[380px]:px-2.5 sm:px-3 rounded-full text-xs max-[360px]:text-[11px] font-bold whitespace-nowrap transition-colors flex items-center justify-center gap-2 cursor-pointer ${
-                  activeTab === id
-                    ? 'text-[var(--ink)]'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100'
-                }`}
-              >
-                {/* Điện thoại: bỏ icon để ba tab vừa một khay (390px), khỏi phải cuộn. */}
-                <Icon className="hidden sm:block w-4 h-4 shrink-0" />
-                {t(labelKey)}
-              </button>
-            ))}
-          </div>
+              { value: 'sessions', Icon: Laptop, label: t('profile.tab.sessions') },
+            ]}
+            className="flex gap-1 p-1 rounded-full surface-muted overflow-x-auto no-scrollbar"
+            itemClass="flex-1 py-2.5 px-1 min-[380px]:px-2.5 sm:px-3 rounded-full text-xs max-[360px]:text-[11px] whitespace-nowrap flex items-center justify-center gap-2"
+            iconClass="hidden sm:block w-4 h-4"
+          />
         </div>
 
         {/* Modal Scrollable Body */}
@@ -640,6 +622,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
                   className="hidden"
                 />
                 <div
+                  ref={avatarRef}
                   className="relative group cursor-pointer shrink-0"
                   onClick={() => !isUploadingAvatar && fileInputRef.current?.click()}
                   title={t('profile.avatar.clickToChange')}
@@ -700,7 +683,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               <section className="surface-muted p-4 rounded-2xl space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    <p className="text-[13px] font-semibold text-gray-500 dark:text-gray-400">
                       {t('profile.frame.title')}
                     </p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('profile.frame.subtitle')}</p>
@@ -795,7 +778,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
                       <CreditCard className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                      <p className="text-[13px] font-semibold text-gray-500 dark:text-gray-400">
                         {t('profile.plan.sectionTitle')}
                       </p>
                       <p className="text-sm font-bold text-gray-900 dark:text-gray-100 break-words">
@@ -884,7 +867,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               {/* Form Sửa Tên & Email */}
               <form onSubmit={handleUpdateProfile} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                  <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                     {t('profile.name.label')}
                   </label>
                   <div className="relative">
@@ -921,25 +904,17 @@ export default function UserProfileModal({ isOpen, onClose }) {
                       {t('profile.discoverable.desc')}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={isDiscoverable}
-                    aria-labelledby="discoverable-label"
-                    onClick={() => setIsDiscoverable((prev) => !prev)}
+                  <Switch
+                    checked={isDiscoverable}
+                    onChange={setIsDiscoverable}
+                    label={t('profile.discoverable.title')}
                     disabled={isSavingProfile}
-                    className={`switch-track [--knob:20px] shrink-0 mt-0.5 w-11 h-6 rounded-full transition-colors duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#1f2020] disabled:opacity-60 disabled:cursor-not-allowed ${
-                      isDiscoverable
-                        ? 'bg-[var(--primary)]'
-                        : 'bg-[var(--switch-off)]'
-                    }`}
-                  >
-                    <span className="switch-thumb" />
-                  </button>
+                    className="mt-0.5"
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                  <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                     {t('profile.email.label')}
                   </label>
                   <div className="relative">
@@ -981,7 +956,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   {t('profile.password.currentLabel')}
                 </label>
                 <div className="relative">
@@ -998,7 +973,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   {t('auth.password.newLabel')}
                 </label>
                 <div className="relative">
@@ -1016,7 +991,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   {t('profile.password.confirmLabel')}
                 </label>
                 <div className="relative">
@@ -1055,7 +1030,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-wider">
+                  <h4 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
                     {t('profile.sessions.title', { count: sessions.length })}
                   </h4>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
@@ -1220,7 +1195,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
                   <ShieldAlert className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
-                  <h5 className="text-xs font-semibold text-[var(--tone-danger)] uppercase tracking-wider">
+                  <h5 className="text-[13px] font-semibold text-[var(--tone-danger)]">
                     {t('profile.danger.title')}
                   </h5>
                   <p className="text-[11px] text-[var(--ink-muted)] mt-0.5 leading-relaxed">
@@ -1260,7 +1235,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
             onClick={() => !isDeletingAccount && setShowDeleteModal(false)}
           />
           <div
-            className="popup-surface relative rounded-[28px] w-full max-w-md overflow-hidden p-6 space-y-5 animate-fade-in"
+            className="popup-surface relative rounded-[28px] w-full max-w-md overflow-hidden p-6 space-y-5 animate-dialog"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Warning */}
@@ -1289,7 +1264,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
             <div className="space-y-4">
               {needsPassword ? (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                  <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                     {t('profile.delete.step1Password')}
                   </label>
                   <input
@@ -1316,7 +1291,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
 
               {!needsPassword && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                  <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                     {t('profile.delete.stepCode', { email: user.email })}
                   </label>
                   <div className="flex gap-2">
@@ -1344,7 +1319,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               )}
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+                <label className="text-[13px] block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   {needsPassword ? '2. ' : ''}
                   {tRich(t('profile.delete.typeKeyword'), {
                     keyword: (

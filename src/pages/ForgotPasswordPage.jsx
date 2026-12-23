@@ -7,9 +7,10 @@ import AuthBackground from '../components/ui/AuthBackground';
 import TurnstileWidget from '../components/security/TurnstileWidget';
 import OtpForm from '../components/security/OtpForm';
 import {
-  AUTH_CARD, AUTH_TITLE, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_ERROR, AUTH_PRIMARY_BUTTON, AUTH_MUTED,
+  AUTH_CARD, AUTH_TITLE, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_PRIMARY_BUTTON, AUTH_MUTED,
   AUTH_LINK, AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
 } from '../components/ui/authStyles';
+import AuthError from '../components/ui/AuthError';
 import useTurnstile from '../hooks/useTurnstile';
 import { TURNSTILE_ACTIONS } from '../constants/turnstile';
 
@@ -145,11 +146,7 @@ export default function ForgotPasswordPage() {
           {heading}
         </h1>
 
-        {error && step !== 'otp' && (
-          <div className={`${AUTH_ERROR} mb-5`}>
-            {error}
-          </div>
-        )}
+        <AuthError className="mb-5">{step !== 'otp' && error}</AuthError>
 
         {/* ── BƯỚC 1 ── */}
         {step === 'email' && (

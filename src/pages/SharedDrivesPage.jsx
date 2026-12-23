@@ -7,6 +7,7 @@ import tRich from '../utils/tRich';
 import FileListView from '../components/file-manager/FileListView';
 import FileGridView from '../components/file-manager/FileGridView';
 import FileFilterBar from '../components/common/FileFilterBar';
+import Reveal from '../components/ui/Reveal';
 import ContextMenu from '../components/file-manager/ContextMenu';
 import ShareDriveModal from '../components/file-manager/ShareDriveModal';
 import Modal from '../components/common/Modal';
@@ -18,7 +19,7 @@ import {
     FolderSimpleUser as FolderGit2,
     Plus,
     ArrowLeft,
-    X,
+    
     DotsThreeVertical as MoreVertical,
     ShareNetwork as Share2,
     Star,
@@ -301,7 +302,7 @@ export default function SharedDrivesPage() {
                             }, t('drives.back'))}
                             <div className="flex items-center gap-2 min-w-0" data-file-drop={currentSharedDriveId && !isDriveReadOnly ? 'root' : undefined}>
                                 <FolderGit2 className="w-[22px] h-[22px] shrink-0 text-[var(--ink-muted)]" />
-                                <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">
+                                <h1 className="text-[22px] leading-7 font-normal text-[var(--ink)] truncate">
                                     {currentDrive?.name || driveNameOf(currentSharedDriveId) || t('drives.contentTitle')}
                                 </h1>
                             </div>
@@ -331,7 +332,7 @@ export default function SharedDrivesPage() {
                         <div className="flex items-center gap-2 min-w-0">
                             {backButton(resetFilters, t('drives.results.back'))}
                             <FolderGit2 className="w-[22px] h-[22px] shrink-0 text-[var(--ink-muted)]" />
-                            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{t('drives.results.title')}</h1>
+                            <h1 className="text-[22px] leading-7 font-normal text-[var(--ink)] truncate">{t('drives.results.title')}</h1>
                         </div>
                     }
                     subtitle={<span className="pl-16 block">{t('drives.results.hint')}</span>}
@@ -394,7 +395,7 @@ export default function SharedDrivesPage() {
                     </button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-3">
+                <Reveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-3">
                     {drives.map(drive => (
                         // Thẻ drive: tên + mô tả bên trái, sao + ⋮ góc phải; chân thẻ là vai trò của
                         // mình (chip xám) và nút Chia sẻ — trước đây vai trò in hoa, sao và nút chia sẻ
@@ -455,7 +456,7 @@ export default function SharedDrivesPage() {
                             </div>
                         </div>
                     ))}
-                </div>
+                </Reveal>
             )}
 
             {/* Menu thao tác của thẻ drive (3 chấm & right-click dùng chung) */}
@@ -475,70 +476,59 @@ export default function SharedDrivesPage() {
             />
 
             {/* Create Modal */}
-            {isCreateModalOpen && (
-                <div className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
-                    <div className="popup-surface relative rounded-[28px] w-full max-w-md overflow-hidden transform transition-all">
-                        <div className="px-6 py-4 border-b flex items-center justify-between border-divider">
-                            <div>
-                                <h2 className="text-[15px] font-semibold text-[var(--ink)] tracking-tight">{t('drives.create.title')}</h2>
-                                <p className="text-xs text-[var(--ink-muted)] mt-0.5">{t('drives.create.subtitle')}</p>
-                            </div>
-                            <button 
-                                onClick={() => setIsCreateModalOpen(false)}
-                                className="text-[var(--ink-subtle)] hover:text-[var(--ink)] p-1.5 rounded-full transition-colors ml-2 cursor-pointer"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
+            <Modal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                title={t('drives.create.title')}
+                subtitle={t('drives.create.subtitle')}
+            >
+                <form onSubmit={handleCreateDrive}>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="text-[13px] block font-semibold text-[var(--ink-muted)] mb-1.5">
+                                {t('drives.name.label')} <span className="text-[var(--tone-danger)]">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={newDriveName}
+                                onChange={e => setNewDriveName(e.target.value)}
+                                placeholder={t('drives.name.placeholder')}
+                                className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium placeholder:font-normal"
+                            />
                         </div>
-                        <form onSubmit={handleCreateDrive} className="p-6">
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-[11px] font-semibold text-[var(--ink-muted)] mb-1.5 uppercase tracking-wider">
-                                        {t('drives.name.label')} <span className="text-[var(--tone-danger)]">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={newDriveName}
-                                        onChange={e => setNewDriveName(e.target.value)}
-                                        placeholder={t('drives.name.placeholder')}
-                                        className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all font-medium placeholder:font-normal"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-[11px] font-semibold text-[var(--ink-muted)] mb-1.5 uppercase tracking-wider">
-                                        {t('drives.description.optionalLabel')}
-                                    </label>
-                                    <textarea
-                                        value={newDriveDesc}
-                                        onChange={e => setNewDriveDesc(e.target.value)}
-                                        placeholder={t('drives.description.placeholder')}
-                                        rows={3}
-                                        className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all resize-none font-medium placeholder:font-normal"
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-end gap-2 mt-8 pt-4 border-t border-divider">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsCreateModalOpen(false)}
-                                    className="px-4 py-2 text-xs font-semibold surface-muted text-[var(--ink)] rounded-full transition-colors"
-                                >
-                                    {t('common.cancel')}
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={!newDriveName.trim() || isCreating}
-                                    className="px-4 py-2 text-xs font-semibold btn-accent hover:brightness-105 disabled:cursor-not-allowed rounded-full transition flex items-center gap-2"
-                                >
-                                    {isCreating && <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-                                    {t('drives.createNew')}
-                                </button>
-                            </div>
-                        </form>
+                        <div>
+                            <label className="text-[13px] block font-semibold text-[var(--ink-muted)] mb-1.5">
+                                {t('drives.description.optionalLabel')}
+                            </label>
+                            <textarea
+                                value={newDriveDesc}
+                                onChange={e => setNewDriveDesc(e.target.value)}
+                                placeholder={t('drives.description.placeholder')}
+                                rows={3}
+                                className="form-field w-full px-4 py-2.5 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition-all resize-none font-medium placeholder:font-normal"
+                            />
+                        </div>
                     </div>
-                </div>
-            )}
+                    <div className="flex items-center justify-end gap-2 mt-8 pt-4 border-t border-divider">
+                        <button
+                            type="button"
+                            onClick={() => setIsCreateModalOpen(false)}
+                            className="px-4 py-2 text-xs font-semibold surface-muted text-[var(--ink)] rounded-full transition-colors"
+                        >
+                            {t('common.cancel')}
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={!newDriveName.trim() || isCreating}
+                            className="px-4 py-2 text-xs font-semibold btn-accent hover:brightness-105 disabled:cursor-not-allowed rounded-full transition flex items-center gap-2"
+                        >
+                            {isCreating && <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+                            {t('drives.createNew')}
+                        </button>
+                    </div>
+                </form>
+            </Modal>
 
             {/* Đổi tên & mô tả — modal riêng vì `RenameModal` dùng chung hard-code chữ
                 "tệp/thư mục" và chỉ sửa được tên, không sửa được mô tả */}
@@ -551,7 +541,7 @@ export default function SharedDrivesPage() {
             >
                 <form onSubmit={handleRenameSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-[11px] font-semibold text-[var(--ink-muted)] mb-1.5 uppercase tracking-wider">
+                        <label className="text-[13px] block font-semibold text-[var(--ink-muted)] mb-1.5">
                             {t('drives.name.label')} <span className="text-[var(--tone-danger)]">*</span>
                         </label>
                         <input
@@ -564,7 +554,7 @@ export default function SharedDrivesPage() {
                         />
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-[var(--ink-muted)] mb-1.5 uppercase tracking-wider">
+                        <label className="text-[13px] block font-semibold text-[var(--ink-muted)] mb-1.5">
                             {t('drives.description.label')}
                         </label>
                         <textarea

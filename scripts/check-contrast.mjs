@@ -27,17 +27,20 @@ function check(label, fg, bg, minimum = 4.5) {
 }
 
 const surfaces = {};
-const previewOpacity = Number(css.match(/--preview-opacity:\s*([\d.]+)%;/)?.[1]) / 100;
-assert.ok(previewOpacity > 0 && previewOpacity < 1, 'Nền xem trước cần trong suốt một phần.');
+// `backdrop-filter: contrast()` của preview-stage kéo ảnh phía sau về xám giữa trước khi phủ nền lên.
+const previewContrast = Number(css.split('@utility preview-stage')[1].match(/backdrop-filter:[^;]*contrast\(([\d.]+)\)/)?.[1]);
+assert.ok(previewContrast > 0 && previewContrast <= 1, 'Nền xem trước cần giảm tương phản của ảnh phía sau.');
 for (const [mode, selector] of Object.entries({ light: ':root', dark: '.dark' })) {
   const block = css.split(`\n${selector} {`)[1].split('}')[0];
   const colors = Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[\da-f]+);/gi)].map(([, k, v]) => [k, v]));
   surfaces[mode] = colors['app-surface'];
+  const previewOpacity = Number(block.match(/--preview-opacity:\s*([\d.]+)%;/)?.[1]) / 100;
+  assert.ok(previewOpacity > 0 && previewOpacity < 1, `${selector}: nền xem trước cần trong suốt một phần.`);
   // Khi danh sách phía dưới chứa ảnh toàn đen (sáng) hoặc toàn trắng (tối),
   // chữ đặt trực tiếp trên nền mờ vẫn phải đọc được.
-  const behind = mode === 'light' ? 0 : 255;
+  const behind = (mode === 'light' ? 0 : 255) * previewContrast + 255 * (1 - previewContrast) / 2;
   const preview = rgb(surfaces[mode]).map((c) => Math.round(c * previewOpacity + behind * (1 - previewOpacity)));
-  for (const fg of ['ink', 'ink-muted', 'ink-subtle']) {
+  for (const fg of ['ink', 'stage-ink-muted', 'stage-ink-subtle']) {
     check(`${selector} ${fg} / nền xem trước`, colors[fg], preview);
   }
   for (const bg of ['app-bg', 'app-surface', 'app-sidebar', 'app-header', 'panel', 'popup', 'field',

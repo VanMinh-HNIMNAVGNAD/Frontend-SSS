@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { X, GearSix as Settings, Keyboard, Sun, Moon, Laptop, ShieldCheck } from '@phosphor-icons/react';
 import {
   SHORTCUT_HINTS,
@@ -10,6 +10,9 @@ import {
 import useTheme from '../../hooks/useTheme';
 import { useLanguage } from '../../context/LanguageContext';
 import { userApi } from '../../services/api';
+import PillGroup from '../ui/PillGroup';
+import Switch from '../ui/Switch';
+import { revealItems, rollIn, themeIcon } from '../../utils/motion';
 import { STARTUP_PAGE_KEY, STARTUP_PAGES, readStartupPage } from '../../constants/routes';
 import { alertDialog } from '../../utils/dialog';
 import {
@@ -197,151 +200,102 @@ export default function SettingsModal({ isOpen, onClose }) {
     };
   }, [isOpen, onClose]);
 
+  // Hộp trồi lên, bánh răng lăn vào chỗ; đổi tab thì các khối của tab mới hiện lần lượt (anime.js).
+  const gearRef = useRef(null);
+  const contentRef = useRef(null);
+  useLayoutEffect(() => {
+    if (isOpen) rollIn(gearRef.current);
+  }, [isOpen]);
+  useLayoutEffect(() => {
+    if (isOpen) revealItems([...(contentRef.current?.firstElementChild?.children ?? [])]);
+  }, [isOpen, activeTab]);
+
   if (!isOpen) return null;
 
-  // Ô <select> còn lại (Trang khởi động — nhiều lựa chọn, vẫn là menu thả)
-  const selectClass =
-    'form-select w-full rounded-xl px-3 py-2 text-xs text-[var(--ink)] focus:ring-2 focus:ring-[var(--accent-soft)] outline-none transition-colors cursor-pointer';
-
-  const switchClass = (on) =>
-    `switch-track inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#2a2a2e] ${
-      on ? 'bg-[var(--primary)]' : 'bg-[var(--switch-off)]'
-    }`;
-
-  const switchKnobClass = 'switch-thumb';
-
-  const segmentTrayClass = 'flex gap-1 p-1 rounded-2xl surface-muted';
-  const segmentClass = (on) =>
-    `choice flex-1 min-w-0 px-2 py-2 rounded-lg text-xs text-center truncate transition-colors cursor-pointer ${
-      on ? 'text-[var(--ink)] font-semibold' : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
-    }`;
+  const headingClass = 'text-[13px] font-semibold text-[var(--ink)]';
+  const descClass = 'mt-0.5 text-xs leading-relaxed text-[var(--ink-muted)]';
+  const trayClass = 'mt-2 flex gap-1 p-1 rounded-full surface-muted';
+  const segmentClass = 'flex-auto min-w-0 flex items-center justify-center px-2 sm:px-3 py-2 rounded-full text-xs sm:text-[13px]';
 
   return (
-    <div
-      className="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4 duration-200 animate-fade-in"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-3 sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t('settings.title')}
-        className="popup-surface relative rounded-2xl w-full max-w-[614px] overflow-hidden flex flex-col max-h-[88vh] text-left animate-fade-in"
+        className="popup-surface animate-dialog relative rounded-[28px] w-full max-w-[680px] overflow-hidden flex flex-col max-h-[88dvh] text-left"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-divider">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--chip-fill)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
-              <Settings className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-[var(--ink)]">{t('settings.title')}</h2>
-            </div>
+        <div className="flex items-center justify-between pl-5 sm:pl-6 pr-3 sm:pr-4 pt-4 pb-3">
+          <div className="flex items-center gap-3">
+            <span ref={gearRef} className="inline-flex text-[var(--ink-muted)]">
+              <Settings className="w-6 h-6" />
+            </span>
+            <h2 className="text-xl font-normal text-[var(--ink)]">{t('settings.title')}</h2>
           </div>
-          <button
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-full transition-colors"
-          >
-            <X className="w-4.5 h-4.5" />
+          <button type="button" onClick={onClose} aria-label={t('common.close')} title={t('common.close')} className="toolbar-button">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Body Container */}
-        <div className="flex flex-col sm:flex-row flex-1 min-h-0 overflow-hidden">
-          <div
-            className="sm:w-44 border-b sm:border-b-0 sm:border-r p-2 grid grid-cols-3 sm:flex sm:flex-col gap-1 shrink-0 border-divider"
-          >
-            {TABS.map(({ id, Icon, labelKey }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                aria-pressed={activeTab === id}
-                className={`choice flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2.5 px-1 sm:px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === id
-                    ? 'text-[var(--ink)]'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{t(labelKey)}</span>
-              </button>
-            ))}
-          </div>
+        {/* Chiều cao định sẵn (co được khi màn hình thấp): đổi tab không làm cả hộp co giãn theo. */}
+        <div className="flex flex-col sm:flex-row min-h-0 h-[60dvh] sm:h-[400px] overflow-hidden">
+          <PillGroup
+            label={t('settings.title')}
+            value={activeTab}
+            onChange={setActiveTab}
+            options={TABS.map(({ id, Icon, labelKey }) => ({ value: id, Icon, label: t(labelKey) }))}
+            className="shrink-0 grid grid-cols-3 sm:flex sm:flex-col gap-1 sm:w-48 px-3 pb-3 sm:pl-3 sm:pr-2"
+            itemClass="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 min-w-0 px-2 sm:px-4 h-10 rounded-full text-[13px]"
+            iconClass="w-[18px] h-[18px] max-[360px]:hidden"
+          />
 
-          {/* Right Main Content */}
-          <div className="flex-1 min-w-0 p-4 sm:p-5 overflow-y-auto">
+          <div ref={contentRef} className="flex-1 min-w-0 min-h-0 px-5 sm:pl-4 sm:pr-6 pt-1 pb-5 overflow-y-auto">
             {/* CÀI ĐẶT CHUNG */}
             {activeTab === 'general' && (
-              <div className="space-y-4">
-                {/* 1. Theme */}
-                <div>
-                  <h3 className="text-[11px] font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-2">
-                    {t('settings.theme.heading')}
-                  </h3>
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl surface-muted">
-                    {THEME_OPTIONS.map(({ value, Icon, titleKey, labelKey }) => (
-                      <button
-                        key={value}
-                        type="button"
-                        // setMode() của useTheme lo hết: ghi khoá driveR_settings_theme,
-                        // quy đổi 'system' và bật/tắt class `dark` trên <html>
-                        onClick={() => handleChangeTheme(value)}
-                        title={t(titleKey)}
-                        aria-pressed={theme === value}
-                        className={`choice flex flex-col items-center justify-center py-2.5 px-1.5 rounded-xl gap-1 transition-colors cursor-pointer ${
-                          theme === value
-                            ? 'text-[var(--ink)] font-semibold'
-                            : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
-                        }`}
-                      >
-                        <Icon className="w-4.5 h-4.5" />
-                        <span className="text-[11px] leading-none">{t(labelKey)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div className="space-y-6">
+                <section>
+                  <h3 className={headingClass}>{t('settings.theme.heading')}</h3>
+                  {/* setMode() của useTheme lo hết: ghi khoá driveR_settings_theme, quy đổi 'system'
+                      và bật/tắt class `dark` trên <html>. */}
+                  <PillGroup
+                    label={t('settings.theme.heading')}
+                    value={theme}
+                    onChange={(value, button) => {
+                      handleChangeTheme(value);
+                      themeIcon(button.querySelector('svg'), value);
+                    }}
+                    options={THEME_OPTIONS.map(({ value, Icon, titleKey, labelKey }) => ({
+                      value, Icon, title: t(titleKey), label: t(labelKey),
+                    }))}
+                    className="mt-2 grid grid-cols-3 gap-1 p-1 rounded-3xl surface-muted"
+                    itemClass="flex flex-col items-center justify-center gap-1.5 min-w-0 px-1.5 py-3 rounded-[20px] text-[13px]"
+                    iconClass="w-6 h-6"
+                  />
+                </section>
 
-                {/* 2. Ngôn ngữ */}
-                <div className="pt-2 border-t border-divider">
-                  <div className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5" id="language-label">
-                    {t('settings.language.label')}
-                  </div>
-                  <div
-                    className={segmentTrayClass}
-                    role="group"
-                    aria-labelledby="language-label"
-                  >
-                    {['vi', 'en'].map((code) => (
-                      <button
-                        key={code}
-                        type="button"
-                        // changeLanguage() của LanguageContext tự lưu localStorage và tự
-                        // cập nhật <html lang> — không tự ghi khoá ngôn ngữ ở đây nữa
-                        onClick={() => changeLanguage(code)}
-                        aria-pressed={language === code}
-                        className={segmentClass(language === code)}
-                      >
-                        {t(`settings.language.${code}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <section>
+                  <h3 className={headingClass} id="language-label">{t('settings.language.label')}</h3>
+                  {/* changeLanguage() của LanguageContext tự lưu localStorage và cập nhật <html lang>. */}
+                  <PillGroup
+                    labelledBy="language-label"
+                    value={language}
+                    onChange={changeLanguage}
+                    options={['vi', 'en'].map((code) => ({ value: code, label: t(`settings.language.${code}`) }))}
+                    className={trayClass}
+                    itemClass={segmentClass}
+                  />
+                </section>
 
-                {/* 3. Trang khởi động */}
-                <div className="pt-2 border-t border-divider">
-                  <label
-                    htmlFor="startup-page-select"
-                    className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5"
-                  >
+                <section>
+                  <label htmlFor="startup-page-select" className={`block ${headingClass}`}>
                     {t('settings.startup.label')}
                   </label>
                   <select
                     id="startup-page-select"
                     value={defaultStartupPage}
                     onChange={(e) => handleChangeStartupPage(e.target.value)}
-                    className={selectClass}
+                    className="mt-2 form-select w-full rounded-full px-4 py-2.5 text-[13px] text-[var(--ink)] focus:ring-2 focus:ring-[var(--accent-soft)] outline-none transition-colors cursor-pointer"
                   >
                     {/* Render từ chính STARTUP_PAGES: value luôn khớp danh sách mà
                         readStartupPage() dùng để lọc, không thể gõ sai slug */}
@@ -351,158 +305,99 @@ export default function SettingsModal({ isOpen, onClose }) {
                       </option>
                     ))}
                   </select>
-                </div>
+                </section>
               </div>
             )}
 
             {/* QUYỀN RIÊNG TƯ & BẢO MẬT */}
             {activeTab === 'privacy' && (
-              <div className="space-y-3.5">
-                <h3 className="text-[11px] font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
-                  {t('settings.privacy.heading')}
-                </h3>
-
-                {/* 1. Hiển thị thông tin cá nhân */}
-                <div className="flex items-center justify-between p-3 surface-muted rounded-xl">
-                  <div className="pr-3">
-                    <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                      {t('settings.privacy.discoverable.title')}
-                    </div>
-                    <div className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
-                      {t('settings.privacy.discoverable.desc')}
-                    </div>
+              <div className="space-y-6">
+                <div className="flex items-center justify-between gap-4 p-4 surface-muted rounded-2xl">
+                  <div className="min-w-0">
+                    <h3 className={headingClass}>{t('settings.privacy.discoverable.title')}</h3>
+                    <p className={descClass}>{t('settings.privacy.discoverable.desc')}</p>
                   </div>
-
-                  {/* Cùng kiểu công tắc với tab Phím tắt: <button role="switch">
-                      chứ không phải <input type="checkbox"> — bàn phím và trình
-                      đọc màn hình vẫn hiểu đúng là công tắc bật/tắt. */}
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={discoverableByEmail}
-                    aria-label={t('settings.privacy.discoverable.title')}
-                    onClick={() => handleToggleDiscoverable(!discoverableByEmail)}
-                    className={switchClass(discoverableByEmail)}
-                  >
-                    <span className={switchKnobClass} />
-                  </button>
+                  <Switch
+                    checked={discoverableByEmail}
+                    onChange={handleToggleDiscoverable}
+                    label={t('settings.privacy.discoverable.title')}
+                  />
                 </div>
 
-                {/* 2. Quyền chia sẻ mặc định khi tạo link */}
-                <div className="pt-1">
-                  <div
-                    id="share-role-label"
-                    className="block text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5"
-                  >
-                    {t('settings.privacy.shareRole.label')}
-                  </div>
-                  <div
-                    className={segmentTrayClass}
-                    role="group"
-                    aria-labelledby="share-role-label"
-                  >
-                    {SHARE_ROLES.map((role) => (
-                      <button
-                        key={role}
-                        type="button"
-                        onClick={() => handleChangeShareRole(role)}
-                        aria-pressed={defaultShareRole === role}
-                        className={segmentClass(defaultShareRole === role)}
-                      >
-                        {t(SHARE_ROLE_LABEL_KEYS[role] ?? role)}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-1.5 text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed px-0.5">
-                    {t('settings.privacy.shareRole.hint')}
-                  </p>
-                </div>
-
-                {/* Nói thẳng giới hạn còn lại: ô "Quyền chia sẻ mặc định" ngay trên
-                    chỉ nằm trên máy này. Không có dòng này thì đổi máy thấy giá trị
-                    khác sẽ bị hiểu thành lỗi mất cài đặt. Công tắc ở đầu tab KHÔNG
-                    còn thuộc diện này nữa — nó đã lưu DB, nên câu chữ của
-                    'settings.privacy.localOnly' chỉ nói về ô chọn quyền. Gỡ đi khi
-                    quyền mặc định cũng được đồng bộ (xem constants/privacy.js). */}
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed px-0.5 pt-1 border-t border-divider">
-                  {t('settings.privacy.localOnly')}
-                </p>
+                {/* Dòng cuối nói thẳng giới hạn còn lại: ô này chỉ nằm trên máy này. Không có nó thì
+                    đổi máy thấy giá trị khác sẽ bị hiểu thành lỗi mất cài đặt. Công tắc ở trên KHÔNG
+                    thuộc diện đó — nó lưu DB. Gỡ đi khi quyền mặc định cũng được đồng bộ (xem
+                    constants/privacy.js). */}
+                <section>
+                  <h3 className={headingClass} id="share-role-label">{t('settings.privacy.shareRole.label')}</h3>
+                  <PillGroup
+                    labelledBy="share-role-label"
+                    value={defaultShareRole}
+                    onChange={handleChangeShareRole}
+                    options={SHARE_ROLES.map((role) => ({ value: role, label: t(SHARE_ROLE_LABEL_KEYS[role] ?? role) }))}
+                    className={trayClass}
+                    itemClass={segmentClass}
+                  />
+                  <p className={`${descClass} mt-2`}>{t('settings.privacy.shareRole.hint')}</p>
+                  <p className={descClass}>{t('settings.privacy.localOnly')}</p>
+                </section>
               </div>
             )}
 
             {/* PHÍM TẮT */}
             {activeTab === 'shortcuts' && (
-              <div className="space-y-3.5">
-                <div className="flex items-center justify-between p-3 surface-muted rounded-xl">
-                  <div className="pr-3">
-                    <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">
-                      {t('settings.shortcuts.enable.title')}
-                    </div>
-                    <div className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
-                      {t('settings.shortcuts.enable.desc')}
-                    </div>
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-4 p-4 surface-muted rounded-2xl">
+                  <div className="min-w-0">
+                    <h3 className={headingClass}>{t('settings.shortcuts.enable.title')}</h3>
+                    <p className={descClass}>{t('settings.shortcuts.enable.desc')}</p>
                   </div>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={shortcutsEnabled}
-                    aria-label={t('settings.shortcuts.enable.title')}
-                    onClick={() => handleToggleShortcuts(!shortcutsEnabled)}
-                    className={switchClass(shortcutsEnabled)}
-                  >
-                    <span className={switchKnobClass} />
-                  </button>
+                  <Switch
+                    checked={shortcutsEnabled}
+                    onChange={handleToggleShortcuts}
+                    label={t('settings.shortcuts.enable.title')}
+                  />
                 </div>
 
-                <div>
-                  <h3 className="text-[11px] font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-2">
-                    {t('settings.shortcut.title')}
-                  </h3>
-
-                  {/* Tắt phím tắt thì bảng mờ đi — nếu vẫn hiện y như cũ, người
-                      dùng không có cách nào biết công tắc vừa rồi có tác dụng gì */}
-                  <div
-                    className={`border border-gray-300 dark:border-gray-600 rounded-xl overflow-hidden divide-y divide-gray-200 dark:divide-gray-700 transition-opacity ${
-                      shortcutsEnabled ? '' : 'opacity-50'
-                    }`}
-                  >
+                <section>
+                  <h3 className={headingClass}>{t('settings.shortcut.title')}</h3>
+                  {/* Tắt phím tắt thì bảng mờ đi — nếu vẫn hiện y như cũ, người dùng không có cách
+                      nào biết công tắc vừa rồi có tác dụng gì */}
+                  <ul className={`mt-1 divide-y divide-[var(--app-border)] transition-opacity ${shortcutsEnabled ? '' : 'opacity-50'}`}>
                     {shortcutsList.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs bg-white dark:bg-transparent hover:bg-gray-100/70 dark:hover:bg-white/5 transition-colors">
-                        <span className="text-gray-900 dark:text-gray-200 font-semibold text-xs truncate">{t(item.labelKey)}</span>
+                      <li key={item.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px] text-[var(--ink)]">
+                        <span className="min-w-0">{t(item.labelKey)}</span>
                         {/* Mỗi tổ hợp là một chip riêng — dòng dài tự xuống hàng thay vì tràn */}
-                        <div className="flex flex-wrap justify-end gap-1 shrink-0 max-w-[55%]">
-                          {item.keys.map((combo, i) => (
-                            <kbd
-                              key={i}
-                              className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md font-mono text-[11px] font-bold text-gray-900 dark:text-gray-100 shadow-2xs whitespace-nowrap"
-                            >
+                        <span className="flex flex-wrap justify-end gap-1 shrink-0 max-w-[55%]">
+                          {item.keys.map((combo) => (
+                            <kbd key={combo} className="px-2 py-0.5 rounded-md bg-[var(--chip-fill)] font-mono text-[11px] font-semibold whitespace-nowrap">
                               {combo}
                             </kbd>
                           ))}
-                        </div>
-                      </div>
+                        </span>
+                      </li>
                     ))}
-                  </div>
-                </div>
+                  </ul>
+                </section>
 
                 {/* Vì sao bảng phím trên máy bạn có thể khác máy đồng nghiệp */}
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed px-0.5">
+                <p className={descClass}>
                   {t('settings.shortcuts.platform.label')}{' '}
-                  <span className="font-semibold text-gray-600 dark:text-gray-300">{PLATFORM_LABEL ?? t(PLATFORM_LABEL_KEY)}</span>.{' '}
+                  <span className="font-semibold text-[var(--ink)]">{PLATFORM_LABEL ?? t(PLATFORM_LABEL_KEY)}</span>.{' '}
                   {t('settings.shortcuts.platform.hint')}
                 </p>
               </div>
             )}
-
           </div>
         </div>
 
-        {/* Footer — mọi lựa chọn đã được lưu ngay lúc bấm, nút này chỉ để đóng */}
-        <div className="flex justify-end px-5 py-3 border-t bg-[var(--panel)] border-divider">
+        {/* Mọi lựa chọn đã được lưu ngay lúc bấm, nút này chỉ để đóng */}
+        <div className="flex justify-end px-5 sm:px-6 py-3 border-t border-divider">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2 text-sm font-semibold btn-accent rounded-full transition-colors cursor-pointer"
+            data-ripple=""
+            className="relative h-10 px-6 text-sm font-medium btn-accent rounded-full transition-colors cursor-pointer"
           >
             {t('settings.saveAndClose')}
           </button>

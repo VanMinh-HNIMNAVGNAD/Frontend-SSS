@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -13,6 +13,7 @@ import useMySubscription from '../../hooks/useMySubscription';
 import { PLAN_TERM_KEY, formatPlanDate } from '../../constants/billing';
 import { displayPlanName } from '../../utils/planName';
 import { localeTagOf } from '../../utils/locale';
+import { popIn, popoverIn } from '../../utils/motion';
 
 /** Tệp còn dở — rời trang (chuyển / thêm / đăng xuất tài khoản) là dừng chúng. */
 const UNFINISHED_UPLOAD = new Set(['pending', 'uploading', 'confirming', 'paused']);
@@ -70,6 +71,14 @@ export default function AccountModal({ isOpen, onClose, toggleRef, onOpenSetting
         };
     }, [isOpen, onClose, isProfileOpen, leavePrompt, toggleRef]);
 
+    // Menu nở ra từ ảnh đại diện, các hàng hiện lần lượt (anime.js) — một lần cho mỗi lượt mở.
+    const rowsRef = useRef(null);
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+        popoverIn(modalRef.current, [...(rowsRef.current?.children ?? [])]);
+        popIn(modalRef.current?.querySelector('.af'), 0.5);
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     // logout() gọi POST /auth/logout (xoá cookie refreshToken HttpOnly + thu hồi phiên
@@ -117,21 +126,20 @@ export default function AccountModal({ isOpen, onClose, toggleRef, onOpenSetting
     return (
         <div 
             ref={modalRef}
-            className="popup-surface absolute top-full right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden z-[60] text-gray-800 dark:text-gray-200 text-left cursor-default animate-fade-in origin-top-right"
+            className="popup-surface absolute top-full right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden z-[60] text-gray-800 dark:text-gray-200 text-left cursor-default"
         >
-            <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain p-5">
+            <div ref={rowsRef} className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain p-3">
             {/* User Details */}
-            <div className="flex items-center gap-3 pb-4 border-b border-divider">
+            <div className="flex items-center gap-4 p-3 rounded-2xl bg-[var(--panel)]">
                 <FramedAvatar
                     src={user?.avatarUrl}
                     name={initialLetter}
                     frame={user?.avatarFrame}
-                    size={48}
-                    className="shadow-sm"
+                    size={56}
                 />
                 <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-gray-900 dark:text-gray-100 truncate">{user?.fullName || t('profile.defaultName')}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email || 'user@cloudsss.com'}</p>
+                    <h4 className="text-[15px] font-semibold text-[var(--ink)] truncate">{user?.fullName || t('profile.defaultName')}</h4>
+                    <p className="text-xs text-[var(--ink-muted)] truncate">{user?.email || 'user@cloudsss.com'}</p>
                     <span className="chip mt-1 px-2 py-0.5 text-[11px]">
                         {t('account.providerBadge', { provider: getProviderBadge(user?.provider) })}
                     </span>
@@ -142,11 +150,11 @@ export default function AccountModal({ isOpen, onClose, toggleRef, onOpenSetting
             <button
                 type="button"
                 onClick={openBilling}
-                className="mt-3 w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
+                className="mt-2 w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl border border-divider transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
             >
                 <CreditCard className="w-4 h-4 shrink-0 text-[var(--ink-muted)]" />
                 <span className="flex-1 min-w-0">
-                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    <span className="block text-xs text-[var(--ink-muted)]">
                         {t('profile.plan.sectionTitle')}
                     </span>
                     <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100 truncate" title={planText}>
@@ -168,33 +176,33 @@ export default function AccountModal({ isOpen, onClose, toggleRef, onOpenSetting
                     onClick={() => {
                         setIsProfileOpen(true);
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--ink)] rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
                 >
-                    <UserIcon className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                    <UserIcon className="w-[18px] h-[18px] text-[var(--ink-muted)]" />
                     {t('account.myAccount')}
                 </button>
                 <button
                     type="button"
                     onClick={onOpenSettings}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--ink)] rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
                 >
-                    <Settings className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                    <Settings className="w-[18px] h-[18px] text-[var(--ink-muted)]" />
                     {t('header.settings')}
                 </button>
                 {otherAccountCount > 0 && (
                     <button
                         onClick={handleLogoutCurrent}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
+                        className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--ink)] rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
                     >
-                        <LogOut className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                        <LogOut className="w-[18px] h-[18px] text-[var(--ink-muted)]" />
                         {t('account.logoutCurrent')}
                     </button>
                 )}
                 <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--tone-danger)] rounded-xl transition-colors text-left font-medium cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--tone-danger)] rounded-xl transition-colors text-left font-medium cursor-pointer hover:bg-[var(--row-hover)]"
                 >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-[18px] h-[18px]" />
                     {otherAccountCount > 0 ? t('account.logoutAll') : t('account.logout')}
                 </button>
             </div>

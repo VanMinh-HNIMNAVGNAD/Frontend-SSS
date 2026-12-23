@@ -179,7 +179,7 @@ export default function AiEffortBar({ levels, value, onChange, seconds, disabled
                     className="popup-surface absolute bottom-full mb-2 z-30 rounded-[20px] overflow-hidden animate-fade-in origin-bottom"
                     style={{ left: menuLeft, width: `min(${MENU_WIDTH_REM}rem, calc(100vw - 2rem))` }}
                 >
-                    <div className="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    <div className="px-3 pt-2.5 pb-1 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                         {t('ai.effort.label')}
                     </div>
                     <div

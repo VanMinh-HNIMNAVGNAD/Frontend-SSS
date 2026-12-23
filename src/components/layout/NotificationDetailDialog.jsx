@@ -69,7 +69,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[70] modal-overlay flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 z-[70] modal-overlay flex items-center justify-center p-4"
             onClick={onClose}
         >
             <div
@@ -77,7 +77,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
                 aria-modal="true"
                 aria-labelledby={titleId}
                 aria-describedby={bodyId}
-                className="popup-surface relative w-full max-w-md max-h-[min(36rem,calc(100dvh-2rem))] flex flex-col rounded-[28px] overflow-hidden animate-fade-in cursor-default"
+                className="popup-surface relative w-full max-w-md max-h-[min(36rem,calc(100dvh-2rem))] flex flex-col rounded-[28px] overflow-hidden animate-dialog cursor-default"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Đầu: icon theo loại + nhãn loại + thời điểm, nút đóng */}
@@ -86,7 +86,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
                         <Icon className="w-5 h-5" weight="duotone" />
                     </span>
                     <div className="min-w-0 flex-1 pt-0.5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)]">
+                        <p className="text-[13px] font-semibold text-[var(--ink-subtle)]">
                             {typeLabel}
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
@@ -108,7 +108,7 @@ export default function NotificationDetailDialog({ notification: n, Icon, tone, 
 
                 {/* Thân: tiêu đề + toàn bộ nội dung (không cắt dòng như trong danh sách) */}
                 <div className="px-6 pb-5 overflow-y-auto custom-scrollbar">
-                    <h2 id={titleId} className="text-lg font-bold leading-snug text-[var(--ink)] break-words">
+                    <h2 id={titleId} className="text-xl font-normal leading-snug text-[var(--ink)] break-words">
                         {n.title}
                     </h2>
                     <p

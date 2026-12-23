@@ -49,7 +49,7 @@ function SectionHeader({ icon: Icon, title, meta, onViewAll }) {
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0">
                 <div className="flex items-center gap-2 min-w-0">
                     <Icon className="w-[18px] h-[18px] shrink-0 text-[var(--ink-muted)]" />
-                    <h2 className="text-base font-semibold text-[var(--ink)] whitespace-nowrap truncate">{title}</h2>
+                    <h2 className="text-base font-medium text-[var(--ink)] whitespace-nowrap truncate">{title}</h2>
                 </div>
                 <span className="w-full sm:w-auto pl-[26px] sm:pl-0 text-xs text-[var(--ink-subtle)] truncate">{meta}</span>
             </div>
@@ -380,7 +380,7 @@ export default function HomePage() {
                                 <ArrowLeft className="w-5 h-5" />
                             </button>
                             <Search className="w-[22px] h-[22px] shrink-0 text-[var(--ink-muted)]" />
-                            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{t('home.search.title')}</h1>
+                            <h1 className="text-[22px] leading-7 font-normal text-[var(--ink)] truncate">{t('home.search.title')}</h1>
                         </div>
                     }
                     subtitle={

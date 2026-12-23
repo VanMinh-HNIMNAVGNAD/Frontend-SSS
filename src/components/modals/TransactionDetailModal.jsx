@@ -147,12 +147,12 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
 
   return (
     <div
-      className="fixed inset-0 modal-overlay z-[110] flex items-center justify-center p-4 duration-200 animate-fade-in"
+      className="fixed inset-0 modal-overlay z-[110] flex items-center justify-center p-4"
       onClick={handleBackdropClick}
       role="presentation"
     >
       <div
-        className="popup-surface rounded-[28px] max-w-md w-full p-7 relative border animate-fade-in"
+        className="popup-surface rounded-[28px] max-w-md w-full p-7 relative animate-dialog"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -161,7 +161,7 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
         <button
           onClick={onClose}
           disabled={isCancelling}
-          className="absolute right-5 top-5 text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 bg-gray-50 dark:bg-white/5 p-2 rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="toolbar-button absolute! right-4 top-4 disabled:opacity-40 disabled:cursor-not-allowed"
           aria-label={t('common.close')}
         >
           <X className="w-5 h-5" />
@@ -172,7 +172,7 @@ export default function TransactionDetailModal({ transaction, onClose, onCancell
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[var(--chip-fill)] text-[var(--ink-muted)] mb-4">
             <Receipt className="w-6 h-6" />
           </div>
-          <h3 className="text-2xl font-black text-gray-900 dark:text-gray-100 mb-3 tracking-tight">
+          <h3 className="text-2xl font-normal text-[var(--ink)] mb-3">
             {t('tx.detail.title')}
           </h3>
           <span

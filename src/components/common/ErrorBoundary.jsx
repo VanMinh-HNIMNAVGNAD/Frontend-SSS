@@ -59,17 +59,17 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
   const chunk = isChunkLoadError(error);
 
   const box = (
-    <div className="popup-surface relative w-full max-w-md rounded-[28px] p-6 text-center text-gray-900 dark:text-gray-100">
+    <div className="popup-surface animate-dialog relative w-full max-w-md rounded-[28px] p-6 text-center text-gray-900 dark:text-gray-100">
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--tone-warn-soft)] text-[var(--tone-warn)]">
         {chunk ? <RefreshCw className="h-7 w-7" /> : <AlertTriangle className="h-7 w-7" />}
       </div>
-      <h2 className="mb-2 text-lg font-extrabold">{t(chunk ? 'crash.newVersionTitle' : 'crash.title')}</h2>
+      <h2 className="mb-2 text-xl font-normal">{t(chunk ? 'crash.newVersionTitle' : 'crash.title')}</h2>
       <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">{t(chunk ? 'crash.newVersionBody' : 'crash.body')}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="flex items-center gap-2 rounded-2xl btn-accent px-5 py-2.5 text-sm font-bold transition hover:brightness-105 cursor-pointer"
+          className="flex items-center gap-2 rounded-full btn-accent px-5 py-2.5 text-sm font-medium transition hover:brightness-105 cursor-pointer"
         >
           <RefreshCw className="h-4 w-4" /> {t('crash.reload')}
         </button>
@@ -77,7 +77,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
           <button
             type="button"
             onClick={onRetry}
-            className="flex items-center gap-2 rounded-2xl surface-muted px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
+            className="flex items-center gap-2 rounded-full surface-muted px-5 py-2.5 text-sm font-medium text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" /> {t('crash.retry')}
           </button>
@@ -86,7 +86,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-2xl surface-muted px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
+            className="rounded-full surface-muted px-5 py-2.5 text-sm font-medium text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
           >
             {t('common.close')}
           </button>
@@ -94,7 +94,7 @@ export function ErrorFallback({ error, onRetry, onClose, variant = 'page' }) {
           variant === 'page' && (
             <a
               href="/app"
-              className="flex items-center gap-2 rounded-2xl surface-muted px-5 py-2.5 text-sm font-bold text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
+              className="flex items-center gap-2 rounded-full surface-muted px-5 py-2.5 text-sm font-medium text-gray-800 dark:text-gray-100 transition-all cursor-pointer"
             >
               <Home className="h-4 w-4" /> {t('crash.home')}
             </a>

@@ -8,8 +8,9 @@ import {
     HardDrives as HardDrive,
     CircleNotch as Loader2,
     UsersThree as Users,
-    X,
+    
 } from '@phosphor-icons/react';
+import DialogHeader from '../ui/DialogHeader';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { filesApi, sharedDrivesApi } from '../../services/api';
@@ -245,32 +246,17 @@ function MovePanel({ items, onClose, onMoved }) {
 
     return (
         <div
-            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 animate-fade-in cursor-pointer"
+            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 cursor-pointer"
             onClick={() => { if (!isMoving) onClose?.(); }}
         >
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="move-modal-title"
-                className="popup-surface relative dark:text-gray-100 rounded-[20px] w-full max-w-md border overflow-hidden cursor-default flex flex-col max-h-[calc(100dvh-2rem)]"
+                className="popup-surface animate-dialog relative text-[var(--ink)] rounded-[28px] w-full max-w-md overflow-hidden cursor-default flex flex-col max-h-[calc(100dvh-2rem)]"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Header */}
-                <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-divider">
-                    <div className="flex items-center gap-2.5 min-w-0 font-semibold text-lg text-gray-800 dark:text-gray-100">
-                        <FolderSymlink className="w-5 h-5 shrink-0 text-[var(--ink-muted)]" />
-                        <span id="move-modal-title" className="truncate" title={title}>{title}</span>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        disabled={isMoving}
-                        aria-label={t('common.close')}
-                        className="p-1 rounded-full shrink-0 disabled:opacity-50 disabled:cursor-not-allowed text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors cursor-pointer"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
+                <DialogHeader icon={FolderSymlink} titleId="move-modal-title" title={title} onClose={onClose} disabled={isMoving} />
 
                 {/* Đường đang đứng — bấm một chặng để quay lên */}
                 <nav

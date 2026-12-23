@@ -62,7 +62,7 @@ export default function TagsPage() {
                             className="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/70 dark:ring-white/10"
                             style={{ backgroundColor: color }}
                         />
-                        <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">
+                        <h1 className="text-[22px] leading-7 font-normal text-[var(--ink)] truncate">
                             {tag ? tag.name : t('tags.page.title')}
                         </h1>
                     </div>

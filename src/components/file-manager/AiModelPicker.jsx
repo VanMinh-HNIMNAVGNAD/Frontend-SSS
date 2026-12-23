@@ -131,7 +131,7 @@ export default function AiModelPicker({ models, value, onChange, onLockedPick, p
                     >
                         {groups.map(([provider, list]) => (
                             <div key={provider} className="py-0.5">
-                                <div className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                                     {t(`ai.provider.${provider}`)}
                                 </div>
                                 {list.map((m) => (
@@ -152,7 +152,7 @@ export default function AiModelPicker({ models, value, onChange, onLockedPick, p
                             để dùng), bấm vào thì mời nâng cấp chứ không đổi model. */}
                         {lockedModels.length > 0 && (
                             <div className="mt-1 pt-1 border-t border-divider">
-                                <div className="px-2.5 pt-1.5 pb-1 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <div className="px-2.5 pt-1.5 pb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                                     <span>{t('ai.model.lockedSection')}</span>
                                     {plan?.tier && (
                                         <span className="normal-case tracking-normal font-semibold">

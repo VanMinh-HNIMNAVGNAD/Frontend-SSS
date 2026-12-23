@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
-import { X } from '@phosphor-icons/react';
-import { useLanguage } from '../../context/LanguageContext';
+import DialogHeader from '../ui/DialogHeader';
 
 export default function Modal({
     isOpen,
     onClose,
     title,
+    subtitle,
+    icon,
     children,
     maxWidth = 'max-w-md',
     showCloseButton = true
 }) {
-    const { t } = useLanguage();
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isOpen) {
@@ -33,34 +33,23 @@ export default function Modal({
 
     return (
         <div
-            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 duration-200 cursor-pointer animate-fade-in"
+            className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 cursor-pointer"
             onClick={onClose}
         >
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-label={typeof title === 'string' ? title : undefined}
-                className={`popup-surface relative w-full ${maxWidth} max-h-[calc(100dvh-2rem)] rounded-3xl overflow-y-auto overscroll-contain cursor-default`}
+                className={`popup-surface animate-dialog relative w-full ${maxWidth} max-h-[calc(100dvh-2rem)] rounded-[28px] overflow-y-auto overscroll-contain cursor-default`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 {(title || showCloseButton) && (
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-divider">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">{title}</h3>
-                        {showCloseButton && (
-                            <button
-                                onClick={onClose}
-                                aria-label={t('common.close')}
-                                className="toolbar-button"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
-                        )}
-                    </div>
+                    <DialogHeader icon={icon} title={title} subtitle={subtitle} onClose={showCloseButton ? onClose : undefined} />
                 )}
 
                 {/* Body */}
-                <div className="p-6">{children}</div>
+                <div className="px-6 pt-1 pb-6">{children}</div>
             </div>
         </div>
     );

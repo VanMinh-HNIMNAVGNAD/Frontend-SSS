@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
     Trash as Trash2,
@@ -22,11 +22,11 @@ import MoveModal from '../file-manager/MoveModal';
 import RenameModal from '../file-manager/RenameModal';
 import ShareModal from '../file-manager/ShareModal';
 
-/** Trên điện thoại các nút này nằm trong menu "⋮"; từ máy tính bảng trở lên hiện thẳng trên thanh. */
-const OVERFLOW = new Set(['download', 'star', 'rename', 'share', 'info']);
+/** Màn hẹp hơn `xl` các nút này nằm trong menu "⋮" để thanh vừa một hàng với bộ lọc. */
+const OVERFLOW = new Set(['cut', 'download', 'star', 'rename', 'share', 'info']);
 
 /**
- * Các nút thao tác trên thanh chọn. Xoá / tải / khôi phục do Header xử lý (truyền vào qua props),
+ * Các nút thao tác trên thanh chọn. Xoá / tải / khôi phục do SelectionToolbar xử lý (truyền vào qua props),
  * phần còn lại xử lý tại đây.
  */
 export default function SelectionActions({ items, onDelete, onDownload, onRestore, onDeleteForever, onMoved }) {
@@ -40,6 +40,17 @@ export default function SelectionActions({ items, onDelete, onDownload, onRestor
     const [moveTargets, setMoveTargets] = useState(null);
     const [renameTarget, setRenameTarget] = useState(null);
     const [shareTarget, setShareTarget] = useState(null);
+
+    // Bấm ra ngoài thì đóng menu "⋮"
+    const moreRef = useRef(null);
+    useEffect(() => {
+        if (!isMoreOpen) return;
+        const onPointerDown = (event) => {
+            if (!moreRef.current?.contains(event.target)) setIsMoreOpen(false);
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => document.removeEventListener('pointerdown', onPointerDown);
+    }, [isMoreOpen]);
 
     const allStarred = items.length > 0 && items.every((item) => item.isStarred);
     const ids = () => items.map((item) => item.id);
@@ -71,7 +82,7 @@ export default function SelectionActions({ items, onDelete, onDownload, onRestor
     const actions = getSelectionActions(items, { activeTab, currentUserId, driveRoleOf });
     const overflow = actions.filter((id) => OVERFLOW.has(id));
 
-    const renderButton = (id, className, labelClass) => {
+    const renderButton = (id, className, showLabel = false) => {
         const { icon: Icon, weight, label, title, run, tone = '' } = catalog[id];
         return (
             <button
@@ -83,37 +94,33 @@ export default function SelectionActions({ items, onDelete, onDownload, onRestor
                 }}
                 aria-label={label}
                 title={title ?? label}
-                className={`items-center gap-1.5 px-3 py-2 rounded-lg transition-colors text-sm font-medium cursor-pointer ${tone} ${className}`}
+                className={`${tone} ${className}`}
             >
-                <Icon weight={weight} className="w-4 h-4 shrink-0" />
-                <span className={labelClass}>{label}</span>
+                <Icon weight={weight} />
+                {showLabel && <span>{label}</span>}
             </button>
         );
     };
 
     return (
-        <div className="selection-actions flex items-center gap-0 sm:gap-1 shrink-0">
-            {actions.map((id) => renderButton(id, OVERFLOW.has(id) ? 'hidden md:flex' : 'flex', 'hidden 2xl:inline'))}
+        <div className="flex items-center shrink-0">
+            {actions.map((id) => renderButton(id, OVERFLOW.has(id) ? 'max-xl:hidden' : ''))}
 
             {overflow.length > 0 && (
-                <div className="relative md:hidden">
+                <div ref={moreRef} className="relative xl:hidden">
                     <button
                         type="button"
                         onClick={() => setIsMoreOpen((open) => !open)}
                         aria-label={t('header.more')}
                         title={t('header.more')}
                         aria-expanded={isMoreOpen}
-                        className="flex items-center px-3 py-2 cursor-pointer"
                     >
-                        <MoreVertical weight="bold" className="w-4 h-4" />
+                        <MoreVertical weight="bold" />
                     </button>
                     {isMoreOpen && (
-                        <>
-                            <div className="fixed inset-0 z-40" onClick={() => setIsMoreOpen(false)} />
-                            <div className="absolute right-0 top-full mt-2 w-56 z-50 p-1.5 popup-surface rounded-2xl animate-fade-in text-[var(--ink)]">
-                                {overflow.map((id) => renderButton(id, 'flex w-full !justify-start !gap-3 !rounded-lg row-hover text-left', ''))}
-                            </div>
-                        </>
+                        <div className="selection-menu flex flex-col absolute right-0 top-full mt-2 w-max min-w-52 p-1.5 whitespace-nowrap popup-surface rounded-2xl animate-fade-in text-[var(--ink)]">
+                            {overflow.map((id) => renderButton(id, 'row-hover', true))}
+                        </div>
                     )}
                 </div>
             )}

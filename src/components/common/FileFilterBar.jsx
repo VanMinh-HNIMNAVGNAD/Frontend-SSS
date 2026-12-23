@@ -1,5 +1,6 @@
 import SelectDropdown from '../ui/SelectDropdown';
 import ViewModeToggle from './ViewModeToggle';
+import SelectionToolbar from '../layout/SelectionToolbar';
 import {
     Folder,
     File,
@@ -49,6 +50,9 @@ const SORT_FIELD_LABEL_KEYS = {
  * Gần đây, trang Gần đây chỉ còn ảnh mà không có gì cho biết vì sao, cũng không có nút xoá (##83).
  *
  * Bộ lọc cuộn ngang khi thiếu chỗ. Giữ nút sắp xếp và đổi kiểu xem trong tầm tay.
+ *
+ * Thanh thao tác của các mục đang chọn nằm ngay cạnh bộ lọc. Nó tự nghe lựa chọn, thanh lọc này
+ * không vẽ lại khi bấm chọn. Dưới `md` nó tạm thay chỗ ô sắp xếp (index.css, `.filter-bar`).
  *
  * `showSort={false}` cho trang giữ thứ tự của server (Gần đây = mở gần nhất trước).
  * "Người sở hữu" chỉ hiện ở Bộ nhớ chung — nơi duy nhất backend lọc được theo chủ
@@ -134,7 +138,7 @@ export default function FileFilterBar({
     };
 
     return (
-        <div className="flex min-w-0 flex-col sm:flex-row sm:items-center gap-2 pb-2 select-none">
+        <div className="filter-bar flex min-w-0 flex-col sm:flex-row sm:items-center gap-2 pb-2 select-none">
             <div className="flex items-center gap-2 overflow-x-auto min-w-0 no-scrollbar py-1 -my-1">
                 {/* Bộ lọc — thu hẹp danh sách */}
                 <SelectDropdown
@@ -182,9 +186,11 @@ export default function FileFilterBar({
                 )}
             </div>
 
+            <SelectionToolbar />
+
             {/* Trình bày — thứ tự và chế độ xem, dồn sang phải */}
             {(showSort || showViewToggle) && (
-                <div className="flex shrink-0 items-center justify-between gap-2 sm:ml-auto">
+                <div className="filter-bar-view flex shrink-0 items-center justify-between gap-2 sm:ml-auto">
                     {showSort && (
                         <SelectDropdown
                             label={t('filter.sort.label')}

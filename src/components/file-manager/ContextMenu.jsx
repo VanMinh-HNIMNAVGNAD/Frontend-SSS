@@ -11,7 +11,6 @@ import {
 import {
     DownloadSimple as Download,
     PencilSimple as Pencil,
-    Sparkle as Sparkles,
     UserPlus,
     Info,
     Trash as Trash2,
@@ -41,6 +40,7 @@ import {
     SlidersHorizontal as Settings2,
     Archive as DatabaseBackup,
 } from '@phosphor-icons/react';
+import AiSpark from '../ui/AiSpark';
 import { useLanguage } from '../../context/LanguageContext';
 import { useDriveAccess, useFiles, useFileSelection } from '../../context/FileContext';
 import { useTags } from '../../context/TagsContext';
@@ -70,7 +70,7 @@ const RENAME_SHORTCUT_KEYS =
 const MENU_SHELL =
     'popup-surface fixed z-50 w-72 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain ' +
     'text-[var(--ink)] rounded-[20px] px-1.5 py-1.5 ' +
-    'text-[13px] font-sans select-none animate-fade-in';
+    'text-[13px] font-sans select-none animate-menu-quick';
 
 const ROW_BASE =
     'w-full px-2.5 py-2 rounded-[12px] flex items-center gap-3 text-left transition-colors ' +
@@ -181,7 +181,7 @@ function MenuSeparator() {
 // Các bảng con nằm trong menu để bắt được thao tác bấm ra ngoài. Dùng fixed
 // để menu cha có thể cuộn độc lập khi màn hình thấp mà không cắt bảng con.
 const SUBMENU_SHELL =
-    'popup-surface fixed z-10 max-w-[calc(100vw-16px)] rounded-[18px] animate-fade-in';
+    'popup-surface fixed z-10 max-w-[calc(100vw-16px)] rounded-[18px] animate-menu-quick';
 
 // Neo của menu con là <div className="relative"> bọc hàng cha — nằm trong padding 6px
 // + viền 1px của menu cha. Lùi lên đúng 7px thì hàng ĐẦU của menu con thẳng hàng với
@@ -652,7 +652,9 @@ export default function ContextMenu({
         const menu = menuRef.current;
         if (!isOpen || !menu) return;
         const place = () => {
-            const { width, height } = menu.getBoundingClientRect();
+            // Cỡ bố cục, không phải getBoundingClientRect: lúc này menu đang thu nhỏ trong hoạt ảnh mở
+            // ra, đo bằng rect thì thiếu 6% và menu dài tràn khỏi đáy màn hình.
+            const { offsetWidth: width, offsetHeight: height } = menu;
             const clamp = (value, limit) => Math.max(VIEWPORT_MARGIN, Math.min(value, limit - VIEWPORT_MARGIN));
             menu.style.left = clamp(x, window.innerWidth - width) + 'px';
             menu.style.top = clamp(y, window.innerHeight - height) + 'px';
@@ -972,7 +974,7 @@ export default function ContextMenu({
                         chỗ duy nhất là GeminiModal.jsx. */}
                     <MenuRow
                         tone="strong"
-                        icon={<Sparkles className="w-4 h-4 text-[var(--ink-muted)]" />}
+                        icon={<AiSpark className="w-4 h-4 text-[var(--ink-muted)]" />}
                         label={t('ai.menu.title')}
                         onClick={() => { onGemini?.(item, 'chat'); closeMenu(); }}
                     />

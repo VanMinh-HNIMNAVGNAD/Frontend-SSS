@@ -17,8 +17,9 @@ import { ACCOUNT_NOT_SIGNED_IN_CODE } from '../services/api';
 import { AccountAvatar } from '../components/layout/AccountSwitcher';
 import {
   AUTH_CARD, AUTH_TITLE, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_SOCIAL_BUTTON, AUTH_SOCIAL_LABEL,
-  AUTH_GITHUB_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT, AUTH_ERROR, AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
+  AUTH_GITHUB_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT, AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
 } from '../components/ui/authStyles';
+import AuthError from '../components/ui/AuthError';
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -297,7 +298,7 @@ export default function LoginPage() {
         {/* Tài khoản còn đăng nhập trên trình duyệt này (##89) */}
         {chooserAccounts.length > 0 && (
           <div className="mb-6">
-            <p className={`mb-2 text-xs font-bold uppercase tracking-wider ${AUTH_MUTED}`}>
+            <p className={`mb-2 text-[13px] font-medium ${AUTH_MUTED}`}>
               {t('login.chooser.title')}
             </p>
             <ul className="space-y-2">
@@ -397,18 +398,14 @@ export default function LoginPage() {
           <div className="absolute inset-0 flex items-center">
             <div className={AUTH_DIVIDER_LINE} />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
+          <div className="relative flex justify-center text-xs">
             <span className={AUTH_DIVIDER_TEXT}>
               {t('login.orEmail')}
             </span>
           </div>
         </div>
 
-        {displayError && (
-          <div className={`${AUTH_ERROR} mb-5`}>
-            {displayError}
-          </div>
-        )}
+        <AuthError className="mb-5">{displayError}</AuthError>
 
         {logoutPending && (
           <div role="alert" className="mb-5 flex items-center gap-3 rounded-xl bg-[var(--tone-warn-soft)] px-4 py-3 text-xs font-medium text-[var(--tone-warn)]">

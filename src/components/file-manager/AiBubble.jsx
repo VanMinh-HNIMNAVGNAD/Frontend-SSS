@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CircleNotch as Loader2, Sparkle as Sparkles } from '@phosphor-icons/react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import AiSpark from '../ui/AiSpark';
+import { popBadge, popIn, sparkBurst, sparkHover } from '../../utils/motion';
 
 /**
  * Bong bóng của trợ lý AI khi panel đang thu nhỏ — KÉO ĐƯỢC quanh cả bốn cạnh màn hình.
@@ -17,10 +18,10 @@ import { CircleNotch as Loader2, Sparkle as Sparkles } from '@phosphor-icons/rea
  * Với cạnh + tỉ lệ, nó luôn bám đúng cạnh người dùng đã thả, ở đúng phần trăm chiều dài đó.
  *
  * Props:
- *  - isThinking   đang có lượt trả lời chảy về: vẽ vòng xoay thay cho icon.
+ *  - isThinking   đang có lượt trả lời chảy về: các cánh sao chuyển động.
  *  - unseenReply  đã trả lời xong nhưng người dùng chưa mở ra xem: chấm báo ở góc.
  *  - label        nhãn cho `title` + `aria-label` (đã dịch sẵn ở phía gọi).
- *  - onRestore    bấm (KHÔNG phải kéo) thì mở lại khung chat.
+ *  - onRestore    bấm (KHÔNG phải kéo) thì mở lại khung chat; nhận tâm bong bóng `{x, y}`.
  */
 
 // Vị trí được nhớ qua các phiên: đổi chỗ bong bóng là một lựa chọn của người dùng, không
@@ -113,6 +114,8 @@ export default function AiBubble({ isThinking, unseenReply, label, onRestore }) 
     // Đã vượt DRAG_SLOP chưa. Dùng ref chứ không phải state: `onClick` chạy ngay sau
     // `pointerup` trong cùng một nhịp, không kịp đọc một state vừa set.
     const movedRef = useRef(false);
+    const buttonRef = useRef(null);
+    const badgeRef = useRef(null);
 
     useEffect(() => {
         const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
@@ -176,14 +179,32 @@ export default function AiBubble({ isThinking, unseenReply, label, onRestore }) 
             movedRef.current = false;
             return;
         }
-        onRestore?.();
+        const rect = buttonRef.current?.getBoundingClientRect();
+        onRestore?.(rect && { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
     }, [onRestore]);
+
+    // Khung chat vừa thu lại thành bong bóng: bật ra tại chỗ.
+    useLayoutEffect(() => {
+        popIn(buttonRef.current, 0.3);
+    }, []);
+
+    // Trả lời xong mà chưa ai xem: icon bung ra một cú, chấm báo bật lên.
+    const hasNews = !isThinking && unseenReply;
+    useLayoutEffect(() => {
+        if (!hasNews) return;
+        sparkBurst(buttonRef.current?.querySelector('[data-ai-spark]'));
+        popBadge(badgeRef.current);
+    }, [hasNews]);
 
     const point = drag ?? posToPoint(pos, viewport.w, viewport.h);
 
     return (
         <button
+            ref={buttonRef}
             type="button"
+            onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse' && !isThinking) sparkHover(e.currentTarget.querySelector('[data-ai-spark]'));
+            }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -201,22 +222,16 @@ export default function AiBubble({ isThinking, unseenReply, label, onRestore }) 
                 // kéo thì bong bóng chạy sau con trỏ một nhịp, cảm giác như bị trễ.
                 transition: drag ? 'none' : 'left 0.22s ease-out, top 0.22s ease-out',
             }}
-            className={`popup-surface fixed z-[60] w-14 h-14 rounded-full flex items-center justify-center text-[var(--ink)] animate-fade-in select-none ${
+            className={`popup-surface fixed z-[60] w-14 h-14 rounded-full flex items-center justify-center text-[var(--hue-purple)] select-none ${
                 drag ? 'cursor-grabbing scale-105' : 'cursor-grab'
             }`}
         >
-            {/* Ba trạng thái, đọc được mà không cần mở ra: đang trả lời (vòng xoay),
-                đã có câu trả lời chưa xem (chấm), và bình thường.
-
-                Đơn sắc (26/10/2026): icon màu mực, một màu — bản trước chia icon thành bốn góc
-                đổi màu cầu vồng lệch pha nhau, nhấp nháy suốt phiên ở góc màn hình. */}
-            {isThinking ? (
-                <Loader2 className="w-7 h-7 animate-spin" />
-            ) : (
-                <Sparkles className="w-7 h-7" />
-            )}
-            {!isThinking && unseenReply && (
-                <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[var(--accent)] ring-2 ring-white dark:ring-[#2a2a2e]" />
+            {/* Ba trạng thái, đọc được mà không cần mở ra: đang trả lời (các cánh sao chuyển động),
+                đã có câu trả lời chưa xem (chấm), và bình thường (đứng yên). Một màu, như nút AI
+                trên thanh đầu trang. */}
+            <AiSpark busy={isThinking} className="w-7 h-7" />
+            {hasNews && (
+                <span ref={badgeRef} className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[var(--accent)] ring-2 ring-white dark:ring-[#2a2a2e]" />
             )}
         </button>
     );

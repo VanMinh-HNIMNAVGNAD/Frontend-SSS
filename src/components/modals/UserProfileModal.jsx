@@ -1280,6 +1280,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               <ul className="list-disc list-inside space-y-1 text-[var(--ink-muted)] text-[11px]">
                 <li>{t('profile.delete.warn1')}</li>
                 <li>{t('profile.delete.warn2')}</li>
+                <li>{t('profile.delete.warnDrives')}</li>
                 <li>{t('profile.delete.warn3')}</li>
               </ul>
             </div>

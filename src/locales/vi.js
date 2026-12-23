@@ -515,6 +515,8 @@ const vi = {
   // `oauthFailed` ở bước 1 — ở bước 1 là nhà cung cấp từ chối, còn ở đây nhà cung cấp đã
   // chấp nhận rồi mà ta không hoàn tất được. Nói đúng bước thì người dùng biết nên thử lại
   // (mã hết hạn) hay nên đổi cách đăng nhập.
+  'auth.reconnecting': 'Chưa kết nối được máy chủ, đang thử lại…',
+  'login.logoutPending': 'Lần đăng xuất trước chưa tới được máy chủ. Đang thử lại — đừng rời máy dùng chung khi còn thấy dòng này.',
   'login.oauthExpired': 'Phiên đăng nhập OAuth đã hết hạn. Vui lòng bấm đăng nhập lại.',
   'login.oauthUnavailable': 'Đăng nhập tạm thời lỗi. Thử lại sau ít phút hoặc dùng Email.',
   'login.accountLocked': 'Tài khoản đã bị khoá. Liên hệ quản trị viên để mở.',
@@ -1187,6 +1189,7 @@ const vi = {
   'profile.delete.warnTitle': 'Cảnh báo:',
   'profile.delete.warn1': 'Toàn bộ tệp tin & thư mục cá nhân sẽ bị xoá vĩnh viễn khỏi Cloud.',
   'profile.delete.warn2': 'Tất cả liên kết chia sẻ công khai sẽ ngay lập tức bị vô hiệu.',
+  'profile.delete.warnDrives': 'Bộ nhớ dùng chung do bạn tạo mà còn thành viên khác thì phải xoá hoặc mời hết thành viên ra trước.',
   'profile.delete.warn3': 'Bạn sẽ không thể khôi phục lại tài khoản sau khi hoàn tất.',
   'profile.delete.passwordPlaceholder': 'Nhập mật khẩu tài khoản',
   'profile.delete.keywordPlaceholder': 'Nhập chữ DELETE',

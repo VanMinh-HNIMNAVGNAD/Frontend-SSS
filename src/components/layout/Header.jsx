@@ -47,7 +47,9 @@ const ActivityLogDrawer = lazy(() => import('../file-manager/ActivityLogDrawer')
 
 export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     const { isDark, toggle } = useTheme();
-    const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
+    const { user, isAuthenticated, isLoading, isReconnecting } = useAuth();
+    // Còn phiên nhưng chưa nạp được hồ sơ (mất mạng) thì vẫn là "đang tải", không phải "chưa đăng nhập".
+    const isAuthLoading = isLoading || isReconnecting;
     const { openAi } = useAiPanel();
     const {
         searchQuery,

@@ -14,6 +14,7 @@ import {
   sharedDrivesCache,
   largestFilesCache,
   invalidateAfterFileMutation,
+  resetSharedCaches,
 } from '../utils/ttlCache';
 import { recordRequestStart, recordRequestEnd } from '../utils/requestMetrics';
 import { createBatchLoader } from '../utils/batchLoader';
@@ -392,6 +393,14 @@ async function switchedInAnotherTab(subject) {
   return false;
 }
 
+/** Token trong kho không còn là của người mà lượt làm mới này bắt đầu cho. */
+function sessionMovedOn(previousSubject) {
+  return Boolean(previousSubject) && subjectOf(safeLocalStorage.getItem('accessToken')) !== previousSubject;
+}
+
+const supersededRefresh = () =>
+  new RefreshFailure('Phiên đã thay đổi trong lúc làm mới', { isAuthFailure: false });
+
 function refreshAccessToken() {
   if (!refreshPromise) {
     const previousSubject = subjectOf(safeLocalStorage.getItem('accessToken'));
@@ -428,6 +437,10 @@ function refreshAccessToken() {
           });
         }
 
+        // Lượt này bay quá lâu, trong lúc đó phiên đã đổi chủ hoặc đã đăng xuất: ghi token vào là dựng lại
+        // phiên vừa rời, hoặc đè lên phiên của người vừa đăng nhập.
+        if (sessionMovedOn(previousSubject)) throw supersededRefresh();
+
         safeLocalStorage.setItem('accessToken', token);
         const user = res.data?.data?.user ?? res.data?.user ?? null;
         lastRefreshedSession = user ? { token, user } : null;
@@ -435,6 +448,8 @@ function refreshAccessToken() {
       })
       .catch((err) => {
         if (err instanceof RefreshFailure) throw err;
+        // Phiên CŨ chết thì không được kéo theo phiên mới.
+        if (sessionMovedOn(previousSubject)) throw supersededRefresh();
 
         const status = err?.response?.status;
         const isAuthFailure = status === 401 || status === 403;
@@ -458,6 +473,8 @@ function refreshAccessToken() {
   return refreshPromise;
 }
 
+let leavingForLogin = false;
+
 /**
  * Xoá phiên cục bộ + đưa về /login, trừ các trang không cần đăng nhập.
  *
@@ -467,12 +484,20 @@ function refreshAccessToken() {
  */
 function forceLogout(reason) {
   safeLocalStorage.removeItem('accessToken');
+  // Phiên hết hạn hay bị thu hồi thì người ngồi vào máy tiếp theo cũng có thể là người khác: tên tệp,
+  // nội dung xem trước và ảnh thu nhỏ trên đĩa phải đi cùng phiên, như khi bấm Đăng xuất.
+  const purge = resetSharedCaches();
   const path = window.location.pathname;
   // Khách vãng lai trên trang chia sẻ KHÔNG bao giờ bị redirect về /login
   const isPublicSharePage = path.startsWith('/share');
-  if (!isPublicSharePage && path !== '/login' && path !== '/register' && path !== '/') {
+  if (isPublicSharePage || path === '/login' || path === '/register' || path === '/') return;
+  // Nhiều request cùng chết một lúc ⇒ chỉ rời trang một lần.
+  if (leavingForLogin) return;
+  leavingForLogin = true;
+  // Rời trang ngay thì giao dịch xoá trên đĩa bị huỷ theo; đĩa treo thì cũng không chờ mãi.
+  Promise.race([purge, wait(1500)]).finally(() => {
     window.location.href = reason ? `/login?error=${reason}` : '/login';
-  }
+  });
 }
 
 // ───────────── Làm mới CHỦ ĐỘNG trước khi token hết hạn (lỗi #10) ─────────────
@@ -528,7 +553,7 @@ function refreshIfNeeded() {
     // interceptor đang dùng), nên xử lý y hệt: xoá token và đưa về /login. Lỗi mạng
     // hay 5xx thì KHÔNG — giữ phiên và để nhịp sau thử lại, đó là chủ ý của #10.
     if (err?.isAuthFailure) {
-      forceLogout(err.isLocked ? 'account_locked' : undefined);
+      forceLogout(logoutReasonOf(err));
     }
   });
 }
@@ -646,7 +671,9 @@ api.interceptors.response.use(
       }
     } else if (
       error.response?.status === 401 &&
-      !ACCOUNT_SELECTION_PATHS.some((p) => url.includes(p))
+      !ACCOUNT_SELECTION_PATHS.some((p) => url.includes(p)) &&
+      // `AuthContext` tự đưa về `/login` KÈM lý do; đuổi thêm ở đây là đè mất câu báo lỗi đó.
+      !url.includes('/auth/oauth/exchange')
     ) {
       forceLogout(isAccountLocked(error) ? 'account_locked' : undefined);
     } else if (error.response?.status === 403 && isDeviceBanned(error)) {
@@ -744,7 +771,8 @@ export const authApi = {
   //
   // `withCredentials` đã bật ở `axios.create` phía trên — thiếu nó thì trình duyệt nhận
   // `Set-Cookie` rồi bỏ đi, và triệu chứng giống hệt lỗi vừa sửa.
-  exchangeOAuthCode: (code) => api.post('/auth/oauth/exchange', { code }),
+  // Body từ `takeOAuthExchangeBody` (utils/oauthState.js): `{ code, nonce }`.
+  exchangeOAuthCode: (body) => api.post('/auth/oauth/exchange', body),
 
   // Quên mật khẩu ba bước: xin mã → đổi mã lấy resetToken → đổi token lấy mật khẩu mới.
   forgotPassword: (data) => api.post('/auth/forgot-password', data),

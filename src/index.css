@@ -709,25 +709,11 @@ body {
  * mỗi rule thêm vào là một chỗ ghi đè lên định dạng thật, và đó đúng là thứ vừa
  * được sửa khi bỏ mammoth.
  *
- * Chỉ chỉnh lại phần vỏ: wrapper mặc định của thư viện tô nền xám và chừa 30px
- * padding cho một trình xem đứng một mình. Ở đây dùng nền của cửa sổ xem trước.
+ * Tài liệu nằm trong shadow root (`utils/safeDocx.js` nói vì sao), nên phần vỏ của trang giấy
+ * cũng được chỉnh ở đó chứ không phải ở đây.
  */
 .docx-preview-host {
   overflow-x: auto;
-}
-
-.docx-preview-host .docx-wrapper {
-  background: transparent;
-  padding: 0;
-  gap: 1.5rem;
-  /* Trang rộng hơn cửa sổ phải bắt đầu ở mép trái để cuộn được đến đầu dòng. */
-  align-items: safe center;
-}
-
-.docx-preview-host .docx-wrapper > section.docx {
-  margin-bottom: 0;
-  border-radius: 0.5rem;
-  box-shadow: 0 12px 40px rgba(2, 6, 23, 0.35);
 }
 
 [data-file-item][draggable="true"] {

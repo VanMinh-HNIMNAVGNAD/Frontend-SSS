@@ -12,6 +12,7 @@ import { API_BASE_URL } from '../constants/api';
 import OtpForm from '../components/security/OtpForm';
 import { LegalNotice } from '../components/security/LegalConsent';
 import { isPersistentStorageBlocked } from '../utils/safeStorage';
+import { buildOAuthUrl } from '../utils/oauthState';
 import { ACCOUNT_NOT_SIGNED_IN_CODE } from '../services/api';
 import { AccountAvatar } from '../components/layout/AccountSwitcher';
 import {
@@ -25,6 +26,7 @@ export default function LoginPage() {
   const {
     login, verifyLoginOtp, isLoading, error: authError, user,
     signedInAccounts, refreshSignedInAccounts, switchAccount, signOutAccount,
+    logoutPending, settlePendingLogout,
   } = useAuth();
   const location = useLocation();
 
@@ -38,7 +40,8 @@ export default function LoginPage() {
 
   // Màn CHỌN TÀI KHOẢN: phiên đang dùng đã hết (hoặc vừa đăng xuất một tài khoản) nhưng trình
   // duyệt còn tài khoản khác đang đăng nhập — vào thẳng được, không cần mật khẩu + OTP.
-  const showChooser = !isAddMode && !user;
+  // Còn nợ đăng xuất (xem utils/pendingLogout.js) thì KHÔNG hiện: tài khoản vừa rời vẫn vào được.
+  const showChooser = !isAddMode && !user && !logoutPending;
   useEffect(() => {
     if (showChooser) refreshSignedInAccounts();
   }, [showChooser, refreshSignedInAccounts]);
@@ -233,6 +236,11 @@ export default function LoginPage() {
     ? ''
     : t(captcha.isReady ? 'auth.captcha.required' : 'auth.captcha.loading');
 
+  const startOAuth = (provider) =>
+    buildOAuthUrl(API_BASE_URL, provider)
+      .then((url) => { window.location.href = url; })
+      .catch(() => setLocalError(t('login.oauthFailed')));
+
   const handleSocialLogin = (providerName) => {
     // CÙNG MỘT CÁNH CỔNG với form mật khẩu. Không có nhánh này thì hai nút
     // Google/GitHub là đường vòng bỏ qua toàn bộ CAPTCHA: một cú bấm là
@@ -248,9 +256,9 @@ export default function LoginPage() {
     }
 
     if (providerName === 'Google') {
-      window.location.href = `${API_BASE_URL}/auth/google`;
+      startOAuth('google');
     } else if (providerName === 'GitHub') {
-      window.location.href = `${API_BASE_URL}/auth/github`;
+      startOAuth('github');
     } else {
       setLocalError(t('login.oauth.comingSoon', { provider: providerName }));
     }
@@ -399,6 +407,15 @@ export default function LoginPage() {
         {displayError && (
           <div className={`${AUTH_ERROR} mb-5`}>
             {displayError}
+          </div>
+        )}
+
+        {logoutPending && (
+          <div role="alert" className="mb-5 flex items-center gap-3 rounded-xl bg-[var(--tone-warn-soft)] px-4 py-3 text-xs font-medium text-[var(--tone-warn)]">
+            <span className="flex-1">{t('login.logoutPending')}</span>
+            <button type="button" onClick={settlePendingLogout} className="shrink-0 font-semibold underline cursor-pointer">
+              {t('common.retry')}
+            </button>
           </div>
         )}
 

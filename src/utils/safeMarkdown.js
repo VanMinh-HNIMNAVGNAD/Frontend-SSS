@@ -21,6 +21,8 @@ import createDOMPurify from 'dompurify';
  *     của app, nằm ngay trong khung xem trước;
  *   • `<style>` và thuộc tính `style` — CSS trong tệp không thoát ra script được, nhưng
  *     phủ lên được giao diện của chính app (che nút, giả hộp thoại).
+ *   • `class` và `id` — app dùng Tailwind, nên một tệp chỉ cần ghi `class="fixed inset-0 z-50"` là phủ
+ *     được cả màn hình bằng giao diện giả, không cần tới `style`; `id` trùng thì đánh lừa mã của app.
  *   • SVG/MathML (`USE_PROFILES: { html: true }`) — markdown không cần, mà đó là chỗ các
  *     lỗi mutation-XSS hay nằm.
  */
@@ -44,7 +46,7 @@ purifier.addHook('afterSanitizeAttributes', (node) => {
 const PURIFY_CONFIG = {
   USE_PROFILES: { html: true },
   FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'option'],
-  FORBID_ATTR: ['style'],
+  FORBID_ATTR: ['style', 'class', 'id'],
 };
 
 /**

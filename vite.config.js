@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -53,6 +54,25 @@ function assertApiBaseUrl(env) {
       `\n[vite] CẢNH BÁO: đang build với VITE_API_BASE_URL=${url}\n` +
         '       Bundle này chỉ chạy được trên máy có backend ở địa chỉ đó.\n' +
         '       Nếu đây là bản deploy thì đã khai nhầm biến.\n',
+    )
+  }
+}
+
+/**
+ * Chặn build khi backend không có trong `connect-src` của CSP (vercel.json).
+ *
+ * Đổi địa chỉ backend mà quên sửa CSP thì build vẫn xanh nhưng trình duyệt chặn MỌI lượt gọi API.
+ *
+ * @param {Record<string, string>} env
+ */
+function assertApiAllowedByCsp(env) {
+  const { origin, hostname } = new URL((env.VITE_API_BASE_URL || env.VITE_API_URL).trim())
+  if (['localhost', '127.0.0.1'].includes(hostname)) return
+  const csp = /connect-src[^;]*/.exec(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'))?.[0] ?? ''
+  if (!csp.split(/\s+/).includes(origin)) {
+    throw new Error(
+      `${origin} chưa có trong connect-src của Content-Security-Policy — dừng build.\n` +
+        '  Thêm nó vào CẢ vercel.json lẫn nginx.conf (thay địa chỉ backend cũ).',
     )
   }
 }
@@ -129,7 +149,10 @@ export default defineConfig(({ command, mode }) => {
   // Chỉ soi lúc `vite build`. `vite dev` vẫn chạy được khi chưa có `.env` nhờ giá
   // trị dự phòng ở src/constants/api.js.
   assertNoSecretsInViteEnv(env)
-  if (command === 'build') assertApiBaseUrl(env)
+  if (command === 'build') {
+    assertApiBaseUrl(env)
+    assertApiAllowedByCsp(env)
+  }
 
   return {
     plugins: [react(), tailwindcss(), preconnectApiOrigin(env)],

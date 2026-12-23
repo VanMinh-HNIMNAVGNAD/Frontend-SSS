@@ -26,6 +26,7 @@ import { readNamespace, writeManyCached, clearPersistentCache, cacheScope } from
 import { primeThumbnailsForUpload } from '../utils/thumbnailPrimer';
 import { createPipelinedBatcher } from '../utils/uploadBatcher';
 import { safeLocalStorage } from '../utils/safeStorage';
+import { CHUNK_STATE_PREFIX } from '../utils/chunkRecords';
 
 const FileContext = createContext();
 
@@ -92,10 +93,6 @@ const DriveAccessContext = createContext(null);
 // Khoá localStorage riêng cho preference này. Đọc/ghi bọc try/catch vì chế độ
 // ẩn danh hoặc iframe có thể chặn storage — chặn thì phiên đó không nhớ chứ
 // KHÔNG được làm sập cả app.
-// Tiền tố khoá localStorage của các phiên chunked upload còn dở. Khoá đầy đủ:
-// `driveR_chunk_<userId>_<jobId>`. Khai báo một chỗ vì cả getChunkStateKey(),
-// clearChunkState() và listResumableSessions() đều phải dựng đúng cùng dạng khoá.
-const CHUNK_STATE_PREFIX = 'driveR_chunk_';
 
 /**
  * Trần số khung nhìn được giữ trong bộ nhớ đệm danh sách (xem `listCacheRef`).

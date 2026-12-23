@@ -8,6 +8,7 @@ import TurnstileWidget from '../components/security/TurnstileWidget';
 import useTurnstile from '../hooks/useTurnstile';
 import { TURNSTILE_ACTIONS } from '../constants/turnstile';
 import { API_BASE_URL } from '../constants/api';
+import { buildOAuthUrl } from '../utils/oauthState';
 import OtpForm from '../components/security/OtpForm';
 import { LegalConsentCheckbox } from '../components/security/LegalConsent';
 import {
@@ -179,6 +180,11 @@ export default function RegisterPage() {
    */
   const signupBlockReason = !acceptedTerms ? t('legal.consent.required') : captchaBlockReason;
 
+  const startOAuth = (provider) =>
+    buildOAuthUrl(API_BASE_URL, provider)
+      .then((url) => { window.location.href = url; })
+      .catch(() => setLocalError(t('login.oauthFailed')));
+
   const handleSocialRegister = (providerName) => {
     // CÙNG MỘT CÁNH CỔNG với form mật khẩu. Không có nhánh này thì hai nút
     // Google/GitHub là đường vòng bỏ qua toàn bộ CAPTCHA: một cú bấm là
@@ -200,9 +206,9 @@ export default function RegisterPage() {
     }
 
     if (providerName === 'Google') {
-      window.location.href = `${API_BASE_URL}/auth/google`;
+      startOAuth('google');
     } else if (providerName === 'GitHub') {
-      window.location.href = `${API_BASE_URL}/auth/github`;
+      startOAuth('github');
     } else {
       setLocalError(t('login.oauth.comingSoon', { provider: providerName }));
     }

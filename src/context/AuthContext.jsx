@@ -7,6 +7,10 @@ import { subjectOf } from '../utils/jwt';
 import { resetSharedCaches } from '../utils/ttlCache';
 import { useLanguage } from './LanguageContext';
 import { safeLocalStorage, safeSessionStorage } from '../utils/safeStorage';
+import { takeOAuthExchangeBody } from '../utils/oauthState';
+import { dropDebtsOf, completePendingLogout, hasPendingLogout, markPendingLogout } from '../utils/pendingLogout';
+import { isTransientSessionError } from '../utils/sessionError';
+import { clearChunkRecords } from '../utils/chunkRecords';
 
 const AuthContext = createContext(null);
 
@@ -49,6 +53,9 @@ export function AuthProvider({ children }) {
   const [accessToken, setAccessToken] = useState(() => safeLocalStorage.getItem('accessToken'));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [profileRetry, setProfileRetry] = useState(0);
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  const [logoutPending, setLogoutPending] = useState(hasPendingLogout);
   // Trang này vừa được backend đưa về từ callback OAuth và đang cầm một mã chờ đổi?
   //
   // Đọc URL trong initializer của useState (lần render ĐẦU), không đọc trong effect: lượt
@@ -59,15 +66,23 @@ export function AuthProvider({ children }) {
     () => new URLSearchParams(window.location.search).has('oauth_code'),
   );
 
-  const fetchProfile = useCallback(async () => {
+  // `background`: lượt thử lại sau khi mất mạng. KHÔNG bật `isLoading` — cờ đó khoá cả ô nhập mã ở `/login`.
+  const fetchProfile = useCallback(async ({ background = false } = {}) => {
+    const askedFor = subjectOf(safeLocalStorage.getItem('accessToken'));
+    // Người khác vừa đăng nhập trong lúc lượt này còn bay ⇒ kết quả (hay lỗi) của nó là chuyện của phiên cũ.
+    const isStale = () => {
+      const current = subjectOf(safeLocalStorage.getItem('accessToken'));
+      return Boolean(askedFor && current && current !== askedFor);
+    };
     try {
-      setIsLoading(true);
+      if (!background) setIsLoading(true);
       // Token hết hạn (gần như mọi lần mở app) thì refresh trước và lấy hồ sơ đi kèm, khỏi
       // gọi `/auth/me` — xem `authApi.getSessionProfile` (##85).
       const profile = await authApi.getSessionProfile();
       // getProfile() trả { user: {...} } (wrapped bởi transform.interceptor)
       // login() đã xử lý đúng: data.user || data — áp dụng nhất quán ở đây
       const nextUser = profile.user ?? profile;
+      if (isStale()) return;
 
       // Hồ sơ trả về PHẢI đúng chủ của token đang nằm trong localStorage. Hai thứ
       // này lệch nhau được là vì localStorage dùng chung cho mọi tab cùng origin:
@@ -77,19 +92,29 @@ export function AuthProvider({ children }) {
       const tokenSubject = subjectOf(safeLocalStorage.getItem('accessToken'));
       if (tokenSubject && nextUser?.id && nextUser.id !== tokenSubject) {
         console.error('[Auth] Hồ sơ trả về không khớp token đang giữ — huỷ phiên.');
-        throw new Error('Phiên đăng nhập không khớp tài khoản');
+        throw Object.assign(new Error('Phiên đăng nhập không khớp tài khoản'), { sessionMismatch: true });
       }
 
       setUser(nextUser);
       setError(null);
+      setIsReconnecting(false);
     } catch (err) {
+      if (isStale()) return;
       console.error('Failed to fetch user profile:', err);
+      // Mất mạng hay máy chủ đang khởi động lại không phải là đăng xuất: giữ token và thử lại, thay
+      // vì bắt người dùng đăng nhập + nhập OTP lại vì một nhịp Wi-Fi chập chờn.
+      if (isTransientSessionError(err, Boolean(safeLocalStorage.getItem('accessToken')))) {
+        setIsReconnecting(true);
+        setProfileRetry((n) => n + 1);
+        return;
+      }
+      setIsReconnecting(false);
       setUser(null);
       setAccessToken(null);
       safeLocalStorage.removeItem('accessToken');
       resetSharedCaches();
     } finally {
-      setIsLoading(false);
+      if (!background) setIsLoading(false);
     }
   }, []);
 
@@ -105,6 +130,39 @@ export function AuthProvider({ children }) {
       setIsLoading(false);
     }
   }, [accessToken, fetchProfile, oauthPending]);
+
+  // Nạp hồ sơ hỏng vì lý do tạm thời: thử lại sau 3, 6, 12… (tối đa 60) giây, hoặc ngay khi có mạng.
+  useEffect(() => {
+    if (!profileRetry || !accessToken || user) return undefined;
+    const retry = () => fetchProfile({ background: true });
+    const timer = setTimeout(retry, Math.min(60, 3 * 2 ** (profileRetry - 1)) * 1000);
+    window.addEventListener('online', retry);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('online', retry);
+    };
+  }, [profileRetry, accessToken, user, fetchProfile]);
+
+  // Đang giữ phiên nhưng chưa nạp được hồ sơ: nói ra, kẻo trang trông như đã bị đăng xuất.
+  const showReconnecting = isReconnecting && Boolean(accessToken) && !user;
+  useEffect(() => {
+    if (!showReconnecting) return undefined;
+    toast.loading(t('auth.reconnecting'), { id: 'auth-reconnecting' });
+    return () => toast.dismiss('auth-reconnecting');
+  }, [showReconnecting, t]);
+
+  // Lần đăng xuất trước chưa tới được máy chủ (mất mạng) ⇒ làm nốt, kể cả ngay khi mạng về.
+  const settlePendingLogout = useCallback(async () => {
+    const done = await completePendingLogout(authApi.logout);
+    setLogoutPending(!done);
+    return done;
+  }, []);
+  useEffect(() => {
+    if (!logoutPending) return undefined;
+    settlePendingLogout();
+    window.addEventListener('online', settlePendingLogout);
+    return () => window.removeEventListener('online', settlePendingLogout);
+  }, [logoutPending, settlePendingLogout]);
 
   // Giữ phiên sống trong lúc người dùng đang làm việc (lỗi #10): làm mới access token
   // TRƯỚC khi nó hết hạn, thay vì đợi một request nào đó lĩnh 401 rồi mới chữa.
@@ -231,12 +289,15 @@ export function AuthProvider({ children }) {
    */
   const applySession = useCallback((data) => {
     const token = data.accessToken || data.token;
+    const userProfile = data.user || data;
+    const nextOwner = subjectOf(token) ?? userProfile?.id ?? null;
     if (token) {
       safeLocalStorage.setItem('accessToken', token);
       setAccessToken(token);
+      setIsReconnecting(false);
+      dropDebtsOf(nextOwner);
+      setLogoutPending(hasPendingLogout());
     }
-    const userProfile = data.user || data;
-    const nextOwner = subjectOf(token) ?? userProfile?.id ?? null;
     if (pageOwnerRef.current && nextOwner && nextOwner !== pageOwnerRef.current) {
       // Đăng nhập THÊM một tài khoản (##89): tài khoản trước vẫn ở lại trong hộp phiên.
       leaveAccountNotice({ kind: 'switched', userId: nextOwner });
@@ -265,19 +326,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('oauth_code');
-
-    // Đường CŨ, giữ lại cho cửa sổ deploy: frontend lên Vercel trước backend, nên trong
-    // khoảng đó backend vẫn còn đưa về `?token=`. Xoá được sau khi backend đã deploy.
-    const legacyToken = params.get('token');
-
-    if (!code) {
-      if (legacyToken) {
-        safeLocalStorage.setItem('accessToken', legacyToken);
-        setAccessToken(legacyToken);
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-      return;
-    }
+    if (!code) return;
+    const exchangeBody = takeOAuthExchangeBody(params);
 
     // Xoá mã khỏi URL NGAY, trước mọi `await`: mã là dùng-một-lần, nên một lượt đổi thứ
     // hai (StrictMode gọi effect hai lần ở dev, hay người dùng bấm F5) chắc chắn nhận 401.
@@ -292,8 +342,10 @@ export function AuthProvider({ children }) {
     // Không cần cleanup vì lượt đổi mã cũng chỉ chạy MỘT lần: `replaceState` ở trên là
     // đồng bộ, nên lượt effect thứ hai thấy URL đã sạch và thoát ngay ở nhánh `!code`.
     // Provider này thực tế không unmount trong đời một lần tải trang.
-    authApi
-      .exchangeOAuthCode(code)
+    //
+    // Trả nợ đăng xuất TRƯỚC khi đổi mã: làm sau thì nó thu hồi luôn phiên vừa tạo.
+    completePendingLogout(authApi.logout)
+      .then(() => authApi.exchangeOAuthCode(exchangeBody))
       .then((data) => applySession(data))
       .catch((err) => {
         console.error('[Auth] Đổi mã đăng nhập OAuth thất bại:', err);
@@ -317,6 +369,8 @@ export function AuthProvider({ children }) {
     try {
       setIsLoading(true);
       setError(null);
+      // Trả nợ đăng xuất TRƯỚC khi có phiên mới, như ở đường OAuth.
+      await settlePendingLogout();
       const data = await authApi.login({ email, password, ...extraPayload });
 
       if (data?.requiresOtp) {
@@ -330,13 +384,14 @@ export function AuthProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, [applySession, t]);
+  }, [applySession, settlePendingLogout, t]);
 
   /** BƯỚC 2 của đăng nhập: đổi mã OTP lấy phiên thật. */
   const verifyLoginOtp = useCallback(async (email, otp) => {
     try {
       setIsLoading(true);
       setError(null);
+      await settlePendingLogout();
       return applySession(await authApi.verifyLoginOtp({ email, otp }));
     } catch (err) {
       setError(err.message || t('otp.verifyFailed'));
@@ -344,7 +399,7 @@ export function AuthProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, [applySession, t]);
+  }, [applySession, settlePendingLogout, t]);
 
   /**
    * BƯỚC 1 của đăng ký: gửi TOÀN BỘ thông tin tài khoản + captchaToken để xin mã.
@@ -441,8 +496,12 @@ export function AuthProvider({ children }) {
       const res = await authApi.logout(onlyUserId ? { userId: onlyUserId } : undefined);
       switchedTo = onlyUserId && res?.switchedTo?.accessToken ? res.switchedTo : null;
     } catch (err) {
-      console.error('[Auth] Gọi /auth/logout thất bại (vẫn xoá phiên cục bộ):', err);
+      // Trang này vẫn ra khỏi phiên, nhưng cookie phiên thì chưa: ghi nợ để `/login` làm nốt trước
+      // khi mời ai đó chọn lại tài khoản vừa rời.
+      console.error('[Auth] Gọi /auth/logout thất bại (vẫn xoá phiên cục bộ, sẽ thử lại):', err);
+      markPendingLogout(onlyUserId);
     } finally {
+      clearChunkRecords(onlyUserId);
       if (!switchedTo) {
         safeLocalStorage.removeItem('accessToken');
         setAccessToken(null);
@@ -480,6 +539,11 @@ export function AuthProvider({ children }) {
 
   /** Hỏi lại backend danh sách tài khoản đang đăng nhập trên trình duyệt này. */
   const refreshSignedInAccounts = useCallback(async () => {
+    // Còn nợ đăng xuất thì danh sách này có cả tài khoản vừa rời — không được mời vào lại.
+    if (!(await settlePendingLogout())) {
+      setSignedInAccounts(null);
+      return null;
+    }
     try {
       const data = await authApi.listAccounts();
       setSignedInAccounts(data ? data.accounts || [] : null);
@@ -489,7 +553,7 @@ export function AuthProvider({ children }) {
       console.warn('[Auth] Không tải được danh sách tài khoản đang đăng nhập:', err);
       return null;
     }
-  }, []);
+  }, [settlePendingLogout]);
 
   /**
    * Chuyển sang một tài khoản khác đang đăng nhập trên trình duyệt này.
@@ -524,6 +588,7 @@ export function AuthProvider({ children }) {
       return;
     }
     await authApi.logout({ userId });
+    clearChunkRecords(userId);
     await purgeDiskCaches();
     await refreshSignedInAccounts();
   }, [user?.id, user?.email, endSession, refreshSignedInAccounts]);
@@ -588,6 +653,7 @@ export function AuthProvider({ children }) {
     accessToken,
     isAuthenticated: !!user && !!accessToken,
     isLoading,
+    isReconnecting: showReconnecting,
     error,
     login,
     verifyLoginOtp,
@@ -599,6 +665,8 @@ export function AuthProvider({ children }) {
     logout,
     deleteAccount,
     refreshUser: fetchProfile,
+    logoutPending,
+    settlePendingLogout,
 
     // Nhiều tài khoản trên một trình duyệt (##89)
     signedInAccounts,
@@ -621,10 +689,10 @@ export function AuthProvider({ children }) {
     needsTermsAcceptance: !!user && !!accessToken && needsTermsAcceptance(user),
     acceptTerms,
   }), [
-    user, accessToken, isLoading, error,
+    user, accessToken, isLoading, showReconnecting, error,
     login, verifyLoginOtp, sendRegisterOtp, verifyRegisterOtp,
     forgotPassword, verifyResetOtp, resetPassword, logout, deleteAccount, fetchProfile,
-    acceptTerms,
+    acceptTerms, logoutPending, settlePendingLogout,
     signedInAccounts, maxSignedInAccounts, refreshSignedInAccounts, switchAccount, signOutAccount,
   ]);
 

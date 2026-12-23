@@ -13,8 +13,6 @@ import { confirmDialog } from '../../utils/dialog';
 import {
     List as Menu,
     SidebarSimple,
-    Sun,
-    Moon,
     MagnifyingGlass as Search,
     SlidersHorizontal,
     GearSix as Settings,
@@ -30,7 +28,6 @@ import {
     Sparkle as Sparkles,
     DotsThreeVertical as MoreVertical,
 } from '@phosphor-icons/react';
-import useTheme from '../../hooks/useTheme';
 import FramedAvatar from '../ui/FramedAvatar';
 import AnimatedBrand from './AnimatedBrand';
 import cloudLogo from '../../assets/icon/cloud-acceleration-svgrepo-com.svg';
@@ -46,10 +43,10 @@ const AccountModal = lazy(() => import('./AccountModal'));
 const ActivityLogDrawer = lazy(() => import('../file-manager/ActivityLogDrawer'));
 
 export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
-    const { isDark, toggle } = useTheme();
     const { user, isAuthenticated, isLoading, isReconnecting } = useAuth();
     // Còn phiên nhưng chưa nạp được hồ sơ (mất mạng) thì vẫn là "đang tải", không phải "chưa đăng nhập".
     const isAuthLoading = isLoading || isReconnecting;
+    const isGuest = !isAuthLoading && !isAuthenticated;
     const { openAi } = useAiPanel();
     const {
         searchQuery,
@@ -94,7 +91,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     const [isAccountOpen, setIsAccountOpen] = useState(false);
     const accountToggleRef = useRef(null);
     const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
-    // Trên điện thoại, gom các lệnh phụ vào menu để chừa chỗ gõ tìm kiếm.
+    // Màn hẹp hơn 360px: gom AI và Lịch sử vào menu "⋮" để chừa chỗ gõ tìm kiếm.
     const moreRef = useRef(null);
     const [isMoreOpen, setIsMoreOpen] = useState(false);
     // Nút mở bộ lọc — popover cần biết để cú bấm vào chính nút này không bị tính là
@@ -102,7 +99,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     const filterToggleRef = useRef(null);
     const searchInputRef = useRef(null);
 
-    // Dùng chung cho nút trên thanh (màn rộng) và mục trong menu "⋮" (điện thoại).
+    // Dùng chung cho nút trên thanh và mục trong menu "⋮" (màn hẹp hơn 360px).
     // Chặn khách chưa đăng nhập ngay tại chỗ bấm — xem chú thích ở nút bên dưới.
     const handleOpenActivityLog = () => {
         if (!isAuthenticated) {
@@ -113,6 +110,17 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
         setIsActivityLogOpen(true);
     };
 
+    const handleOpenSettingsFromAccount = () => {
+        setIsAccountOpen(false);
+        setIsSettingsOpen(true);
+    };
+    // Mục "Cài đặt" đã biến mất cùng menu tài khoản: trả tiêu điểm về ảnh đại diện để người dùng
+    // bàn phím không rơi về đầu trang.
+    const handleCloseSettings = () => {
+        setIsSettingsOpen(false);
+        accountToggleRef.current?.focus();
+    };
+
     const handleOpenAi = () => {
         if (!isAuthenticated) {
             toast.error(t('header.ai.needLogin'));
@@ -121,9 +129,6 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
         }
         openAi(null);
     };
-
-    const themeLabel = isDark ? t('theme.toggle.toLight') : t('theme.toggle.toDark');
-    const themeIcon = isDark ? <Sun size={20} /> : <Moon size={20} />;
 
     const isTrashTab = activeTab === 'trash';
     const isSpamTab = activeTab === 'spam';
@@ -542,7 +547,8 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                     onClick={handleOpenActivityLog}
                     disabled={isAuthLoading}
                     title={isAuthenticated ? t('header.activityLog') : t('header.activityLog.needLogin')}
-                    className="toolbar-button hidden sm:inline-flex disabled:opacity-40 disabled:cursor-not-allowed"
+                    // Khách trên điện thoại: nút này chỉ dẫn tới trang đăng nhập, nhường chỗ cho ô tìm kiếm.
+                    className={`toolbar-button hidden ${isGuest ? 'sm:inline-flex' : 'min-[360px]:inline-flex'} disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                     <History className="w-5 h-5" />
                 </button>
@@ -563,27 +569,22 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                     lời mời chia sẻ mà phải mở menu "⋮" mới thấy thì coi như không có. */}
                 {isAuthenticated && <NotificationBell />}
 
-                <button
-                    type="button"
-                    onClick={toggle}
-                    title={themeLabel}
-                    aria-label={isDark ? t('theme.toggle.aria.toLight') : t('theme.toggle.aria.toDark')}
-                    className="toolbar-button hidden sm:inline-flex"
-                >
-                    {themeIcon}
-                </button>
-
-                {/* Nút Cài Đặt */}
-                <button
-                    onClick={() => setIsSettingsOpen(true)}
-                    title={t('header.settings')}
-                    className="toolbar-button hidden sm:inline-flex"
-                >
-                    <Settings className="w-5 h-5" />
-                </button>
+                {/* Cài đặt (gồm Sáng/Tối, ngôn ngữ) nằm trong menu ảnh đại diện. Khách chưa đăng nhập
+                    không có menu đó nên giữ một nút ở đây — không thì họ hết đường đổi hai thứ này. */}
+                {isGuest && (
+                    <button
+                        type="button"
+                        onClick={() => setIsSettingsOpen(true)}
+                        title={t('header.settings')}
+                        aria-label={t('header.settings')}
+                        className="toolbar-button hidden min-[360px]:inline-flex"
+                    >
+                        <Settings className="w-5 h-5" />
+                    </button>
+                )}
 
                 <div
-                    className="relative sm:hidden"
+                    className="relative min-[360px]:hidden"
                     onKeyDown={(event) => {
                         if (event.key === 'Escape' && isMoreOpen) {
                             event.preventDefault();
@@ -613,11 +614,10 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                             <div className="fixed inset-0 z-40" onClick={() => setIsMoreOpen(false)} />
                             <div className="absolute right-0 top-full mt-2 w-56 max-h-[calc(100dvh-5rem)] overflow-y-auto z-50 p-1.5 popup-surface rounded-2xl animate-fade-in">
                                 {[
-                                    { label: t('header.ai'), icon: <Sparkles size={20} />, action: handleOpenAi, disabled: isAuthLoading, className: 'min-[360px]:hidden' },
+                                    { label: t('header.ai'), icon: <Sparkles size={20} />, action: handleOpenAi, disabled: isAuthLoading },
                                     { label: t('header.activityLog'), icon: <History size={20} />, action: handleOpenActivityLog, disabled: isAuthLoading },
-                                    { label: themeLabel, icon: themeIcon, action: toggle },
-                                    { label: t('header.settings'), icon: <Settings size={20} />, action: () => setIsSettingsOpen(true) },
-                                ].map(({ label, icon, action, disabled, className = '' }) => (
+                                    ...(isGuest ? [{ label: t('header.settings'), icon: <Settings size={20} />, action: () => setIsSettingsOpen(true) }] : []),
+                                ].map(({ label, icon, action, disabled }) => (
                                     <button
                                         key={label}
                                         type="button"
@@ -626,7 +626,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                                             action();
                                         }}
                                         disabled={disabled}
-                                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium row-hover text-left cursor-pointer disabled:opacity-40 ${className}`}
+                                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium row-hover text-left cursor-pointer disabled:opacity-40"
                                     >
                                         {icon}
                                         <span>{label}</span>
@@ -679,6 +679,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                                 toggleRef={accountToggleRef}
                                 isOpen={isAccountOpen}
                                 onClose={() => setIsAccountOpen(false)}
+                                onOpenSettings={handleOpenSettingsFromAccount}
                             />
                         </>
                     )}
@@ -689,7 +690,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
             <LazyPanel
                 component={SettingsModal}
                 isOpen={isSettingsOpen}
-                onClose={() => setIsSettingsOpen(false)}
+                onClose={handleCloseSettings}
             />
 
             {/* Drawer Lịch sử hoạt động — chỉ dựng khi còn phiên. Nếu phiên bị thu hồi

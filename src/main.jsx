@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import './index.css'
+// Áp Sáng/Tối đã lưu ngay khi nạp trang. Phải nằm ở đây: các nơi khác dùng `useTheme` đều nạp trễ.
+import './hooks/useTheme'
 import App from './App.jsx'
 import cloudLogo from './assets/icon/cloud-acceleration-svgrepo-com.svg'
 import { registerServiceWorker } from './utils/serviceWorker'

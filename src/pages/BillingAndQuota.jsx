@@ -1196,12 +1196,20 @@ export default function BillingAndQuota() {
                             ? t('billing.confirm.creditNamed', { name: quote.previousPlanName })
                             : t('billing.confirm.creditOld')}
                           {quote?.creditedDays
-                            ? t('billing.confirm.creditDays', { days: quote.creditedDays })
+                            ? t(quote.creditReducedByAi ? 'billing.confirm.creditDaysByAi' : 'billing.confirm.creditDays', { days: quote.creditedDays })
                             : ''}
                         </span>
                         <span className="font-bold whitespace-nowrap">− {formatVnd(creditAmount, locale)}</span>
                       </div>
                     </>
+                  )}
+
+                  {/* Đứng ngoài khối trên: dùng hết AI thì không còn dòng bù trừ nào, mà đó đúng là lúc
+                      khách cần biết vì sao. */}
+                  {quote?.creditReducedByAi && (
+                    <p className="text-xs text-[var(--ink-muted)] leading-relaxed m-0">
+                      {t('billing.confirm.creditReducedByAi', { name: quote.previousPlanName ?? '' })}
+                    </p>
                   )}
 
                   <div className="flex items-baseline justify-between gap-4">

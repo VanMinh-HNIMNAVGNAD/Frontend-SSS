@@ -1714,7 +1714,7 @@ export const billingApi = {
   // gói cũ (`applyProration`). Endpoint này trả đúng phép tính mà create-payment-link sẽ dùng,
   // nên modal xác nhận hiện được cùng con số với trang payOS.
   //
-  // Trả { listAmount, creditAmount, creditedDays, amountToPay, isRenewal, flooredToMinimum,
+  // Trả { listAmount, creditAmount, creditedDays, creditReducedByAi, amountToPay, isRenewal, flooredToMinimum,
   // minimumAmount, previousPlanName, previousCycle, previousCancelAtPeriodEnd,
   // resumesAutoRenew, canPurchase, blockedReason }.
   //

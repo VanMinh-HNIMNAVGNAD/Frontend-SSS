@@ -336,11 +336,6 @@ const en = {
   'newBtn.foreignFolder': 'This folder is shared with you: you can\'t upload or create folders here.',
   'newBtn.driveViewer': 'You can only view here. Ask an admin for Member access to upload.',
   'newBtn.tagView': 'New items go to My files, labeled "{name}".',
-  // ── Theme ──
-  'theme.toggle.toLight': 'Light mode',
-  'theme.toggle.toDark': 'Dark mode',
-  'theme.toggle.aria.toLight': 'Switch to light mode',
-  'theme.toggle.aria.toDark': 'Switch to dark mode',
   // ── File list — columns, type labels, pagination (FileListView/FileGridView) ──
   'list.col.name': 'Name',
   'list.col.size': 'Size',
@@ -1209,7 +1204,7 @@ const en = {
   'drives.delete.membersLose': 'Every member loses access immediately.',
   'drives.leave.title': 'Leave this shared drive?',
   'drives.leave.body': 'You lose access to {name} immediately. An admin must add you back.',
-  'drives.leave.filesStay': 'Files you uploaded stay and still count toward your storage until deleted.',
+  'drives.leave.filesStay': 'Files you uploaded stay here and move to the shared drive’s creator. They no longer count toward your storage.',
   'drives.leave.confirm': 'Leave drive',
   'common.cancel': 'Cancel',
   // ── Storage plans & transactions (constants/billing.js) ──
@@ -1318,6 +1313,8 @@ const en = {
   'billing.confirm.creditNamed': 'Credit from the {name} plan',
   'billing.confirm.creditOld': 'Credit from your old plan',
   'billing.confirm.creditDays': ' ({days} days left)',
+  'billing.confirm.creditDaysByAi': ' ({days} days credited)',
+  'billing.confirm.creditReducedByAi': 'You’ve used the {name} plan’s AI faster than its time has passed, so your credit is based on the AI you have left, not the days left.',
   'billing.confirm.payable': 'Amount due',
   'billing.confirm.method': 'Bank transfer / VietQR via payOS',
   // ── Remaining billing page strings ──

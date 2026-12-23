@@ -21,7 +21,7 @@ import { useSyncExternalStore } from 'react';
  * không cần bọc thêm gì trong App.jsx.
  *
  * Cách dùng:
- *   const { mode, resolved, setMode, toggle } = useTheme();
+ *   const { mode, resolved, setMode } = useTheme();
  *
  * Lưu ý: class `dark` chỉ có tác dụng nhờ `@custom-variant dark` đã khai báo
  * trong src/index.css (Tailwind v4 mặc định chỉ theo prefers-color-scheme).
@@ -152,7 +152,7 @@ export function getResolvedTheme() {
 }
 
 /**
- * Đổi theme. Gọi từ bất cứ đâu (SettingsModal, Header, phím tắt…) —
+ * Đổi theme. Gọi từ bất cứ đâu (hiện chỉ SettingsModal) —
  * state, localStorage và <html> luôn được cập nhật cùng nhau.
  */
 export function setThemeMode(mode) {
@@ -166,15 +166,6 @@ export function setThemeMode(mode) {
   currentResolved = nextResolved;
   safeSet(THEME_KEY, next);
   emit();
-}
-
-/**
- * Lật nhanh Sáng ⇄ Tối cho nút toggle ở Header.
- * Đang ở 'system' thì lật theo GIAO DIỆN ĐANG THẤY và chuyển sang lựa chọn
- * tường minh — đúng kỳ vọng của người dùng: bấm là đổi, không phải bấm 2 lần.
- */
-export function toggleTheme() {
-  setThemeMode(currentResolved === 'dark' ? 'light' : 'dark');
 }
 
 // OS đổi Sáng/Tối: chỉ ảnh hưởng khi người dùng đang chọn "Hệ thống".
@@ -212,7 +203,6 @@ if (typeof window !== 'undefined') {
  *   resolved: 'light'|'dark',
  *   isDark: boolean,
  *   setMode: (mode: 'light'|'dark'|'system') => void,
- *   toggle: () => void,
  * }}
  */
 export default function useTheme() {
@@ -226,6 +216,5 @@ export default function useTheme() {
     resolved,
     isDark: resolved === 'dark',
     setMode: setThemeMode,
-    toggle: toggleTheme,
   };
 }

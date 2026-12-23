@@ -98,8 +98,8 @@ export default function SettingsModal({ isOpen, onClose }) {
   const { language, changeLanguage, t } = useLanguage();
 
   // General Settings State
-  // Theme dùng chung toàn app — state nằm ở useTheme() nên nút toggle bên
-  // Header.jsx và 3 nút dưới đây luôn hiển thị cùng một lựa chọn
+  // Theme dùng chung toàn app — state nằm ở useTheme(). Đây là nơi DUY NHẤT đổi được theme
+  // trên giao diện (nút trên thanh đầu trang đã bỏ 23/12/2026).
   const { mode: theme, setMode: handleChangeTheme } = useTheme(); // 'light' | 'dark' | 'system'
 
   // Trang khởi động — readStartupPage() đã bọc try/catch và tự lọc giá trị lạ

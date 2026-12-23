@@ -340,11 +340,6 @@ const vi = {
   'newBtn.foreignFolder': 'Thư mục người khác chia sẻ: không tải lên hay tạo thư mục ở đây được.',
   'newBtn.driveViewer': 'Bạn chỉ có quyền xem ở đây. Nhờ Quản trị viên cấp quyền Thành viên để tải lên.',
   'newBtn.tagView': 'Mục mới được lưu trong Tệp của tôi với nhãn "{name}".',
-  // ── Theme ──
-  'theme.toggle.toLight': 'Chế độ sáng',
-  'theme.toggle.toDark': 'Chế độ tối',
-  'theme.toggle.aria.toLight': 'Chuyển sang chế độ sáng',
-  'theme.toggle.aria.toDark': 'Chuyển sang chế độ tối',
   // ── Danh sách tệp — cột, nhãn loại tệp, phân trang (FileListView/FileGridView) ──
   'list.col.name': 'Tên',
   'list.col.size': 'Kích thước',
@@ -1229,7 +1224,7 @@ const vi = {
   'drives.delete.membersLose': 'Mọi thành viên cũng sẽ mất quyền truy cập ngay lập tức.',
   'drives.leave.title': 'Rời bộ nhớ dùng chung?',
   'drives.leave.body': 'Bạn mất quyền vào {name} ngay. Muốn quay lại, Quản trị viên phải thêm bạn lần nữa.',
-  'drives.leave.filesStay': 'Tệp bạn đã tải lên vẫn ở lại và vẫn tính vào dung lượng của bạn tới khi bị xoá.',
+  'drives.leave.filesStay': 'Tệp bạn đã tải lên ở lại đây và chuyển sang người tạo bộ nhớ dùng chung. Chúng không còn tính vào dung lượng của bạn.',
   'drives.leave.confirm': 'Rời drive',
   'common.cancel': 'Hủy',
   // ── Gói bộ nhớ & giao dịch (constants/billing.js) ──
@@ -1338,6 +1333,8 @@ const vi = {
   'billing.confirm.creditNamed': 'Bù trừ gói {name}',
   'billing.confirm.creditOld': 'Bù trừ gói cũ',
   'billing.confirm.creditDays': ' (còn {days} ngày)',
+  'billing.confirm.creditDaysByAi': ' (tính {days} ngày)',
+  'billing.confirm.creditReducedByAi': 'Bạn đã dùng AI của gói {name} nhanh hơn thời gian trôi qua, nên tiền bù trừ tính theo phần AI còn lại thay vì số ngày còn lại.',
   'billing.confirm.payable': 'Số tiền thanh toán',
   'billing.confirm.method': 'Chuyển khoản / quét VietQR qua payOS',
   // ── Còn lại của trang Gói cước ──

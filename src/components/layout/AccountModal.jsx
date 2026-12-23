@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useUploadActions } from '../../context/UploadContext';
-import { User as UserIcon, SignOut as LogOut, CreditCard, CaretRight as ChevronRight } from '@phosphor-icons/react';
+import { User as UserIcon, SignOut as LogOut, CreditCard, CaretRight as ChevronRight, GearSix as Settings } from '@phosphor-icons/react';
 import UserProfileModal from '../modals/UserProfileModal';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
@@ -17,7 +17,7 @@ import { localeTagOf } from '../../utils/locale';
 /** Tệp còn dở — rời trang (chuyển / thêm / đăng xuất tài khoản) là dừng chúng. */
 const UNFINISHED_UPLOAD = new Set(['pending', 'uploading', 'confirming', 'paused']);
 
-export default function AccountModal({ isOpen, onClose, toggleRef }) {
+export default function AccountModal({ isOpen, onClose, toggleRef, onOpenSettings }) {
     const { user, logout, signOutAccount, signedInAccounts } = useAuth();
     const { setActiveTab } = useFiles();
     const { t, language } = useLanguage();
@@ -172,6 +172,14 @@ export default function AccountModal({ isOpen, onClose, toggleRef }) {
                 >
                     <UserIcon className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                     {t('account.myAccount')}
+                </button>
+                <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 rounded-xl transition-colors text-left cursor-pointer hover:bg-[var(--row-hover)]"
+                >
+                    <Settings className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                    {t('header.settings')}
                 </button>
                 {otherAccountCount > 0 && (
                     <button

@@ -11,6 +11,7 @@ import ContextMenu from '../components/file-manager/ContextMenu';
 import ShareDriveModal from '../components/file-manager/ShareDriveModal';
 import Modal from '../components/common/Modal';
 import PageHeader from '../components/common/PageHeader';
+import PasteButton from '../components/common/PasteButton';
 import { alertDialog } from '../utils/dialog';
 import toast from 'react-hot-toast';
 import {
@@ -307,6 +308,7 @@ export default function SharedDrivesPage() {
                         </div>
                     }
                     subtitle={<span className="pl-16 block">{currentDrive?.description || t('drives.contentHint')}</span>}
+                    actions={!isDriveReadOnly && <PasteButton />}
                 />
 
                 {/* Thanh lọc trong drive — trước ##83 không có: bộ lọc chọn ở trang khác vẫn áp

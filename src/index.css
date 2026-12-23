@@ -75,6 +75,7 @@
   --ink-muted: #444746;
   --ink-subtle: #545857;
   --accent: #0b57d0;
+  --selected-glow: #3b82f6;
   --primary: #0b57d0;
   --primary-hover: #0842a0;
   --accent-soft: #a8c7fa;
@@ -336,7 +337,7 @@ body {
 
 @media (forced-colors: active) {
   .choice:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]),
-  .nav-item[aria-current="page"], .row-selected, .switch-track {
+  .nav-item[aria-current="page"], .row-selected, .selected-glow, .switch-track {
     border: 1px solid Highlight;
   }
   .switch-thumb { background: ButtonText; }
@@ -809,6 +810,21 @@ body {
   .file-rows > tr[data-file-drop-active] > td { background-color: var(--row-selected); }
 }
 
+/* Mục đang chọn: viền xanh sáng. Để ngoài @layer để thắng bóng của `.elev-card` cả khi rê chuột. */
+.selected-glow, .elev-card.selected-glow:hover {
+  box-shadow: 0 0 0 2px var(--selected-glow), 0 0 10px 2px rgb(59 130 246 / 45%);
+}
+/* Hàng danh sách: ghép viền từ từng ô, vì bóng đặt trên <tr> không bo góc được. */
+.file-rows > tr.row-selected > td {
+  box-shadow: inset 0 2px 0 var(--selected-glow), inset 0 -2px 0 var(--selected-glow);
+}
+.file-rows > tr.row-selected > td:first-child {
+  box-shadow: inset 2px 0 0 var(--selected-glow), inset 0 2px 0 var(--selected-glow), inset 0 -2px 0 var(--selected-glow);
+}
+.file-rows > tr.row-selected > td:last-child {
+  box-shadow: inset -2px 0 0 var(--selected-glow), inset 0 2px 0 var(--selected-glow), inset 0 -2px 0 var(--selected-glow);
+}
+
 /* Điều hướng và thanh công cụ dùng chung chiều cao, cuộn riêng với danh sách. */
 @layer components {
   .toolbar-button {
@@ -952,6 +968,24 @@ body {
 
 .selection-bar button { position: relative; border-radius: 999px; }
 .selection-bar button:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* Điện thoại rất hẹp (< 360px): thu nút lại để cả thanh chọn vẫn vừa một hàng. */
+@media (width < 22.5rem) {
+  .selection-bar.selection-bar button { min-width: 2.25rem; padding-inline: 8px; }
+}
+
+/* Cảm ứng: nút trên thanh chọn đủ to để bấm bằng ngón tay; nhấn giữ lên mục là để chọn,
+   không bật chú thích / bôi đen của trình duyệt. */
+@media (pointer: coarse) {
+  .selection-bar button { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; }
+  .selection-bar svg { width: 20px; height: 20px; }
+  [data-select-item] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+}
 
 /* Dấu + bốn màu của nút "Mới": xoay thành ✕ khi menu đang mở (thấy rõ trên điện thoại, nơi menu
    mở lên phía trên nút). */

@@ -8,6 +8,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { FILE_CARD_HEIGHT_CLASS } from './gridLayout';
 import ItemLocation from './ItemLocation';
 import { TagIcons } from '../common/TagChips';
+import useItemGestures from '../../hooks/useItemGestures';
 import {
     FileText,
     FileXls as FileSpreadsheet,
@@ -20,8 +21,6 @@ import {
     Database,
     Stack as Layers,
     DotsThreeVertical as MoreVertical,
-    CheckSquare,
-    Square,
     ShieldWarning as ShieldAlert,
 } from '@phosphor-icons/react';
 
@@ -62,7 +61,7 @@ function getCatIcon(cat, size = 'w-5 h-5') {
     }
 }
 
-function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = false, isDraggable, onToggleSelect, onSelectRange, onOpenLocation }) {
+function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = false, isDraggable, isSelectionActive, onSelectOnly, onToggleSelect, onSelectRange, onOpenLocation }) {
     const { t } = useLanguage();
     const cat = getFileTypeCategory(file?.name);
     const typeLabel = fileExtension(file.name).slice(1) || t('fileType.other');
@@ -78,6 +77,16 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
     // 50 thẻ nhưng chỉ khoảng 12 thẻ được nhìn thấy. Không có cổng này thì mở một
     // thư mục ảnh là 50 lượt xin URL và 50 lượt tải ảnh gốc ngay lập tức, cho 12 ô
     // người dùng đang xem. Bản đã đệm vẫn hiện ngay, cổng chỉ hoãn việc gọi mạng.
+    const gestures = useItemGestures({
+        id: file.id,
+        isSelected,
+        isSelectionActive,
+        onOpen: () => onDoubleClick && onDoubleClick(file),
+        onContextMenu: (e) => onContextMenu && onContextMenu(e, file),
+        onSelectOnly,
+        onToggleSelect,
+        onSelectRange,
+    });
     const [viewportRef, isNearViewport] = useInViewport();
     const { thumbType, thumbUrl, textContent, sheetData } = useFileThumbnail(file, {
         enabled: isNearViewport,
@@ -88,49 +97,22 @@ function FileCard({ file, onDoubleClick, onContextMenu, isSelected, isCut = fals
             ref={viewportRef}
             draggable={isDraggable}
             data-file-item={isDraggable ? file.id : undefined}
-            onDoubleClick={() => onDoubleClick && onDoubleClick(file)}
-            onContextMenu={(e) => onContextMenu && onContextMenu(e, file)}
+            {...gestures}
+            data-select-item
+            aria-selected={Boolean(isSelected)}
             style={colorVars}
             className={`group relative flex flex-col px-2.5 phone:px-2 pt-1.5 pb-1.5 elev-card rounded-2xl cursor-pointer border ${FILE_CARD_HEIGHT_CLASS}
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${
                 isCut ? 'opacity-50 border-dashed' : ''
-            } ${isSelected ? 'ring-2 ring-[var(--accent)]' : ''}`}
+            } ${isSelected ? 'selected-glow' : ''}`}
         >
             {/* Hàng đầu: icon loại tệp căn đều ở góc trên trái, tên tệp nâng cao và chữ nhỏ đi,
-                ô chọn hiện đè lên icon khi rê chuột/đã chọn, nút sao đã bỏ vì có trong context menu */}
+                nút sao đã bỏ vì có trong context menu */}
             <div className="flex items-center gap-1.5 h-4.5 z-10">
-                <div className="relative w-4.5 h-4.5 shrink-0 flex items-center justify-center">
-                    <span className={`flex transition-opacity ${isSelected ? 'opacity-0' : 'group-hover:opacity-0'}`}>
-                        {icon}
-                    </span>
-                    {/* Chỉ ô này mới bật/tắt chọn */}
-                    <button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            if (e.shiftKey) {
-                                e.preventDefault();
-                                onSelectRange && onSelectRange(file.id);
-                            } else {
-                                onToggleSelect && onToggleSelect(file.id);
-                            }
-                        }}
-                        onDoubleClick={(e) => { e.stopPropagation(); e.preventDefault(); }}
-                        role="checkbox"
-                        aria-checked={isSelected}
-                        aria-label={file.name}
-                        className={`absolute inset-0 flex items-center justify-center rounded transition-opacity ${
-                            isSelected
-                                ? 'opacity-100 text-[var(--ink)]'
-                                : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:bg-[var(--app-surface)] text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)] hover:text-[var(--ink)]'
-                        }`}
-                        title={isSelected ? t('card.deselect') : t('card.select')}
-                    >
-                        {isSelected
-                            ? <CheckSquare weight="bold" className="w-3.5 h-3.5" />
-                            : <Square weight="bold" className="w-3.5 h-3.5" />}
-                    </button>
+                <div className="w-4.5 h-4.5 shrink-0 flex items-center justify-center">
+                    {icon}
                 </div>
                 <span
                     className="flex-1 min-w-0 text-xs sm:text-[13px] leading-4 font-semibold truncate text-[var(--fc-ink-l)] dark:text-[var(--fc-ink-d)]"

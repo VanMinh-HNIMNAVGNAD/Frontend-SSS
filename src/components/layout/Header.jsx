@@ -1,6 +1,6 @@
 import { lazy, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useFiles, useFileSelection, useClipboard, useDriveAccess } from '../../context/FileContext';
+import { useFiles, useFileSelection, } from '../../context/FileContext';
 import { downloadItemsAsZip, triggerDownload } from '../../utils/downloadItems';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -16,14 +16,8 @@ import {
     MagnifyingGlass as Search,
     SlidersHorizontal,
     GearSix as Settings,
-    Trash as Trash2,
-    ArrowCounterClockwise as RotateCcw,
     X,
-    CheckSquare,
-    DownloadSimple as Download,
-    Copy,
-    Scissors,
-    WarningCircle as AlertCircle,
+    Checks,
     ClockCounterClockwise as History,
     Sparkle as Sparkles,
     DotsThreeVertical as MoreVertical,
@@ -32,6 +26,7 @@ import FramedAvatar from '../ui/FramedAvatar';
 import AnimatedBrand from './AnimatedBrand';
 import cloudLogo from '../../assets/icon/cloud-acceleration-svgrepo-com.svg';
 import { bounceIcon, tickNumber } from '../../utils/motion';
+import SelectionActions from './SelectionActions';
 
 /** Bấm một nút tròn trên thanh: icon bên trong nảy lò xo như ở thanh bên (anime.js). */
 function onIconPress(e) {
@@ -69,9 +64,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     // Thanh công cụ hàng loạt (hiện ra khi có mục được chọn) đọc từ context
     // riêng: nếu để chung useFiles() thì mỗi lần tích chọn một tệp là cả Header
     // — ô tìm kiếm, avatar, mọi modal treo trên nó — render lại.
-    const { selectedIds, selectedCount, deselectAll, selectAll } = useFileSelection();
-
-    const { cutItems, copyItems } = useClipboard();
+    const { selectedCount, deselectAll, selectAll } = useFileSelection();
 
     // "Đã chọn N mục" nhích nhẹ mỗi lần N đổi (không nhích lúc thanh chọn vừa hiện).
     const selectedCountRef = useRef(null);
@@ -130,25 +123,13 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
         openAi(null);
     };
 
-    const isTrashTab = activeTab === 'trash';
     const isSpamTab = activeTab === 'spam';
 
     // Nút hàng loạt chỉ hiện khi MỌI mục đang chọn cho phép — cùng luật với menu chuột phải
     // (ContextMenu.jsx). Trước ##79 Xoá/Cắt luôn hiện ở tab "Được chia sẻ" và trong Bộ nhớ chung
     // chỉ-xem, bấm vào là nhận một toast lỗi cho từng mục; "Xoá vĩnh viễn" mục drive cũng vậy với
     // MEMBER. Vai trò chưa nạp (`null`) ⇒ hiện như cũ, backend vẫn là nơi chặn.
-    const { driveRoleOf } = useDriveAccess();
     const selectedItems = selectedCount > 0 ? getSelectedItems(folders, files) : [];
-    const isForeign = (it) => it.isSharedWithMe || activeTab === 'shared-with-me';
-    const isDriveViewerItem = (it) => Boolean(it.sharedDriveId) && driveRoleOf(it.sharedDriveId) === 'VIEWER';
-    const canTrashSelection = selectedItems.every((it) => !isForeign(it) && !isDriveViewerItem(it));
-    const canCutSelection = selectedItems.every(
-        (it) => (!isForeign(it) || it.sharedRole === 'EDITOR') && !isDriveViewerItem(it),
-    );
-    const canDeleteForeverSelection = selectedItems.every((it) => {
-        const role = it.sharedDriveId ? driveRoleOf(it.sharedDriveId) : null;
-        return !it.sharedDriveId || role == null || role === 'ADMIN';
-    });
     const allCurrentSelected = (folders?.length + files?.length) > 0 && selectedCount >= (folders?.length + files?.length);
 
     /**
@@ -379,71 +360,33 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                     <button onClick={deselectAll} className="toolbar-button !text-current" aria-label={t('common.close')} title={t('common.close')}>
                         <X className="w-5 h-5" />
                     </button>
-                    <span ref={selectedCountRef} aria-live="polite" className="inline-block font-medium text-sm sm:text-base truncate tabular-nums">{t('header.selected', { count: selectedCount })}</span>
+                    <span ref={selectedCountRef} aria-live="polite" className="inline-block font-medium text-sm sm:text-base truncate tabular-nums">
+                        <span className="sm:hidden" aria-hidden="true">{selectedCount}</span>
+                        <span className="max-sm:sr-only">{t('header.selected', { count: selectedCount })}</span>
+                    </span>
 
                     <div className="w-px h-6 bg-black/10 dark:bg-white/15 mx-2 hidden sm:block" />
 
                     <button
                         onClick={() => allCurrentSelected ? deselectAll() : selectAll(folders, files)}
-                        className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors text-sm font-medium cursor-pointer"
+                        aria-label={allCurrentSelected ? t('common.deselectAll') : t('common.selectAll')}
+                        title={allCurrentSelected ? t('common.deselectAll') : t('common.selectAll')}
+                        className="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors text-sm font-medium cursor-pointer"
                     >
-                        <CheckSquare className="w-4 h-4" />
-                        <span>{allCurrentSelected ? t('common.deselectAll') : t('common.selectAll')}</span>
+                        <Checks weight="bold" className="w-4 h-4" />
+                        <span className="hidden xl:inline">{allCurrentSelected ? t('common.deselectAll') : t('common.selectAll')}</span>
                     </button>
                 </div>
 
                 {/* Right */}
-                <div className="selection-actions flex items-center gap-0.5 sm:gap-1 shrink-0">
-                    {!isTrashTab && !isSpamTab ? (
-                        <>
-                            {canTrashSelection && (
-                            <button onClick={handleDeleteSelected} className="flex items-center gap-1.5 px-3 py-2 hover:text-[var(--tone-danger)] rounded-lg transition-colors text-sm font-medium cursor-pointer" title={t('common.delete')}>
-                                <Trash2 className="w-4 h-4" />
-                                <span className="hidden xl:inline">{t('common.delete')}</span>
-                            </button>
-                            )}
-                            {canCutSelection && (
-                            <button
-                                onClick={() => {
-                                    cutItems(Array.from(selectedIds));
-                                }}
-                                className="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors text-sm font-medium cursor-pointer"
-                                title={t('header.action.cut')}
-                            >
-                                <Scissors className="w-4 h-4" />
-                                <span className="hidden xl:inline">{t('common.cut')}</span>
-                            </button>
-                            )}
-                            <button
-                                onClick={() => {
-                                    copyItems(Array.from(selectedIds));
-                                }}
-                                className="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors text-sm font-medium cursor-pointer"
-                                title={t('header.action.copy')}
-                            >
-                                <Copy className="w-4 h-4" />
-                                <span className="hidden xl:inline">{t('common.copy')}</span>
-                            </button>
-                            <button onClick={handleDownloadSelected} className="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors text-sm font-medium cursor-pointer" title={t('common.download')}>
-                                <Download className="w-4 h-4" />
-                                <span className="hidden xl:inline">{t('common.download')}</span>
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <button onClick={handleRestoreSelected} className="flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors text-sm font-medium cursor-pointer" title={t('common.restore')}>
-                                <RotateCcw className="w-4 h-4" />
-                                <span className="hidden xl:inline">{t('common.restore')}</span>
-                            </button>
-                            {canDeleteForeverSelection && (
-                            <button onClick={handlePermanentDeleteSelected} className="flex items-center gap-1.5 px-3 py-2 text-[var(--tone-danger)] rounded-full transition-colors text-sm font-medium cursor-pointer" title={t('common.deleteForever')}>
-                                <AlertCircle className="w-4 h-4" />
-                                <span className="hidden xl:inline">{t('common.deleteForever')}</span>
-                            </button>
-                            )}
-                        </>
-                    )}
-                </div>
+                <SelectionActions
+                    items={selectedItems}
+                    onDelete={handleDeleteSelected}
+                    onDownload={handleDownloadSelected}
+                    onRestore={handleRestoreSelected}
+                    onDeleteForever={handlePermanentDeleteSelected}
+                    onMoved={deselectAll}
+                />
             </div>
             </header>
         );

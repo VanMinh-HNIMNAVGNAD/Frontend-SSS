@@ -19,6 +19,7 @@ import tRich from '../../utils/tRich';
 import { alertDialog, promptDialog } from '../../utils/dialog';
 import { FOLDER_GRID_CLASS, FILE_GRID_CLASS } from './gridLayout';
 import useListMotion from '../../hooks/useListMotion';
+import useSelectAllShortcut from '../../hooks/useSelectAllShortcut';
 
 export default function FileGridView() {
     const { t } = useLanguage();
@@ -61,7 +62,8 @@ export default function FileGridView() {
 
     // Xem chú thích cùng chỗ trong FileListView: ba nhóm này đổi theo từng cú
     // bấm chuột nên đi context riêng, không gộp vào useFiles().
-    const { selectedIds, isSelected, toggleSelect, selectRange, deselectAll } = useFileSelection();
+    const { selectedIds, isSelected, toggleSelect, selectOnly, selectRange, deselectAll, hasSelection } = useFileSelection();
+    useSelectAllShortcut(folders, files);
 
     const { clipboard, isPasting, cutItems, copyItems, pasteItems } = useClipboard();
 
@@ -317,6 +319,8 @@ export default function FileGridView() {
                                     onStarToggle={toggleStar}
                                     isSelected={isSelected(folder.id)}
                                     isCut={clipboard.mode === 'cut' && clipboard.items.some((e) => e.id === folder.id)}
+                                    isSelectionActive={hasSelection}
+                                    onSelectOnly={selectOnly}
                                     onToggleSelect={toggleSelect}
                                     onSelectRange={handleSelectRange}
                                     onOpenLocation={openItemLocation}
@@ -343,6 +347,8 @@ export default function FileGridView() {
                                     onContextMenu={openContextMenu}
                                     isSelected={isSelected(file.id)}
                                     isCut={clipboard.mode === 'cut' && clipboard.items.some((e) => e.id === file.id)}
+                                    isSelectionActive={hasSelection}
+                                    onSelectOnly={selectOnly}
                                     onToggleSelect={toggleSelect}
                                     onSelectRange={handleSelectRange}
                                     onOpenLocation={openItemLocation}

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { useFiles, useClipboard } from '../context/FileContext';
+import { useFiles } from '../context/FileContext';
 import { useLanguage } from '../context/LanguageContext';
 import FileListView from '../components/file-manager/FileListView';
 import FileGridView from '../components/file-manager/FileGridView';
 import FileFilterBar from '../components/common/FileFilterBar';
 import Breadcrumb from '../components/file-manager/Breadcrumb';
 import PageHeader from '../components/common/PageHeader';
-import { CloudArrowUp as UploadCloud, ArrowSquareIn as FolderInput, CircleNotch as Loader2 } from '@phosphor-icons/react';
+import { CloudArrowUp as UploadCloud, CircleNotch as Loader2 } from '@phosphor-icons/react';
 import { collectDropEntries } from '../utils/uploadTree';
+import PasteButton from '../components/common/PasteButton';
 
 const isUploadDrag = (event) => event.dataTransfer.types.includes('Files');
 
@@ -28,7 +29,6 @@ export default function MyDrivePage() {
   } = useFiles();
 
   // Bảng tạm đi context riêng — xem chú thích ở FileContext.
-  const { clipboard, isPasting, pasteItems } = useClipboard();
 
 
 
@@ -117,21 +117,7 @@ export default function MyDrivePage() {
             allowDrop
           />
         }
-        actions={clipboard?.items?.length > 0 && (
-          <button
-            disabled={isPasting}
-            onClick={() => pasteItems()}
-            className="surface-muted flex items-center gap-1.5 h-8 px-3 text-[var(--ink)] disabled:opacity-50 disabled:cursor-not-allowed rounded-full text-xs font-semibold transition-colors cursor-pointer"
-            title={t('myDrive.pasteTitle', { count: clipboard.items.length })}
-          >
-            {isPasting ? (
-              <Loader2 className="w-4 h-4 text-[var(--ink-muted)] animate-spin" />
-            ) : (
-              <FolderInput className="w-4 h-4 text-[var(--ink-muted)]" />
-            )}
-            <span>{t('myDrive.paste', { count: clipboard.items.length })}</span>
-          </button>
-        )}
+        actions={<PasteButton />}
       />
 
       {/* Quick Filters Bar */}

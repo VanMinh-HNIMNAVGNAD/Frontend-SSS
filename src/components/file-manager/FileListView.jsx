@@ -9,6 +9,8 @@ import toast from 'react-hot-toast';
 import { formatBytes } from '../../utils/formatFileSize';
 import FileSkeleton from '../common/FileSkeleton';
 import { canDragFile } from '../../hooks/useFileDrag';
+import useSelectAllShortcut from '../../hooks/useSelectAllShortcut';
+import useItemGestures from '../../hooks/useItemGestures';
 import ContextMenu from './ContextMenu';
 import RenameModal from './RenameModal';
 import ShareModal from './ShareModal';
@@ -230,12 +232,24 @@ const FolderTableRow = memo(function FolderTableRow({
     onKeyDown,
     onDoubleClick,
     onContextMenu,
+    isSelectionActive,
+    onSelectOnly,
     onToggleSelect,
     onSelectRange,
     onToggleStar,
     onOpenLocation,
 }) {
     const { t } = useLanguage();
+    const gestures = useItemGestures({
+        id: folder.id,
+        isSelected,
+        isSelectionActive,
+        onOpen: () => onDoubleClick(folder),
+        onContextMenu: (e) => onContextMenu(e, folder),
+        onSelectOnly,
+        onToggleSelect,
+        onSelectRange,
+    });
     return (
         <tr
             tabIndex={0}
@@ -244,8 +258,9 @@ const FolderTableRow = memo(function FolderTableRow({
             data-file-drop={isDraggable ? 'folder' : undefined}
             data-folder-id={isDraggable ? folder.id : undefined}
             onKeyDown={(e) => onKeyDown(e, folder)}
-            onDoubleClick={() => onDoubleClick(folder)}
-            onContextMenu={(e) => onContextMenu(e, folder)}
+            {...gestures}
+            data-select-item
+            aria-selected={isSelected}
             style={getCardColorVars(folder)}
             className={rowClass(isSelected, isCut)}
         >
@@ -305,20 +320,33 @@ const FileTableRow = memo(function FileTableRow({
     onKeyDown,
     onDoubleClick,
     onContextMenu,
+    isSelectionActive,
+    onSelectOnly,
     onToggleSelect,
     onSelectRange,
     onToggleStar,
     onOpenLocation,
 }) {
     const { t } = useLanguage();
+    const gestures = useItemGestures({
+        id: file.id,
+        isSelected,
+        isSelectionActive,
+        onOpen: () => onDoubleClick(file),
+        onContextMenu: (e) => onContextMenu(e, file),
+        onSelectOnly,
+        onToggleSelect,
+        onSelectRange,
+    });
     return (
         <tr
             tabIndex={0}
             draggable={isDraggable}
             data-file-item={file.id}
             onKeyDown={(e) => onKeyDown(e, file)}
-            onDoubleClick={() => onDoubleClick(file)}
-            onContextMenu={(e) => onContextMenu(e, file)}
+            {...gestures}
+            data-select-item
+            aria-selected={isSelected}
             className={rowClass(isSelected, isCut)}
         >
             <SelectCell id={file.id} name={file.name} isSelected={isSelected} onToggleSelect={onToggleSelect} onSelectRange={onSelectRange} />
@@ -470,7 +498,10 @@ export default function FileListView() {
         selectRange,
         selectAll,
         deselectAll,
+        selectOnly,
+        hasSelection,
     } = useFileSelection();
+    useSelectAllShortcut(folders, files);
 
     const { clipboard, isPasting, cutItems, copyItems, pasteItems } = useClipboard();
 
@@ -798,6 +829,8 @@ export default function FileListView() {
                                 onKeyDown={handleKeyDown}
                                 onDoubleClick={handleItemDoubleClick}
                                 onContextMenu={openContextMenu}
+                                isSelectionActive={hasSelection}
+                                onSelectOnly={selectOnly}
                                 onToggleSelect={toggleSelect}
                                 onSelectRange={handleSelectRange}
                                 onToggleStar={toggleStar}
@@ -817,6 +850,8 @@ export default function FileListView() {
                                 onKeyDown={handleKeyDown}
                                 onDoubleClick={handleItemDoubleClick}
                                 onContextMenu={openContextMenu}
+                                isSelectionActive={hasSelection}
+                                onSelectOnly={selectOnly}
                                 onToggleSelect={toggleSelect}
                                 onSelectRange={handleSelectRange}
                                 onToggleStar={toggleStar}

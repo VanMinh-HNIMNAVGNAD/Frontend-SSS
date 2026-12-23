@@ -101,6 +101,8 @@ export default function RenameModal({ isOpen, item, onClose, onRename }) {
             onClick={() => { if (!isSubmitting) onClose(); }}
         >
             <div 
+                role="dialog"
+                aria-modal="true"
                 className="popup-surface relative dark:text-gray-100 rounded-[20px] w-full max-w-md border overflow-hidden transform transition-all cursor-default"
                 onClick={(e) => e.stopPropagation()}
             >

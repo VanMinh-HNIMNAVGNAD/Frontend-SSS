@@ -1838,6 +1838,12 @@ export function FileProvider({ children }) {
     setLastSelectedId(id);
   }, []);
 
+  /** Chỉ chọn đúng một mục (bấm thường), đồng thời làm mốc cho Shift + bấm. */
+  const selectOnly = useCallback((id) => {
+    setSelectedIds(new Set([id]));
+    setLastSelectedId(id);
+  }, []);
+
   /**
    * Chọn khoảng từ lastSelectedId đến endId (theo thứ tự hiển thị: folders trước, files sau).
    * Nếu không có lastSelectedId, chỉ chọn endId.
@@ -1878,6 +1884,9 @@ export function FileProvider({ children }) {
   }, []);
 
   const isSelected = useCallback((id) => selectedIds.has(id), [selectedIds]);
+
+  /** Đang ở chế độ chọn? Đọc ref để hàm ổn định, thẻ không phải vẽ lại mỗi lần chọn. */
+  const hasSelection = useCallback(() => selectedIdsRef.current.size > 0, []);
 
   /**
    * Đọc `selectedIdsRef` chứ không phải `selectedIds`, để hàm này ổn định VĨNH
@@ -3812,14 +3821,16 @@ export function FileProvider({ children }) {
     selectedCount: selectedIds.size,
     lastSelectedId,
     toggleSelect,
+    selectOnly,
     selectRange,
     selectAll,
     deselectAll,
     isSelected,
+    hasSelection,
     getSelectedItems,
   }), [
-    selectedIds, lastSelectedId, toggleSelect, selectRange,
-    selectAll, deselectAll, isSelected, getSelectedItems,
+    selectedIds, lastSelectedId, toggleSelect, selectOnly, selectRange,
+    selectAll, deselectAll, isSelected, hasSelection, getSelectedItems,
   ]);
 
   /** Cắt / sao chép / dán. Chỉ hai khung danh sách, Trang chủ, My Drive và Header dùng. */

@@ -1,28 +1,29 @@
 import { memo } from 'react';
-import { Folder, DotsThreeVertical as MoreVertical, UsersThree as Users, CheckSquare, Square, Star } from '@phosphor-icons/react';
+import { Folder, DotsThreeVertical as MoreVertical, UsersThree as Users, Star } from '@phosphor-icons/react';
 import StarButton from '../common/StarButton';
 import { getCardColorVars } from '../../utils/fileColors';
 import { useLanguage } from '../../context/LanguageContext';
 import ItemLocation from './ItemLocation';
 import { TagIcons } from '../common/TagChips';
+import useItemGestures from '../../hooks/useItemGestures';
 
-function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSelected, isCut = false, isDraggable, onToggleSelect, onSelectRange, onOpenLocation }) {
+function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSelected, isCut = false, isDraggable, isSelectionActive, onSelectOnly, onToggleSelect, onSelectRange, onOpenLocation }) {
     const { t } = useLanguage();
     // Cả thẻ ăn theo màu hiệu lực (customColor, hoặc xám mặc định của thư mục):
     // nền, viền, tên và icon đều đọc từ cùng một bộ biến CSS đã cân tương phản.
     // Chi tiết xem đầu file FileCard.jsx và utils/fileColors.js.
     const colorVars = getCardColorVars(folder);
 
-    // Ô chọn nằm trên biểu tượng thư mục ở mọi cỡ màn hình.
-    const handleSelectClick = (e) => {
-        e.stopPropagation();
-        if (e.shiftKey) {
-            e.preventDefault();
-            onSelectRange && onSelectRange(folder.id);
-        } else {
-            onToggleSelect && onToggleSelect(folder.id);
-        }
-    };
+    const gestures = useItemGestures({
+        id: folder.id,
+        isSelected,
+        isSelectionActive,
+        onOpen: () => onDoubleClick && onDoubleClick(folder),
+        onContextMenu: (e) => onContextMenu && onContextMenu(e, folder),
+        onSelectOnly,
+        onToggleSelect,
+        onSelectRange,
+    });
     const stopDoubleClick = (e) => { e.stopPropagation(); e.preventDefault(); };
 
     // Trên thẻ hẹp, nhãn xuống dòng khi thiếu chỗ để tên thư mục vẫn đọc được.
@@ -32,39 +33,20 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
             data-file-item={isDraggable ? folder.id : undefined}
             data-file-drop={isDraggable ? 'folder' : undefined}
             data-folder-id={isDraggable ? folder.id : undefined}
-            onDoubleClick={() => onDoubleClick && onDoubleClick(folder)}
-            onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
+            {...gestures}
+            data-select-item
+            aria-selected={Boolean(isSelected)}
             style={colorVars}
             className={`group relative flex items-center justify-between gap-0 compact:gap-1 p-2.5 phone:p-2 compact:min-h-16 elev-card rounded-2xl cursor-pointer border
                 bg-[var(--fc-surface-l)] dark:bg-[var(--fc-surface-d)]
                 hover:bg-[var(--fc-hover-l)] dark:hover:bg-[var(--fc-hover-d)]
                 border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)] ${
                 isCut ? 'opacity-50 border-dashed' : ''
-            } ${isSelected ? 'ring-2 ring-[var(--accent)]' : ''}`}
+            } ${isSelected ? 'selected-glow' : ''}`}
         >
             <div className="flex flex-1 items-center gap-2.5 phone:gap-1.5 min-w-0 pr-1 compact:pr-0">
-                <div className="relative p-2 tablet:p-1.5 phone:p-1 rounded-xl shrink-0 bg-[var(--fc-panel-l)] dark:bg-[var(--fc-panel-d)] border border-[var(--fc-border-l)] dark:border-[var(--fc-border-d)]">
-                    <Folder weight="fill" className={`w-5 h-5 text-[var(--fc-icon-l)] dark:text-[var(--fc-icon-d)] transition-opacity ${
-                        isSelected ? 'opacity-0' : 'group-hover:opacity-0'
-                    }`} />
-                    {/* Ô chọn nằm ngay trên biểu tượng thư mục */}
-                    <button
-                        onClick={handleSelectClick}
-                        onDoubleClick={stopDoubleClick}
-                        role="checkbox"
-                        aria-checked={isSelected}
-                        aria-label={folder.name}
-                        className={`flex absolute inset-0 items-center justify-center rounded-xl transition-opacity ${
-                            isSelected
-                                ? 'opacity-100 text-[var(--ink)]'
-                                : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:bg-[var(--app-surface)] text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)] hover:text-[var(--ink)]'
-                        }`}
-                        title={isSelected ? t('card.deselect') : t('card.select')}
-                    >
-                        {isSelected
-                            ? <CheckSquare className="w-4 h-4" />
-                            : <Square className="w-4 h-4" />}
-                    </button>
+                <div className="relative p-2 tablet:p-1.5 phone:p-1 shrink-0">
+                    <Folder weight="fill" className="w-5 h-5 text-[var(--fc-icon-l)] dark:text-[var(--fc-icon-d)]" />
                     {/* Thẻ gọn: sao và "được chia sẻ" thành huy hiệu ở góc icon, nhường chỗ cho tên */}
                     {folder.isStarred && !folder.isSharedWithMe && (
                         <span role="img" aria-label={t('card.starredBadge')} className="hidden compact:flex absolute -top-1 -right-1 pointer-events-none items-center justify-center w-4 h-4 rounded-full bg-[var(--panel)] ring-1 ring-[var(--fc-border-l)] dark:ring-[var(--fc-border-d)]">

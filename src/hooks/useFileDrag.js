@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useDriveAccess, useFiles } from '../context/FileContext';
 import { useLanguage } from '../context/LanguageContext';
+import { isTouchPointer } from '../utils/itemGestures';
 
 const MOVE_TYPE = 'application/x-cloudsss-move';
 const ITEM = '[data-file-item]';
@@ -85,7 +86,7 @@ export default function useFileDrag(pageKey) {
 
     function onPointerDownCapture(event) {
         const item = event.target.closest?.(ITEM);
-        pointerSource.current = event.button === 0 && !event.target.closest?.(CONTROLS) &&
+        pointerSource.current = event.button === 0 && !isTouchPointer(event.pointerType) && !event.target.closest?.(CONTROLS) &&
             event.currentTarget.contains(item) ? item : null;
     }
 

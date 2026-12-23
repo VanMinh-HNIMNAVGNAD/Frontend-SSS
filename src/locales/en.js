@@ -242,6 +242,7 @@ const en = {
   'shortcuts.rename': 'Rename file',
   'shortcuts.toggleStar': 'Toggle star',
   'shortcuts.moveToTrash': 'Move the selected items to trash',
+  'shortcuts.selectAll': 'Select all',
   'shortcuts.clipboard': 'Copy / Cut / Paste the selected items',
   // ── Right-click menu (components/file-manager/ContextMenu.jsx) ──
   'menu.createNew': 'New',
@@ -1670,8 +1671,6 @@ const en = {
   'info.field.owner': 'Owner',
   'auth.nickname.label': 'Nickname',
 
-  'card.select': 'Select',
-  'card.deselect': 'Deselect',
   'card.starredBadge': 'Starred',
   'card.sharedBadge': 'Shared',
 

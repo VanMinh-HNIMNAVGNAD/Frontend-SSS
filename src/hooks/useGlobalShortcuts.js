@@ -220,6 +220,12 @@ const SHORTCUT_DEFINITIONS = [
     ],
   },
   {
+    name: 'onSelectAll',
+    id: 'selectAll',
+    labelKey: 'shortcuts.selectAll',
+    combos: [{ mods: 'ctrl-or-meta', key: 'a', code: 'KeyA' }],
+  },
+  {
     // Do FileContext.jsx xử lý sẵn, liệt kê ở đây để bảng Cài đặt đầy đủ
     name: null,
     id: 'clipboard',
@@ -336,6 +342,9 @@ export default function useGlobalShortcuts(handlers = {}, options = {}) {
 
       const handler = handlersRef.current?.[action];
       if (typeof handler !== 'function') return;
+
+      // Hộp thoại đang mở: Ctrl+A là bôi đen chữ trong hộp, không chọn tệp phía sau
+      if (action === 'onSelectAll' && document.querySelector('[aria-modal="true"]')) return;
 
       // Chặn hành vi mặc định của trình duyệt (Ctrl+S lưu trang, Ctrl+R tải lại…)
       event.preventDefault();

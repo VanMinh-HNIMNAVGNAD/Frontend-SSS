@@ -246,6 +246,7 @@ const vi = {
   'shortcuts.rename': 'Đổi tên tệp (Rename)',
   'shortcuts.toggleStar': 'Bật / Tắt đánh dấu sao (Star)',
   'shortcuts.moveToTrash': 'Chuyển tệp/thư mục được chọn vào Thùng rác',
+  'shortcuts.selectAll': 'Chọn tất cả',
   'shortcuts.clipboard': 'Sao chép / Cắt / Dán mục đã chọn',
   // ── Menu chuột phải (components/file-manager/ContextMenu.jsx) ──
   'menu.createNew': 'Tạo mới',
@@ -1690,8 +1691,6 @@ const vi = {
   'info.field.owner': 'Người sở hữu',
   'auth.nickname.label': 'Nickname',
 
-  'card.select': 'Chọn',
-  'card.deselect': 'Bỏ chọn',
   'card.starredBadge': 'Đã gắn sao',
   'card.sharedBadge': 'Được chia sẻ',
 

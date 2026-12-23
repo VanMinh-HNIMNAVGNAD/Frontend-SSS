@@ -257,6 +257,8 @@ export default function ShareModal({ isOpen, item, onClose }) {
             onClick={onClose}
         >
             <div
+                role="dialog"
+                aria-modal="true"
                 className="popup-surface relative text-[var(--ink)] rounded-[24px] w-full max-w-lg overflow-hidden cursor-default animate-fade-in"
                 onClick={(e) => e.stopPropagation()}
             >

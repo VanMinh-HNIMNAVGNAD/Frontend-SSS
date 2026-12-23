@@ -21,6 +21,7 @@ import {
     X,
 } from '@phosphor-icons/react';
 import { popBadge, ringBell } from '../../utils/motion';
+import { playIcon } from '../../utils/iconMotion';
 import useListMotion from '../../hooks/useListMotion';
 import NotificationDetailDialog from './NotificationDetailDialog';
 import { notificationsApi } from '../../services/api';
@@ -335,6 +336,7 @@ export default function NotificationBell() {
                 ref={buttonRef}
                 type="button"
                 onClick={() => {
+                    playIcon(bellIconRef.current?.querySelector('svg'), 'bell');
                     if (!open) {
                         setLoading(true);
                         setError(null);

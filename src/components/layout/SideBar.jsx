@@ -8,7 +8,8 @@ import NewButton from './NewButton';
 import LazyPanel from '../common/LazyPanel';
 import { formatBytes } from '../../utils/formatFileSize';
 import { getStorageStatus } from '../../utils/storageStatus';
-import { bounceIcon, staggerIn } from '../../utils/motion';
+import { staggerIn } from '../../utils/motion';
+import { playIcon } from '../../utils/iconMotion';
 import {
   House,
   HardDrives,
@@ -33,14 +34,14 @@ const NAV_ICON_SIZE = 20;
 /** Thanh bên hiện chừng này nhãn đầu (theo tên) — còn lại xem/sửa trong hộp quản lý. */
 const SIDEBAR_TAG_LIMIT = 8;
 
-function NavItem({ id, label, icon: Icon, badge, isActive, isCollapsed, onSelect }) {
+function NavItem({ id, label, icon: Icon, fx, badge, isActive, isCollapsed, onSelect }) {
   const iconRef = useRef(null);
   return (
     <button
       type="button"
       onClick={() => {
-        // Icon bị "nhấn" nảy lò xo (anime.js) — phản hồi ngay cả khi trang mới còn đang tải.
-        bounceIcon(iconRef.current);
+        // Icon diễn hiệu ứng riêng của nó — phản hồi ngay cả khi trang mới còn đang tải.
+        playIcon(iconRef.current?.querySelector('svg'), fx);
         onSelect(id);
       }}
       title={isCollapsed ? label : undefined}
@@ -145,12 +146,12 @@ export default function Sidebar({ isSidebarCollapsed, drawerOpen, closeDrawer })
         </div>
 
         <nav className={`flex-1 overflow-y-auto overscroll-contain py-1 space-y-0.5 ${isSidebarCollapsed ? 'px-2' : 'pl-2 pr-4 max-lg:pl-3 max-lg:pr-3'}`}>
-          <NavItem {...navProps('home')} label={t('nav.home')} icon={House} />
-          <NavItem {...navProps('my-drive')} label={t('nav.myDrive')} icon={HardDrives} />
-          <NavItem {...navProps('shared-drives')} label={t('nav.sharedDrives')} icon={FolderSimpleUser} />
-          <NavItem {...navProps('shared-with-me')} label={t('nav.sharedWithMe')} icon={UsersThree} />
-          <NavItem {...navProps('recent')} label={t('nav.recent')} icon={ClockCounterClockwise} />
-          <NavItem {...navProps('starred')} label={t('nav.starred')} icon={Star} />
+          <NavItem {...navProps('home')} label={t('nav.home')} icon={House} fx="home" />
+          <NavItem {...navProps('my-drive')} label={t('nav.myDrive')} icon={HardDrives} fx="drives" />
+          <NavItem {...navProps('shared-drives')} label={t('nav.sharedDrives')} icon={FolderSimpleUser} fx="folderUser" />
+          <NavItem {...navProps('shared-with-me')} label={t('nav.sharedWithMe')} icon={UsersThree} fx="people" />
+          <NavItem {...navProps('recent')} label={t('nav.recent')} icon={ClockCounterClockwise} fx="rewind" />
+          <NavItem {...navProps('starred')} label={t('nav.starred')} icon={Star} fx="star" />
 
           {/* NHÃN (##91) — mỗi nhãn mở trang "Nhãn" của nó: mọi mục gắn nhãn đó, ở bất cứ đâu. */}
           {tagsCtx && (
@@ -188,7 +189,8 @@ export default function Sidebar({ isSidebarCollapsed, drawerOpen, closeDrawer })
                     <button
                       key={tag.id}
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        playIcon(e.currentTarget.querySelector('[data-nav-icon] > *'), 'jelly');
                         closeDrawer();
                         navigate(`/app/tags/${tag.id}`);
                       }}
@@ -226,10 +228,10 @@ export default function Sidebar({ isSidebarCollapsed, drawerOpen, closeDrawer })
           )}
 
           <div className="my-2 short:my-1.5 mx-4 border-t border-divider" />
-          <NavItem {...navProps('backups')} label={t('nav.backups')} icon={Archive} />
-          <NavItem {...navProps('spam')} label={t('nav.spam')} icon={ShieldWarning} badge={spamCount} />
-          <NavItem {...navProps('trash')} label={t('nav.trash')} icon={Trash} badge={trashCount} />
-          <NavItem {...navProps('billing')} label={t('nav.billing')} icon={CreditCard} />
+          <NavItem {...navProps('backups')} label={t('nav.backups')} icon={Archive} fx="archive" />
+          <NavItem {...navProps('spam')} label={t('nav.spam')} icon={ShieldWarning} fx="shield" badge={spamCount} />
+          <NavItem {...navProps('trash')} label={t('nav.trash')} icon={Trash} fx="trash" badge={trashCount} />
+          <NavItem {...navProps('billing')} label={t('nav.billing')} icon={CreditCard} fx="flip" />
         </nav>
 
         <div className={`shrink-0 py-3 short:py-2 max-h-[42dvh] overflow-y-auto ${isSidebarCollapsed ? 'px-2' : 'pl-4 pr-6'}`}>

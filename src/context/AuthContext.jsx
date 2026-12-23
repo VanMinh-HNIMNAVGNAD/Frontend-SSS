@@ -6,6 +6,7 @@ import { LEGAL_VERSION, needsTermsAcceptance } from '../constants/legal';
 import { subjectOf } from '../utils/jwt';
 import { resetSharedCaches } from '../utils/ttlCache';
 import { useLanguage } from './LanguageContext';
+import { syncThemeMode } from '../hooks/useTheme';
 import { safeLocalStorage, safeSessionStorage } from '../utils/safeStorage';
 import { takeOAuthExchangeBody } from '../utils/oauthState';
 import { dropDebtsOf, completePendingLogout, hasPendingLogout, markPendingLogout } from '../utils/pendingLogout';
@@ -48,7 +49,7 @@ function purgeDiskCaches() {
 }
 
 export function AuthProvider({ children }) {
-  const { t } = useLanguage();
+  const { t, syncLanguage } = useLanguage();
   const [user, setUser] = useState(null);
   const [accessToken, setAccessToken] = useState(() => safeLocalStorage.getItem('accessToken'));
   const [isLoading, setIsLoading] = useState(true);
@@ -238,6 +239,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     bindShareRoleOwner(user?.id ?? null);
   }, [user?.id]);
+
+  // Ngôn ngữ và sáng/tối cũng là của TÀI KHOẢN (utils/accountSettings.js). Chuyển / đăng xuất tài
+  // khoản thì trang tải lại nên tự đọc đúng; đăng nhập từ /login thì không, phải áp lại ở đây.
+  useEffect(() => {
+    syncLanguage();
+    syncThemeMode();
+  }, [accessToken, user?.id, syncLanguage]);
 
   /**
    * @param {string} email

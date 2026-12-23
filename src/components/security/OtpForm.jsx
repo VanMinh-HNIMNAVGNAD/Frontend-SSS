@@ -3,7 +3,8 @@ import { ArrowRight, Check, EnvelopeOpen as MailCheck, ArrowClockwise as RotateC
 import { useLanguage } from '../../context/LanguageContext';
 import OtpInput from './OtpInput';
 import TurnstileWidget from './TurnstileWidget';
-import { AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
+import {
+  AUTH_LINK, AUTH_MUTED, AUTH_PRIMARY_BUTTON, AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
 } from '../ui/authStyles';
 import AuthError from '../ui/AuthError';
 
@@ -132,8 +133,8 @@ export default function OtpForm({
       className="space-y-5"
     >
       <div className="flex flex-col items-center text-center gap-2">
-        <MailCheck className="w-10 h-10 text-blue-600 dark:text-blue-400" />
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <MailCheck className="w-10 h-10 text-[var(--accent)]" />
+        <p className={`text-sm ${AUTH_MUTED}`}>
           {t('otp.sentTo')}
           <br />
           <span className={AUTH_STRONG}>{email}</span>
@@ -153,13 +154,7 @@ export default function OtpForm({
       <button
         type="submit"
         disabled={busy || !isComplete}
-        // Nút SÁNG LÊN khi đủ 6 số: `disabled:opacity-40` cộng với bóng đổ chỉ xuất hiện ở
-        // trạng thái bật tạo ra khác biệt thấy rõ mà không cần thêm chữ nào.
-        className={`w-full h-12 rounded-2xl text-base font-bold tracking-wide transition-all duration-200 flex items-center justify-center gap-2.5 ${
-          isComplete && !busy
-            ? 'btn-accent hover:brightness-105 cursor-pointer'
-            : 'bg-black/[0.06] dark:bg-white/[0.08] text-gray-400 dark:text-gray-500 cursor-not-allowed'
-        }`}
+        className={AUTH_PRIMARY_BUTTON}
       >
         <span>{busy ? t('otp.verifying') : (submitLabel ?? t('otp.confirm'))}</span>
         <ArrowRight className="w-5 h-5" />
@@ -188,7 +183,7 @@ export default function OtpForm({
             type="button"
             onClick={onBack}
             disabled={busy}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition disabled:opacity-50 cursor-pointer"
+            className={`${AUTH_MUTED} hover:text-[var(--ink)] transition disabled:opacity-50 cursor-pointer`}
           >
             {t('otp.back')}
           </button>
@@ -200,7 +195,7 @@ export default function OtpForm({
           type="button"
           onClick={handleResend}
           disabled={secondsLeft > 0 || busy || (captcha ? !captcha.isVerified : false)}
-          className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline font-bold disabled:text-slate-400 dark:disabled:text-slate-500 disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
+          className={`flex items-center gap-1.5 ${AUTH_LINK} disabled:text-[var(--ink-subtle)] disabled:no-underline disabled:cursor-not-allowed cursor-pointer`}
         >
           <RotateCw className="w-4 h-4" />
           {secondsLeft > 0 ? t('otp.resendIn', { seconds: secondsLeft }) : t('otp.resend')}

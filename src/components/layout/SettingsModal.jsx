@@ -13,8 +13,10 @@ import { userApi } from '../../services/api';
 import PillGroup from '../ui/PillGroup';
 import Switch from '../ui/Switch';
 import { revealItems, rollIn, themeIcon } from '../../utils/motion';
+import { playIcon } from '../../utils/iconMotion';
 import { STARTUP_PAGE_KEY, STARTUP_PAGES, readStartupPage } from '../../constants/routes';
 import { alertDialog } from '../../utils/dialog';
+import { writeAccountSetting } from '../../utils/accountSettings';
 import {
   PRIVACY_DISCOVERABLE_KEY,
   SHARE_ROLES,
@@ -25,7 +27,8 @@ import {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Trừ MỘT ngoại lệ, cài đặt trong modal này là cấu hình THUẦN UI: lưu ở
-// localStorage của trình duyệt, KHÔNG gọi API và KHÔNG lưu DB. Mỗi khoá được
+// localStorage của trình duyệt theo TỪNG TÀI KHOẢN (utils/accountSettings.js),
+// KHÔNG gọi API và KHÔNG lưu DB. Mỗi khoá được
 // khai báo ở đúng file mà bên ĐỌC nó cũng import — modal chỉ là bên GHI:
 //
 //   • STARTUP_PAGE_KEY      → constants/routes.js  (AppRouter.jsx đọc)
@@ -70,9 +73,9 @@ const THEME_OPTIONS = [
  * kèm chuỗi class dài (chép tay là lúc chuỗi class bắt đầu lệch nhau).
  */
 const TABS = [
-  { id: 'general', Icon: Settings, labelKey: 'settings.tab.general' },
-  { id: 'privacy', Icon: ShieldCheck, labelKey: 'settings.tab.privacy' },
-  { id: 'shortcuts', Icon: Keyboard, labelKey: 'settings.tab.shortcuts' },
+  { id: 'general', Icon: Settings, fx: 'gear', labelKey: 'settings.tab.general' },
+  { id: 'privacy', Icon: ShieldCheck, fx: 'shield', labelKey: 'settings.tab.privacy' },
+  { id: 'shortcuts', Icon: Keyboard, fx: 'jelly', labelKey: 'settings.tab.shortcuts' },
 ];
 
 /**
@@ -125,14 +128,14 @@ export default function SettingsModal({ isOpen, onClose }) {
   //  lưu lấy. Tự ghi thêm một lần nữa là tạo lại đúng cảnh hai nguồn sự thật.)
   const handleChangeStartupPage = (page) => {
     setDefaultStartupPage(page);
-    safeSetItem(STARTUP_PAGE_KEY, page);
+    writeAccountSetting(STARTUP_PAGE_KEY, page);
   };
 
   const handleToggleShortcuts = (enabled) => {
     setShortcutsEnabled(enabled);
     // Ghi dạng CHUỖI 'true' / 'false' — areShortcutsEnabled() so sánh với chuỗi
     // 'false', truyền boolean vào sẽ bị ép kiểu ngầm và sai ở nhánh tắt
-    safeSetItem(SHORTCUTS_ENABLED_KEY, enabled ? 'true' : 'false');
+    writeAccountSetting(SHORTCUTS_ENABLED_KEY, enabled ? 'true' : 'false');
   };
 
   // Công tắc DUY NHẤT trong modal này có nguồn sự thật ở SERVER (cột
@@ -243,7 +246,10 @@ export default function SettingsModal({ isOpen, onClose }) {
           <PillGroup
             label={t('settings.title')}
             value={activeTab}
-            onChange={setActiveTab}
+            onChange={(id, button) => {
+              playIcon(button.querySelector('svg'), TABS.find((tab) => tab.id === id).fx);
+              setActiveTab(id);
+            }}
             options={TABS.map(({ id, Icon, labelKey }) => ({ value: id, Icon, label: t(labelKey) }))}
             className="shrink-0 grid grid-cols-3 sm:flex sm:flex-col gap-1 sm:w-48 px-3 pb-3 sm:pl-3 sm:pr-2"
             itemClass="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 min-w-0 px-2 sm:px-4 h-10 rounded-full text-[13px]"
@@ -263,7 +269,9 @@ export default function SettingsModal({ isOpen, onClose }) {
                     value={theme}
                     onChange={(value, button) => {
                       handleChangeTheme(value);
-                      themeIcon(button.querySelector('svg'), value);
+                      const icon = button.querySelector('svg');
+                      if (value === 'system') playIcon(icon, 'jelly');
+                      else themeIcon(icon, value);
                     }}
                     options={THEME_OPTIONS.map(({ value, Icon, titleKey, labelKey }) => ({
                       value, Icon, title: t(titleKey), label: t(labelKey),

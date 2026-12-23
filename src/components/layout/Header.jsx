@@ -23,12 +23,8 @@ import AvatarButton from './AvatarButton';
 import AnimatedBrand from './AnimatedBrand';
 import cloudLogo from '../../assets/icon/cloud-acceleration-svgrepo-com.svg';
 import { preloadable } from '../../utils/preloadable';
-import { bounceIcon, sparkBurst, sparkHover } from '../../utils/motion';
-
-/** Bấm một nút tròn trên thanh: icon bên trong nảy lò xo như ở thanh bên (anime.js). */
-function onIconPress(e) {
-    bounceIcon(e.target?.closest?.('button')?.querySelector(':scope > svg') ?? null);
-}
+import { sparkBurst, sparkHover } from '../../utils/motion';
+import { playPressedIcon } from '../../utils/iconMotion';
 
 const { Component: SettingsModal, preload: preloadSettings } = preloadable(() => import('./SettingsModal'));
 const { Component: AccountModal, preload: preloadAccount } = preloadable(() => import('./AccountModal'));
@@ -102,7 +98,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
     };
 
     return (
-        <header onClickCapture={onIconPress} className="relative h-14 sm:h-16 flex items-center gap-1 sm:gap-2 shrink-0 px-2 sm:px-4">
+        <header onClickCapture={playPressedIcon} className="relative h-14 sm:h-16 flex items-center gap-1 sm:gap-2 shrink-0 px-2 sm:px-4">
             {/* Khối trái rộng bằng thanh bên trên máy tính để ô tìm kiếm thẳng hàng với tấm nội dung
                 — như Google Drive. */}
             <div className={`flex items-center gap-1 shrink-0 ${!compact && !isSidebarCollapsed ? 'lg:w-[232px]' : ''}`}>
@@ -115,8 +111,8 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                 title={isSidebarCollapsed ? t('header.sidebar.expand') : t('header.sidebar.collapse')}
                 className="toolbar-button -ml-1 sm:-ml-2"
             >
-                <SidebarSimple className="hidden lg:block w-[22px] h-[22px]" />
-                <Menu className="lg:hidden w-[22px] h-[22px]" />
+                <SidebarSimple data-fx="panel" className="hidden lg:block w-[22px] h-[22px]" />
+                <Menu data-fx="lines" className="lg:hidden w-[22px] h-[22px]" />
             </button>
 
             <AnimatedBrand logoSrc={cloudLogo} onClick={() => navigate('/app/home')} title={t('header.logo.title')} />
@@ -171,7 +167,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                         aria-expanded={isFilterOpen}
                         className={`toolbar-button ml-1 ${isFilterOpen ? 'control-selected !text-[var(--ink)]' : ''}`}
                     >
-                        <SlidersHorizontal className="w-5 h-5" />
+                        <SlidersHorizontal data-fx="sliders" className="w-5 h-5" />
                         {(filterType !== 'all' || filterDate !== 'all' || filterOwner !== 'all') && (
                             <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                         )}
@@ -202,7 +198,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                     // Khách trên điện thoại: nút này chỉ dẫn tới trang đăng nhập, nhường chỗ cho ô tìm kiếm.
                     className={`toolbar-button hidden ${isGuest ? 'sm:inline-flex' : 'min-[360px]:inline-flex'} disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
-                    <History className="w-5 h-5" />
+                    <History data-fx="rewind" className="w-5 h-5" />
                 </button>
 
                 <button
@@ -217,7 +213,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                     aria-label={isAuthenticated ? t('header.ai') : t('header.ai.needLogin')}
                     className="toolbar-button hidden min-[360px]:inline-flex disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                    {/* Bọc span: `onIconPress` chỉ nảy svg là con TRỰC TIẾP của nút, icon này có hoạt ảnh riêng. */}
+                    {/* Bọc span: `playPressedIcon` chỉ nhận svg là con TRỰC TIẾP của nút, icon này có hoạt ảnh riêng. */}
                     <span className="inline-flex"><AiSpark className="w-[22px] h-[22px] text-[var(--hue-purple)]" /></span>
                 </button>
 
@@ -236,7 +232,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                         aria-label={t('header.settings')}
                         className="toolbar-button hidden min-[360px]:inline-flex"
                     >
-                        <Settings className="w-5 h-5" />
+                        <Settings data-fx="gear" className="w-5 h-5" />
                     </button>
                 )}
 
@@ -264,7 +260,7 @@ export default function Header({ toggleSidebar, isSidebarCollapsed, compact }) {
                         aria-expanded={isMoreOpen}
                         className="toolbar-button"
                     >
-                        <MoreVertical className="w-5 h-5" />
+                        <MoreVertical data-fx="dots" className="w-5 h-5" />
                     </button>
                     {isMoreOpen && (
                         <>

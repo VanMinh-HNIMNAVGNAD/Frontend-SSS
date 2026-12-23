@@ -5,13 +5,9 @@ import { useFiles, useFileSelection } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { downloadItemsAsZip, triggerDownload } from '../../utils/downloadItems';
 import { confirmDialog } from '../../utils/dialog';
-import { bounceIcon, tickNumber } from '../../utils/motion';
+import { tickNumber } from '../../utils/motion';
+import { playPressedIcon } from '../../utils/iconMotion';
 import SelectionActions from './SelectionActions';
-
-/** Bấm một nút: icon bên trong nảy lò xo như các nút trên Header. */
-function onIconPress(e) {
-    bounceIcon(e.target?.closest?.('button')?.querySelector(':scope > svg') ?? null);
-}
 
 /**
  * Thanh thao tác cho các mục đang chọn, nằm trên hàng bộ lọc (FileFilterBar).
@@ -280,11 +276,11 @@ function Toolbar() {
         <div
             role="toolbar"
             aria-label={t('header.selected', { count: selectedCount })}
-            onClickCapture={onIconPress}
+            onClickCapture={playPressedIcon}
             className="selection-bar animate-fade-in relative z-30 flex shrink-0 items-center h-9 px-0.5 rounded-full bg-[var(--row-selected)] text-[var(--selected-ink)]"
         >
             <button type="button" onClick={deselectAll} aria-label={t('common.close')} title={`${t('common.close')} (Esc)`}>
-                <X />
+                <X data-fx="close" />
             </button>
             <span ref={countRef} aria-live="polite" className="inline-block px-1 text-[13px] font-medium whitespace-nowrap tabular-nums">
                 <span className="2xl:hidden" aria-hidden="true">{selectedCount}</span>
@@ -296,7 +292,7 @@ function Toolbar() {
                 aria-label={selectAllLabel}
                 title={selectAllLabel}
             >
-                <Checks weight="bold" />
+                <Checks data-fx="checks" weight="bold" />
             </button>
 
             <div className="w-px h-4 mx-1 shrink-0 bg-current opacity-20 max-sm:ml-auto max-sm:opacity-0" />

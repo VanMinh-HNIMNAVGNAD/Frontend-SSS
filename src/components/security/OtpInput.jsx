@@ -14,7 +14,8 @@ const LENGTH = 6;
  * đúng/sai (`status`) do cha quyết định.
  *
  * Ba việc dễ làm sai mà component này lo sẵn:
- *  1. Dán 6 số cùng lúc — người dùng gần như luôn copy mã từ email chứ không gõ tay.
+ *  1. Dán 6 số cùng lúc — người dùng gần như luôn copy mã từ email chứ không gõ tay. Mã do bàn phím
+ *     điện thoại / trình duyệt TỰ ĐIỀN cũng vậy, nhưng nó đến qua `change` chứ không qua `paste`.
  *  2. Backspace ở ô trống phải lùi về ô trước, nếu không muốn xoá phải bấm mũi tên.
  *  3. Con trỏ luôn nhảy tới ô trống đầu tiên, không cho gõ lộn xộn giữa chừng.
  *
@@ -54,16 +55,30 @@ export default function OtpInput({
     return clean;
   };
 
+  /** Rải cả mã ra 6 ô (dán hoặc tự điền). */
+  const fillFrom = (code) => {
+    const next = setValue(code);
+    inputsRef.current[Math.min(next.length, LENGTH - 1)]?.focus();
+  };
+
   const handleChange = (index, raw) => {
     const typed = raw.replace(/\D/g, '');
     if (!typed) return;
+
+    // Từ 3 chữ số trở lên thì không phải gõ tay (ô có sẵn một số + số vừa gõ = 2): cả mã được tự điền.
+    if (typed.length > 2) {
+      fillFrom(typed);
+      return;
+    }
+    // Ô đã có số mà con trỏ đứng cạnh nó: lấy số VỪA gõ, bỏ số cũ.
+    const digit = typed.length === 2 && typed[0] === value[index] ? typed[1] : typed[0];
 
     // Gõ vào ô thứ i thì ghi đè đúng ký tự thứ i rồi đẩy con trỏ sang phải. Dùng
     // `value.slice` chứ không dựa vào `digits` (đã đệm khoảng trắng) để không sinh ra
     // khoảng trắng lọt vào giữa mã.
     const before = value.slice(0, index);
     const after = value.slice(index + 1);
-    const next = setValue(`${before}${typed[0]}${after}`);
+    const next = setValue(`${before}${digit}${after}`);
 
     const target = Math.min(index + 1, LENGTH - 1);
     if (next.length < LENGTH) inputsRef.current[target]?.focus();
@@ -93,9 +108,7 @@ export default function OtpInput({
   };
 
   /**
-   * Dán cả mã cùng lúc. Bắt ở tầng ô nhập chứ không để trình duyệt tự xử lý: mặc định nó
-   * nhét toàn bộ chuỗi vào MỘT ô (maxLength=1 nên chỉ còn ký tự đầu), tức là dán mã từ
-   * email sẽ mất 5 chữ số.
+   * Dán cả mã cùng lúc, thay cho mặc định của trình duyệt là nhét toàn bộ chuỗi vào MỘT ô.
    *
    * `replace(/\D/g)` để mã kèm khoảng trắng hoặc gạch ngang ("123 456") vẫn dán được.
    */
@@ -103,27 +116,25 @@ export default function OtpInput({
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, LENGTH);
     if (!pasted) return;
-    const next = setValue(pasted);
-    inputsRef.current[Math.min(next.length, LENGTH - 1)]?.focus();
+    fillFrom(pasted);
   };
 
   // Màu viền theo trạng thái. Trạng thái được truyền đạt bằng CẢ màu lẫn icon (ở OtpForm)
   // chứ không chỉ màu — người mù màu vẫn phân biệt được đúng/sai.
   const boxClass = (index) => {
     const base =
-      'w-full aspect-square max-w-[52px] rounded-xl text-center text-2xl font-bold bg-white dark:bg-white/[0.04] shadow-xs dark:shadow-none border outline-none transition-all duration-200';
+      'w-full min-w-0 aspect-square max-w-[52px] rounded-xl text-center text-2xl font-medium form-field outline-none transition duration-200';
     // Màu chữ nằm ở TỪNG nhánh chứ không ở `base`: hai class màu chữ trên cùng một
     // phần tử thì class nào thắng là do thứ tự trong CSS sinh ra, không phải thứ tự viết.
     if (status === 'success') {
-      return `${base} border-emerald-500 ring-2 ring-emerald-500/40 text-emerald-600 dark:text-emerald-300`;
+      return `${base} !border-emerald-500 ring-2 ring-emerald-500/40 text-emerald-600 dark:text-emerald-300`;
     }
     if (status === 'error') {
-      return `${base} border-red-500 ring-2 ring-red-500/30 text-red-600 dark:text-red-300`;
+      return `${base} !border-red-500 ring-2 ring-red-500/30 text-red-600 dark:text-red-300`;
     }
-    const filled = Boolean(value[index]);
-    return `${base} text-slate-900 dark:text-white ${
-      filled ? 'border-blue-500/60' : 'border-slate-300 dark:border-white/15'
-    } focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30`;
+    // Ô vừa có số thì nảy nhẹ một nhịp.
+    const filled = value[index] ? '!border-[var(--accent)] animate-[otpDigit_0.28s_ease-out]' : '';
+    return `${base} text-[var(--ink)] ${filled} focus:border-[var(--accent)] focus:ring-2 focus:ring-blue-500/25`;
   };
 
   return (
@@ -143,9 +154,8 @@ export default function OtpInput({
           type="text"
           inputMode="numeric"
           // Trình duyệt/iOS tự điền mã từ SMS hoặc email vào ô ĐẦU TIÊN nhờ thuộc tính này;
-          // handlePaste lo phần rải ra 6 ô.
+          // handleChange rải ra 6 ô. KHÔNG đặt `maxLength`: nó cắt mã tự điền còn một chữ số.
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
-          maxLength={1}
           disabled={disabled}
           value={digit.trim()}
           onChange={(e) => handleChange(index, e.target.value)}

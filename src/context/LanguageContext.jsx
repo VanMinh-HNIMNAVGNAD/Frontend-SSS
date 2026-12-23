@@ -7,6 +7,7 @@ import {
   readSavedLanguage,
   translate,
 } from '../utils/translate';
+import { writeAccountSetting } from '../utils/accountSettings';
 
 // ── Từ điển, danh sách ngôn ngữ và hàm tra khoá nằm ở `utils/translate.js` ──
 // Tách ra vì `services/api.js` cũng cần dịch mà không gọi hook được: nó chạy
@@ -21,12 +22,11 @@ export function LanguageProvider({ children }) {
     // Chốt cửa ở đây: giá trị không hỗ trợ sẽ bị bỏ qua thay vì làm rỗng toàn bộ UI
     if (!SUPPORTED_LANGUAGES.includes(next)) return;
     setLanguage(next);
-    try {
-      localStorage.setItem(LS_LANGUAGE, next);
-    } catch {
-      // Không ghi được thì vẫn đổi trong phiên hiện tại, chỉ là F5 sẽ mất
-    }
+    writeAccountSetting(LS_LANGUAGE, next);
   }, []);
+
+  /** Vừa đăng nhập / rời phiên mà trang không tải lại: lấy ngôn ngữ của đúng tài khoản. */
+  const syncLanguage = useCallback(() => setLanguage(readSavedLanguage()), []);
 
   // Đồng bộ <html lang> — trình đọc màn hình và tính năng dịch của trình duyệt
   // dựa vào thuộc tính này để hiểu trang đang ở ngôn ngữ nào
@@ -54,8 +54,8 @@ export function LanguageProvider({ children }) {
   const t = useCallback((key, params) => translate(language, key, params), [language]);
 
   const value = useMemo(
-    () => ({ language, changeLanguage, t }),
-    [language, changeLanguage, t]
+    () => ({ language, changeLanguage, syncLanguage, t }),
+    [language, changeLanguage, syncLanguage, t]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { readAccountSetting } from '../utils/accountSettings.js';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -100,12 +101,7 @@ export const PRIMARY_MOD_LABEL = IS_MAC ? MOD_LABELS.meta : MOD_LABELS.ctrl;
 
 /** Người dùng có bật phím tắt trong Cài đặt không? Chưa từng lưu = bật. */
 export function areShortcutsEnabled() {
-  try {
-    return localStorage.getItem(SHORTCUTS_ENABLED_KEY) !== 'false';
-  } catch {
-    // localStorage có thể bị chặn (chế độ ẩn danh / iframe) → mặc định bật
-    return true;
-  }
+  return readAccountSetting(SHORTCUTS_ENABLED_KEY) !== 'false';
 }
 
 /** Con trỏ đang nằm trong ô nhập liệu? Nếu có thì nhường phím cho người dùng gõ. */

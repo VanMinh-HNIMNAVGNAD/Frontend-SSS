@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { accountSettingKey, readAccountSetting, writeAccountSetting } from '../utils/accountSettings.js';
+
 /**
  * ─────────────────────────────────────────────────────────────────────────────
  * useTheme — NGUỒN SỰ THẬT DUY NHẤT cho giao diện Sáng / Tối / Hệ thống
@@ -13,7 +15,7 @@ import { useSyncExternalStore } from 'react';
  * File này gom cả hai luồng về một store nhỏ ở cấp module:
  *
  *   • MỘT state duy nhất  → `mode` ('light' | 'dark' | 'system')
- *   • MỘT khoá duy nhất   → THEME_KEY = 'driveR_settings_theme'
+ *   • MỘT cài đặt duy nhất → THEME_KEY = 'driveR_settings_theme', riêng cho từng tài khoản
  *   • MỘT chỗ áp dụng     → applyTheme() ghi class `dark` lên <html>
  *
  * Mọi component subscribe qua useSyncExternalStore, nên đổi theme ở bất kỳ đâu
@@ -27,42 +29,15 @@ import { useSyncExternalStore } from 'react';
  * trong src/index.css (Tailwind v4 mặc định chỉ theo prefers-color-scheme).
  */
 
-// ── 1. Khoá localStorage ────────────────────────────────────────────────────
+// ── 1. Tên cài đặt ──────────────────────────────────────────────────────────
 
-/** Khoá chuẩn: lưu LỰA CHỌN của người dùng, kể cả 'system' */
+/** Lưu LỰA CHỌN của người dùng, kể cả 'system' — khoá thật mang id tài khoản. */
 export const THEME_KEY = 'driveR_settings_theme';
-
-/**
- * Khoá cũ của RightSideBar.jsx: chỉ lưu KẾT QUẢ đã quy đổi ('light' | 'dark').
- * Vẫn ghi tiếp để (a) migrate được lựa chọn cũ của người dùng đang có sẵn trên
- * máy, (b) script/đoạn CSS nào còn đọc khoá này không bị hỏng. Không đọc nó
- * làm nguồn chính nữa.
- */
-const LEGACY_THEME_KEY = 'theme';
 
 /** Các giá trị hợp lệ — trùng đúng với 3 nút trong SettingsModal.jsx */
 export const THEME_MODES = ['light', 'dark', 'system'];
 
-// ── 2. Truy cập localStorage an toàn ────────────────────────────────────────
-// Chế độ ẩn danh / iframe bị chặn storage vẫn phải chạy được, chỉ là không nhớ.
-
-function safeGet(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeSet(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* bỏ qua: không lưu được thì phiên này vẫn dùng bình thường */
-  }
-}
-
-// ── 3. Đọc / quy đổi / áp dụng ──────────────────────────────────────────────
+// ── 2. Đọc / quy đổi / áp dụng ──────────────────────────────────────────────
 
 /**
  * Media query của hệ điều hành — tạo MỘT lần ở cấp module.
@@ -74,16 +49,10 @@ const systemDarkQuery =
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
 
-/** Đọc lựa chọn đã lưu; chưa có thì kế thừa khoá cũ, cuối cùng mới về 'system' */
+/** Lựa chọn của tài khoản đang đăng nhập; chưa có thì 'system' */
 export function readThemeMode() {
-  const saved = safeGet(THEME_KEY);
-  if (THEME_MODES.includes(saved)) return saved;
-
-  // Người dùng từng bấm nút toggle ở RightSideBar trước khi có file này
-  const legacy = safeGet(LEGACY_THEME_KEY);
-  if (legacy === 'dark' || legacy === 'light') return legacy;
-
-  return 'system';
+  const saved = readAccountSetting(THEME_KEY);
+  return THEME_MODES.includes(saved) ? saved : 'system';
 }
 
 /** Quy đổi lựa chọn của người dùng ra giao diện THỰC TẾ đang hiển thị */
@@ -118,17 +87,13 @@ export function applyTheme(mode) {
   root.classList.toggle('dark', resolved === 'dark');
   root.style.colorScheme = resolved;
 
-  // Đồng bộ khoá cũ để không còn 2 nguồn dữ liệu lệch nhau
-  safeSet(LEGACY_THEME_KEY, resolved);
-
   return resolved;
 }
 
-// ── 4. Store cấp module + đăng ký lắng nghe ─────────────────────────────────
+// ── 3. Store cấp module + đăng ký lắng nghe ─────────────────────────────────
 
 let currentMode = readThemeMode();
 let currentResolved = applyTheme(currentMode); // áp dụng ngay khi import, tránh nháy sáng
-safeSet(THEME_KEY, currentMode); // chốt lại lựa chọn đã migrate từ khoá cũ
 
 const listeners = new Set();
 
@@ -157,6 +122,17 @@ export function getResolvedTheme() {
  */
 export function setThemeMode(mode) {
   const next = THEME_MODES.includes(mode) ? mode : 'system';
+  // Lưu kể cả khi trùng giá trị đang dùng: tài khoản chưa từng chọn thì đây là lần chọn đầu.
+  writeAccountSetting(THEME_KEY, next);
+  showThemeMode(next);
+}
+
+/** Vừa đăng nhập / rời phiên mà trang không tải lại: áp lựa chọn của đúng tài khoản. */
+export function syncThemeMode() {
+  showThemeMode(readThemeMode());
+}
+
+function showThemeMode(next) {
   const nextResolved = applyTheme(next);
 
   // Không đổi gì thì đừng emit — tránh re-render vô ích
@@ -164,7 +140,6 @@ export function setThemeMode(mode) {
 
   currentMode = next;
   currentResolved = nextResolved;
-  safeSet(THEME_KEY, next);
   emit();
 }
 
@@ -187,15 +162,14 @@ if (systemDarkQuery) {
 }
 
 // Đổi theme ở tab khác của cùng trình duyệt → tab này đi theo.
-// (Sự kiện `storage` chỉ bắn cho tab KHÁC, nên không sợ vòng lặp với setThemeMode.)
+// (Sự kiện `storage` chỉ bắn cho tab KHÁC, và ở đây chỉ hiển thị chứ không ghi lại.)
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key !== THEME_KEY) return;
-    setThemeMode(THEME_MODES.includes(e.newValue) ? e.newValue : 'system');
+    if (e.key === accountSettingKey(THEME_KEY)) syncThemeMode();
   });
 }
 
-// ── 5. Hook cho component ───────────────────────────────────────────────────
+// ── 4. Hook cho component ───────────────────────────────────────────────────
 
 /**
  * @returns {{

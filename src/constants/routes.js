@@ -4,7 +4,9 @@
 // Khoá localStorage do SettingsModal.jsx GHI và AppRouter.jsx ĐỌC. Khai báo ở
 // một chỗ duy nhất để 2 nơi không bao giờ lệch tên khoá — cùng cách làm với
 // SHORTCUTS_ENABLED_KEY trong hooks/useGlobalShortcuts.js.
-// Cài đặt này thuần client (localStorage), KHÔNG lưu DB.
+// Cài đặt này thuần client (localStorage), KHÔNG lưu DB, riêng cho từng tài khoản.
+
+import { readAccountSetting } from '../utils/accountSettings.js';
 
 export const STARTUP_PAGE_KEY = 'driveR_settings_startup_page';
 
@@ -25,10 +27,6 @@ export const DEFAULT_STARTUP_PAGE = 'my-drive';
  * @returns {'my-drive'|'home'|'recent'}
  */
 export function readStartupPage() {
-  try {
-    const saved = localStorage.getItem(STARTUP_PAGE_KEY);
-    return STARTUP_PAGES.includes(saved) ? saved : DEFAULT_STARTUP_PAGE;
-  } catch {
-    return DEFAULT_STARTUP_PAGE;
-  }
+  const saved = readAccountSetting(STARTUP_PAGE_KEY);
+  return STARTUP_PAGES.includes(saved) ? saved : DEFAULT_STARTUP_PAGE;
 }

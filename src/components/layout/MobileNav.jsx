@@ -1,19 +1,26 @@
+import { useRef } from 'react';
 import { House, HardDrives, UsersThree, Star, List } from '@phosphor-icons/react';
 import { useFiles } from '../../context/FileContext';
 import { useLanguage } from '../../context/LanguageContext';
 import NewButton from './NewButton';
+import { playIcon } from '../../utils/iconMotion';
 
-function TabButton({ icon: Icon, label, isActive, onClick }) {
+function TabButton({ icon: Icon, fx, label, isActive, onClick }) {
+    const iconRef = useRef(null);
     return (
         <button
             type="button"
-            onClick={onClick}
+            onClick={() => {
+                playIcon(iconRef.current?.querySelector('svg'), fx);
+                onClick();
+            }}
             aria-current={isActive ? 'page' : undefined}
             className="flex-1 min-w-0 flex flex-col items-center gap-0.5 pt-1 pb-0.5 cursor-pointer select-none"
         >
             {/* Mục hiện tại dùng cả biểu tượng đặc và nhãn đậm. */}
             <span
-                className={`flex items-center justify-center h-8 w-14 rounded-full transition-colors duration-150 ${
+                ref={iconRef}
+                className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors duration-150 ${
                     isActive ? 'bg-[var(--row-selected)] text-[var(--selected-ink)] shadow-[var(--elev-1)]' : ''
                 }`}
             >
@@ -42,21 +49,24 @@ export default function MobileNav({ toggleSidebar }) {
             aria-label={t('mobileNav.aria')}
             className="lg:hidden shrink-0 flex items-stretch px-1 pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
         >
-            <TabButton icon={House} label={t('nav.home')} isActive={activeTab === 'home'} onClick={() => setActiveTab('home')} />
+            <TabButton icon={House} fx="home" label={t('nav.home')} isActive={activeTab === 'home'} onClick={() => setActiveTab('home')} />
             <TabButton
                 icon={HardDrives}
+                fx="drives"
                 label={t('mobileNav.myDrive')}
                 isActive={activeTab === 'my-drive'}
                 onClick={() => setActiveTab('my-drive')}
             />
             <TabButton
                 icon={UsersThree}
+                fx="people"
                 label={t('mobileNav.shared')}
                 isActive={activeTab === 'shared-with-me'}
                 onClick={() => setActiveTab('shared-with-me')}
             />
             <TabButton
                 icon={Star}
+                fx="star"
                 label={t('mobileNav.starred')}
                 isActive={activeTab === 'starred'}
                 onClick={() => setActiveTab('starred')}
@@ -66,7 +76,7 @@ export default function MobileNav({ toggleSidebar }) {
                     <NewButton variant="mobile" />
                 </div>
             ) : (
-                <TabButton icon={List} label={t('mobileNav.menu')} isActive={false} onClick={toggleSidebar} />
+                <TabButton icon={List} fx="lines" label={t('mobileNav.menu')} isActive={false} onClick={toggleSidebar} />
             )}
         </nav>
     );

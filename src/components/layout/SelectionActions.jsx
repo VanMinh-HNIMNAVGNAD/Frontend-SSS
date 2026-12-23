@@ -66,24 +66,24 @@ export default function SelectionActions({ items, onDelete, onDownload, onRestor
     };
 
     const catalog = {
-        move: { icon: MoveIcon, label: t('menu.moveTo'), run: () => setMoveTargets(items) },
-        copy: { icon: Copy, label: t('common.copy'), title: t('header.action.copy'), run: () => copyItems(ids()) },
-        cut: { icon: Scissors, label: t('common.cut'), title: t('header.action.cut'), run: () => cutItems(ids()) },
-        download: { icon: Download, label: t('common.download'), run: onDownload },
-        star: { icon: Star, weight: allStarred ? 'fill' : 'regular', label: t(allStarred ? 'menu.star.remove' : 'menu.star.add'), run: handleStar },
-        rename: { icon: Pencil, label: t('menu.rename'), run: () => setRenameTarget(items[0]) },
-        share: { icon: UserPlus, label: t('menu.share'), run: () => setShareTarget(items[0]) },
-        info: { icon: Info, label: t('menu.details'), run: () => openInfoDrawer(items[0]) },
-        delete: { icon: Trash2, label: t('common.delete'), run: onDelete, tone: 'hover:text-[var(--tone-danger)]' },
-        restore: { icon: RotateCcw, label: t('common.restore'), run: onRestore },
-        deleteForever: { icon: AlertCircle, label: t('common.deleteForever'), run: onDeleteForever, tone: 'text-[var(--tone-danger)]' },
+        move: { icon: MoveIcon, fx: 'dash', label: t('menu.moveTo'), run: () => setMoveTargets(items) },
+        copy: { icon: Copy, fx: 'copy', label: t('common.copy'), title: t('header.action.copy'), run: () => copyItems(ids()) },
+        cut: { icon: Scissors, fx: 'snip', label: t('common.cut'), title: t('header.action.cut'), run: () => cutItems(ids()) },
+        download: { icon: Download, fx: 'download', label: t('common.download'), run: onDownload },
+        star: { icon: Star, fx: 'star', weight: allStarred ? 'fill' : 'regular', label: t(allStarred ? 'menu.star.remove' : 'menu.star.add'), run: handleStar },
+        rename: { icon: Pencil, fx: 'write', label: t('menu.rename'), run: () => setRenameTarget(items[0]) },
+        share: { icon: UserPlus, fx: 'invite', label: t('menu.share'), run: () => setShareTarget(items[0]) },
+        info: { icon: Info, fx: 'flip', label: t('menu.details'), run: () => openInfoDrawer(items[0]) },
+        delete: { icon: Trash2, fx: 'trash', label: t('common.delete'), run: onDelete, tone: 'hover:text-[var(--tone-danger)]' },
+        restore: { icon: RotateCcw, fx: 'undo', label: t('common.restore'), run: onRestore },
+        deleteForever: { icon: AlertCircle, fx: 'alarm', label: t('common.deleteForever'), run: onDeleteForever, tone: 'text-[var(--tone-danger)]' },
     };
 
     const actions = getSelectionActions(items, { activeTab, currentUserId, driveRoleOf });
     const overflow = actions.filter((id) => OVERFLOW.has(id));
 
     const renderButton = (id, className, showLabel = false) => {
-        const { icon: Icon, weight, label, title, run, tone = '' } = catalog[id];
+        const { icon: Icon, fx, weight, label, title, run, tone = '' } = catalog[id];
         return (
             <button
                 key={id}
@@ -96,7 +96,7 @@ export default function SelectionActions({ items, onDelete, onDownload, onRestor
                 title={title ?? label}
                 className={`${tone} ${className}`}
             >
-                <Icon weight={weight} />
+                <Icon data-fx={fx} weight={weight} />
                 {showLabel && <span>{label}</span>}
             </button>
         );
@@ -115,7 +115,7 @@ export default function SelectionActions({ items, onDelete, onDownload, onRestor
                         title={t('header.more')}
                         aria-expanded={isMoreOpen}
                     >
-                        <MoreVertical weight="bold" />
+                        <MoreVertical data-fx="dots" weight="bold" />
                     </button>
                     {isMoreOpen && (
                         <div className="selection-menu flex flex-col absolute right-0 top-full mt-2 w-max min-w-52 p-1.5 whitespace-nowrap popup-surface rounded-2xl animate-fade-in text-[var(--ink)]">

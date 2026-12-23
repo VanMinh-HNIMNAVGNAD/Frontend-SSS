@@ -399,6 +399,19 @@ body {
   transform: scale(0);
 }
 
+/* Hiệu ứng khi bấm icon (utils/iconMotion.js): các phần của icon chạy trong lớp phủ đúng bằng icon. */
+.icon-fx { position: absolute; left: 0; top: 0; pointer-events: none; perspective: 80px; }
+.icon-fx-part, .icon-fx-extra { position: absolute; display: block; }
+.icon-fx-part { inset: 0; }
+.icon-fx-part > * { display: block; width: 100% !important; height: 100% !important; margin: 0; }
+.icon-fx-ring { border: 1.5px solid currentColor; border-radius: 50%; opacity: 0; }
+.icon-fx-dot { border-radius: 50%; background-color: var(--g-yellow); }
+.icon-fx-dot:nth-child(3n) { background-color: var(--g-blue); }
+.icon-fx-dot:nth-child(3n + 1) { background-color: var(--g-red); }
+.icon-fx-led { border-radius: 50%; background-color: var(--g-green); opacity: 0; }
+.icon-fx-paper { border-radius: 1px; background-color: var(--g-blue); opacity: 0; }
+.icon-fx-ink { border-radius: 1px; background-color: currentColor; transform-origin: left; }
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -586,6 +599,11 @@ body {
   80% { transform: translateX(4px); }
 }
 
+/* Ô OTP vừa nhận một chữ số. */
+@keyframes otpDigit {
+  40% { transform: scale(1.1); }
+}
+
 @keyframes otpPop {
   0% { transform: scale(0.6); opacity: 0; }
   60% { transform: scale(1.15); opacity: 1; }
@@ -597,6 +615,7 @@ body {
    truyền đạt bằng MÀU và ICON nên không mất thông tin nào. */
 @media (prefers-reduced-motion: reduce) {
   .animate-\[otpShake_0\.4s_ease-in-out\],
+  .animate-\[otpDigit_0\.28s_ease-out\],
   .animate-\[otpPop_0\.35s_ease-out\] {
     animation: none;
   }

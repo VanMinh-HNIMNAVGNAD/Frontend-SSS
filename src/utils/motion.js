@@ -1,6 +1,6 @@
 /**
- * Hoạt ảnh nhỏ dùng anime.js v4 — nảy icon, bật số đếm, lắc chuông, hiện dần danh sách, gợn sóng
- * khi bấm (kiểu Material của Google Drive).
+ * Hoạt ảnh nhỏ dùng anime.js v4 — bật số đếm, lắc chuông, hiện dần danh sách, gợn sóng khi bấm (kiểu
+ * Material của Google Drive). Hiệu ứng khi bấm từng icon nằm ở `iconMotion.js`.
  *
  * Nguyên tắc: chỉ transform/opacity, ngắn (≤ 0,5 s), không lặp, không hoạt ảnh nào chặn thao tác.
  * Những cú áp lên NHIỀU phần tử chạy bằng Web Animations API (luồng compositor — luồng chính đang
@@ -41,25 +41,6 @@ const TICK = springTiming(spring({ bounce: 0.4, duration: 360 }));
  * @param {number} [delay]
  */
 const play = (el, keyframes, timing, delay = 0) => el.animate?.(keyframes, { ...timing, delay, fill: 'backwards' });
-
-/**
- * Icon bị "nhấn": co lại, nghiêng nhẹ rồi bật về bằng lò xo.
- * @param {Element|null} el
- */
-export function bounceIcon(el) {
-    if (!canAnimate(el)) return;
-    animate(el, {
-        scale: [
-            { to: 0.78, duration: 90, ease: 'out(2)' },
-            { to: 1, ease: BOUNCY },
-        ],
-        rotate: [
-            { to: -12, duration: 90, ease: 'out(2)' },
-            { to: 0, ease: BOUNCY },
-        ],
-        onComplete: () => el.style.removeProperty('transform'),
-    });
-}
 
 /**
  * Viên số đếm vừa tăng: bật ra từ nhỏ với một cú nảy.
@@ -121,34 +102,6 @@ export function pageIn(el) {
             el.style.removeProperty('opacity');
         },
     });
-}
-
-/**
- * Gắn sao: ngôi sao bật to rồi xoay đúng 72° — một cánh sao, nên dừng lại vẫn y hệt hình cũ.
- * Bỏ sao: chỉ thu nhẹ rồi về.
- * @param {Element|null} el
- * @param {boolean} starred trạng thái MỚI
- */
-export function popStar(el, starred) {
-    if (!canAnimate(el)) return;
-    if (starred) {
-        animate(el, {
-            scale: [
-                { to: 1.38, duration: 120, ease: 'out(2)' },
-                { to: 1, ease: spring({ bounce: 0.55, duration: 520 }) },
-            ],
-            rotate: { from: 0, to: 72, ease: spring({ bounce: 0.3, duration: 620 }) },
-            onComplete: () => el.style.removeProperty('transform'),
-        });
-    } else {
-        animate(el, {
-            scale: [
-                { to: 0.78, duration: 90, ease: 'out(2)' },
-                { to: 1, ease: spring({ bounce: 0.35, duration: 380 }) },
-            ],
-            onComplete: () => el.style.removeProperty('transform'),
-        });
-    }
 }
 
 /**
@@ -447,16 +400,12 @@ export function slideKnob(el, dx) {
 }
 
 /**
- * Icon giao diện vừa chọn: mặt trời quay, mặt trăng đung đưa, còn lại nảy nhẹ.
+ * Icon giao diện vừa chọn: mặt trời quay, mặt trăng đung đưa.
  * @param {Element|null} el
- * @param {string} mode 'light' | 'dark' | 'system'
+ * @param {'light'|'dark'} mode
  */
 export function themeIcon(el, mode) {
     if (!canAnimate(el)) return;
-    if (mode === 'system') {
-        bounceIcon(el);
-        return;
-    }
     animate(el, {
         rotate: mode === 'light' ? [0, 180] : [0, -28, 16, -6, 0],
         duration: mode === 'light' ? 700 : 800,

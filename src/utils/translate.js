@@ -16,8 +16,9 @@
  */
 import en from '../locales/en';
 import vi from '../locales/vi';
+import { readAccountSetting } from './accountSettings.js';
 
-/** Khoá localStorage — SettingsModal.jsx đã ghi khoá này từ trước khi có Context. */
+/** Tên cài đặt — lưu riêng cho từng tài khoản, xem utils/accountSettings.js. */
 export const LS_LANGUAGE = 'driveR_settings_language';
 
 export const SUPPORTED_LANGUAGES = ['vi', 'en'];
@@ -29,15 +30,10 @@ export const DEFAULT_LANGUAGE = 'vi';
  */
 const DICTIONARIES = { vi, en };
 
-/** Đọc ngôn ngữ đã lưu; giá trị lạ hoặc chưa từng lưu thì trả về mặc định. */
+/** Ngôn ngữ của tài khoản đang đăng nhập; giá trị lạ hoặc chưa từng lưu thì trả về mặc định. */
 export function readSavedLanguage() {
-  try {
-    const saved = localStorage.getItem(LS_LANGUAGE);
-    return SUPPORTED_LANGUAGES.includes(saved) ? saved : DEFAULT_LANGUAGE;
-  } catch {
-    // Trình duyệt chặn storage (ẩn danh, iframe...) — vẫn chạy được với mặc định
-    return DEFAULT_LANGUAGE;
-  }
+  const saved = readAccountSetting(LS_LANGUAGE);
+  return SUPPORTED_LANGUAGES.includes(saved) ? saved : DEFAULT_LANGUAGE;
 }
 
 /**

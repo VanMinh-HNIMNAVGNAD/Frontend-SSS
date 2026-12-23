@@ -14,6 +14,7 @@ import {
 import { useAuth } from './AuthContext';
 import { useLanguage } from './LanguageContext';
 import { useDebounce } from '../hooks/useDebounce';
+import { areShortcutsEnabled } from '../hooks/useGlobalShortcuts';
 import { useUploadActions } from './UploadContext';
 import { formatBytes } from '../utils/formatFileSize';
 import { buildSortedDirPaths, chunkDirPaths } from '../utils/uploadTree';
@@ -25,7 +26,6 @@ import { dateFilterStart } from '../constants/fileFilters';
 import { readNamespace, writeManyCached, clearPersistentCache, cacheScope } from '../utils/persistentCache';
 import { primeThumbnailsForUpload } from '../utils/thumbnailPrimer';
 import { createPipelinedBatcher } from '../utils/uploadBatcher';
-import { safeLocalStorage } from '../utils/safeStorage';
 import { CHUNK_STATE_PREFIX } from '../utils/chunkRecords';
 
 const FileContext = createContext();
@@ -2717,8 +2717,7 @@ export function FileProvider({ children }) {
       }
 
       // Người dùng có thể tắt phím tắt trong Cài đặt → bỏ qua toàn bộ
-      // (khoá do SettingsModal.jsx ghi: driveR_settings_shortcuts_enabled)
-      if (safeLocalStorage.getItem('driveR_settings_shortcuts_enabled') === 'false') return;
+      if (!areShortcutsEnabled()) return;
 
       const isCtrlOrCmd = e.ctrlKey || e.metaKey;
 

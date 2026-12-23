@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import FramedAvatar from '../ui/FramedAvatar';
-import { bounceIcon, drawRing } from '../../utils/motion';
+import { drawRing } from '../../utils/motion';
+import { playIcon } from '../../utils/iconMotion';
 
 /** Bốn cung tròn bán kính 22 trong khung 48, hở nhau một chút, bắt đầu từ đỉnh. */
 const ARCS = ['var(--g-blue)', 'var(--g-red)', 'var(--g-yellow)', 'var(--g-green)'].map((color, i) => {
@@ -36,7 +37,7 @@ export default function AvatarButton({ ref, user, isOpen, onClick, onIntent, lab
             ref={ref}
             type="button"
             onClick={() => {
-                bounceIcon(avatarRef.current);
+                playIcon(avatarRef.current?.firstElementChild, 'jelly');
                 onClick();
             }}
             onPointerEnter={(e) => {

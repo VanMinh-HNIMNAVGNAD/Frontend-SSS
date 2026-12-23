@@ -2,7 +2,7 @@ import { memo, useRef } from 'react';
 import { Star } from '@phosphor-icons/react';
 
 import { useLanguage } from '../../context/LanguageContext';
-import { popStar } from '../../utils/motion';
+import { playIcon } from '../../utils/iconMotion';
 
 /**
  * Nút gắn sao dùng chung cho MỌI chỗ có dấu sao: thẻ tệp / thư mục, hàng trong
@@ -64,7 +64,7 @@ function StarButton({
             onClick={(e) => {
                 e.stopPropagation();
                 e.preventDefault();
-                popStar(iconRef.current, !isStarred);
+                playIcon(iconRef.current, isStarred ? 'jelly' : 'star');
                 onToggle?.();
             }}
             // Chặn dblclick để không lọt xuống onDoubleClick của thẻ/hàng (mở preview)

@@ -701,7 +701,7 @@ function ChildFilePreviewModal({
       }}
     >
       {/* Top Header & Controls */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 sm:px-6 sm:py-4 border-b border-divider bg-[var(--app-header)]">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 sm:px-6 sm:py-4 border-b preview-bar">
         <div className={`flex items-center gap-2 sm:gap-3 min-w-0 flex-1 ${showZoom ? 'phone:basis-full' : ''}`}>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl surface-muted flex items-center justify-center shrink-0">
             <span className={`shrink-0 ${mimeColor(file.mimeType, file.type, file.name)}`}>
@@ -803,8 +803,8 @@ function ChildFilePreviewModal({
       {/* Main Container */}
       <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2 sm:p-6 relative">
         {loading && (
-          <div className="flex flex-col items-center gap-3 text-[var(--ink-subtle)]">
-            <svg className="w-10 h-10 animate-spin text-[var(--ink-subtle)]" fill="none" viewBox="0 0 24 24">
+          <div className="flex flex-col items-center gap-3">
+            <svg className="w-10 h-10 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4Z" />
             </svg>
@@ -948,7 +948,7 @@ function ChildFilePreviewModal({
       </div>
 
       {showZoom && (
-        <div className="hidden sm:pointer-fine:block px-6 py-3 bg-[var(--app-header)] border-t border-divider text-right text-xs text-[var(--ink-subtle)]">
+        <div className="hidden sm:pointer-fine:block px-6 py-3 preview-bar border-t text-right text-xs text-[var(--ink-subtle)]">
           {t('preview.shortcuts')}
         </div>
       )}

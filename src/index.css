@@ -55,7 +55,7 @@
   --search-hover: #dfe5ee;
   --avatar: #0b57d0;
   --overlay: rgb(0 0 0 / 40%);
-  --preview-opacity: 82%;
+  --preview-opacity: 62%;
   --popup-shadow: 0 2px 6px rgb(60 64 67 / 14%), 0 12px 32px -4px rgb(60 64 67 / 22%);
   --card-shadow: 0 1px 2px rgb(60 64 67 / 30%), 0 1px 3px 1px rgb(60 64 67 / 15%);
   /* Ba tầng nổi: thẻ nằm yên, thẻ khi rê chuột, tấm nội dung lớn. */
@@ -111,6 +111,7 @@
   --app-sidebar: #131314;
   --app-header: #131314;
   --app-surface: #1e1f20;
+  --preview-opacity: 66%;
   --panel: #282a2c;
   --popup: #2a2b2d;
   --popup-border: #3c4043;
@@ -218,17 +219,23 @@ body {
   color: var(--ink);
   background-color: var(--app-surface);
 
-  /* Làm mờ và khử màu của hình thu nhỏ phía sau để chúng không hắt màu
-     qua ảnh trong suốt. Giữ nền đặc nếu trình duyệt không hỗ trợ. */
+  /* Kính mờ: màu của trang phía sau hắt nhẹ qua. `contrast` kéo vùng quá sáng/quá tối về giữa để chữ đặt
+     thẳng lên nền vẫn đọc được. Giữ nền đặc nếu trình duyệt không hỗ trợ. */
   @supports (backdrop-filter: blur(1px)) {
     background-color: color-mix(in srgb, var(--app-surface) var(--preview-opacity), transparent);
-    backdrop-filter: blur(32px) grayscale(1) contrast(0.7);
+    backdrop-filter: blur(36px) saturate(1.2) contrast(0.8);
   }
 
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--app-surface);
     backdrop-filter: none;
   }
+}
+
+/* Thanh trên/dưới của cửa sổ xem trước: chồng lên `preview-stage` nên đậm hơn nền một bậc. */
+@utility preview-bar {
+  background-color: color-mix(in srgb, var(--app-surface) 45%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 @utility preview-panel {
@@ -351,6 +358,8 @@ body {
   .animate-toast-out { animation: fade-out 120ms ease-in forwards; }
   #drive-sidebar.is-drawer { animation: drawer-in 260ms cubic-bezier(0.2, 0, 0, 1); }
   .modal-overlay { animation: fade-in 180ms ease-out; }
+  /* Lớp phủ cả màn hình chỉ rõ dần: `menu-in` co giãn nó, để hở mép trang phía sau. */
+  .preview-stage.animate-fade-in { animation: fade-in 180ms ease-out; }
   .skel {
     background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 55%) 50%, transparent 100%);
     background-size: 200% 100%;

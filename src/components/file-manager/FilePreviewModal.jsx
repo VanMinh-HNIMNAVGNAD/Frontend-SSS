@@ -942,7 +942,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
       }`}
     >
       {/* Thanh đầu: [Đóng] [biểu tượng loại tệp] tên tệp ………… [Hỏi AI] [Tải xuống] */}
-      <div className="flex items-center justify-between gap-2 px-1.5 py-1.5 @2xl:px-3 @2xl:py-2 bg-[var(--app-header)] border-b border-divider">
+      <div className="flex items-center justify-between gap-2 px-1.5 py-1.5 @2xl:px-3 @2xl:py-2 preview-bar border-b">
         <div className="flex items-center gap-1 @lg:gap-2 min-w-0 flex-1">
           <button
             onClick={onClose}
@@ -1071,7 +1071,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
         )}
 
         {loading && (
-          <div className="flex flex-col items-center gap-3 text-[var(--ink-subtle)]">
+          <div className="flex flex-col items-center gap-3">
             <Loader2 className="w-10 h-10 animate-spin" />
             <p className="text-sm font-medium">{t('preview.loading')}</p>
           </div>
@@ -1442,7 +1442,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
       {/* Bottom Info Bar — cửa sổ rộng: dòng phím tắt. Hẹp (điện thoại): không có bàn phím nên
           dòng đó vô nghĩa và tốn hai dòng chữ; chỗ này nhường cho bộ nút phóng/xoay (chỉ
           khi tệp có), không có thì ẩn luôn thanh để phần xem được thêm chỗ. */}
-      <div className={`px-3 py-2 @2xl:px-6 @2xl:py-2.5 bg-[var(--app-header)] border-t border-divider items-center justify-center @2xl:justify-end text-xs text-[var(--ink-subtle)] ${
+      <div className={`px-3 py-2 @2xl:px-6 @2xl:py-2.5 preview-bar border-t items-center justify-center @2xl:justify-end text-xs text-[var(--ink-subtle)] ${
         // Màn hình cảm ứng (máy tính bảng) không có bàn phím: dòng phím tắt vô nghĩa, và
         // không có viên phóng/xoay thì ẩn luôn cả thanh.
         zoomControls ? 'flex @2xl:pointer-coarse:hidden' : 'hidden @2xl:flex @2xl:pointer-coarse:hidden'

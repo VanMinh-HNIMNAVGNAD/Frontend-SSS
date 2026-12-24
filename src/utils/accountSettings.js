@@ -16,6 +16,9 @@ import { safeLocalStorage } from './safeStorage.js';
 const GUEST = 'guest';
 const owner = () => subjectOf(safeLocalStorage.getItem('accessToken')) ?? GUEST;
 
+/** Trình duyệt này đang không giữ phiên của tài khoản nào. */
+export const isGuest = () => owner() === GUEST;
+
 /** @param {string} key tên cài đặt, vd. `driveR_settings_language` */
 export const accountSettingKey = (key) => `${key}:${owner()}`;
 

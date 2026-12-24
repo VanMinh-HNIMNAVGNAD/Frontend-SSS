@@ -80,9 +80,10 @@ function useLegalLinks() {
  * KHÔNG mặc định tích sẵn — sự đồng ý phải là một hành động của người dùng, ô
  * đã tích sẵn thì không còn là đồng ý.
  *
- * @param {{ checked: boolean, onChange: (next: boolean) => void, disabled?: boolean }} props
+ * @param {{ checked: boolean, onChange: (next: boolean) => void, disabled?: boolean, form?: string }} props
+ *   `form`: id của biểu mẫu khi ô tích nằm ngoài thẻ <form>
  */
-export function LegalConsentCheckbox({ checked, onChange, disabled = false }) {
+export function LegalConsentCheckbox({ checked, onChange, disabled = false, form }) {
   const { t } = useLanguage();
   const links = useLegalLinks();
 
@@ -90,6 +91,7 @@ export function LegalConsentCheckbox({ checked, onChange, disabled = false }) {
     <label className="flex items-start gap-3 cursor-pointer select-none group">
       <input
         type="checkbox"
+        form={form}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         disabled={disabled}
@@ -121,7 +123,7 @@ export function LegalNotice() {
   const links = useLegalLinks();
 
   return (
-    <p className="text-center text-[12px] leading-relaxed font-medium text-slate-500">
+    <p className="text-center md:text-left text-[12px] leading-relaxed font-medium text-slate-500">
       {withLegalLinks(t('legal.consent.notice'), links)}
     </p>
   );

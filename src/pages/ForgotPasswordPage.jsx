@@ -7,10 +7,11 @@ import AuthBackground from '../components/ui/AuthBackground';
 import TurnstileWidget from '../components/security/TurnstileWidget';
 import OtpForm from '../components/security/OtpForm';
 import {
-  AUTH_CARD, AUTH_TITLE, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_PRIMARY_BUTTON, AUTH_MUTED,
+  AUTH_CARD, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_PRIMARY_BUTTON, AUTH_MUTED,
   AUTH_LINK, AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
 } from '../components/ui/authStyles';
 import AuthError from '../components/ui/AuthError';
+import AuthSplit from '../components/ui/AuthSplit';
 import useTurnstile from '../hooks/useTurnstile';
 import { TURNSTILE_ACTIONS } from '../constants/turnstile';
 
@@ -132,29 +133,21 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  const heading = {
-    email: t('forgot.title.email'),
-    otp: t('forgot.title.otp'),
-    password: t('forgot.title.password'),
-    done: 'Xong!',
-  }[step];
-
   return (
     <AuthBackground>
       <div className={AUTH_CARD}>
-        <h1 className={AUTH_TITLE}>
-          {heading}
-        </h1>
-
-        <AuthError className="mb-5">{step !== 'otp' && error}</AuthError>
-
         {/* ── BƯỚC 1 ── */}
         {step === 'email' && (
-          <form onSubmit={handleRequestOtp} className="space-y-5">
-            <p className={`text-sm font-medium ${AUTH_MUTED} text-center`}>
-              {t('forgot.emailStepHint')}
-            </p>
-
+          <AuthSplit
+            title={t('forgot.title.email')}
+            aside={
+              <p className={`text-sm font-medium ${AUTH_MUTED} text-center md:text-left`}>
+                {t('forgot.emailStepHint')}
+              </p>
+            }
+          >
+          <AuthError className="mb-5">{error}</AuthError>
+          <form onSubmit={handleRequestOtp} className="space-y-4">
             <div>
               <label className={AUTH_LABEL}>{t('auth.email.label')}</label>
               <div className="relative">
@@ -200,11 +193,13 @@ export default function ForgotPasswordPage() {
               </Link>
             </div>
           </form>
+          </AuthSplit>
         )}
 
         {/* ── BƯỚC 2 ── */}
         {step === 'otp' && (
           <OtpForm
+            title={t('forgot.title.otp')}
             email={email}
             onSubmit={handleVerifyOtp}
             onResend={handleResendOtp}
@@ -224,16 +219,26 @@ export default function ForgotPasswordPage() {
 
         {/* ── BƯỚC 3 ── */}
         {step === 'password' && (
-          <form onSubmit={handleResetPassword} className="space-y-5">
-            <div className="flex flex-col items-center text-center gap-2 mb-1">
-              <ShieldCheck className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                {t('forgot.setNewFor')}
-                <br />
-                <span className={AUTH_STRONG}>{email}</span>
-              </p>
-            </div>
-
+          <AuthSplit
+            title={t('forgot.title.password')}
+            aside={
+              <>
+                <div className="flex flex-col md:flex-row items-center text-center md:text-left gap-2 md:gap-4">
+                  <ShieldCheck className="w-10 h-10 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <p className="min-w-0 text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {t('forgot.setNewFor')}
+                    <br />
+                    <span className={AUTH_STRONG}>{email}</span>
+                  </p>
+                </div>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center md:text-left">
+                  {t('forgot.signOutWarning')}
+                </p>
+              </>
+            }
+          >
+          <AuthError className="mb-5">{error}</AuthError>
+          <form onSubmit={handleResetPassword} className="space-y-4">
             <div>
               <label className={AUTH_LABEL}>{t('auth.password.newLabel')}</label>
               <div className="relative">
@@ -267,10 +272,6 @@ export default function ForgotPasswordPage() {
               </div>
             </div>
 
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 text-center">
-              {t('forgot.signOutWarning')}
-            </p>
-
             <button
               type="submit"
               disabled={isLoading}
@@ -280,6 +281,7 @@ export default function ForgotPasswordPage() {
               <ArrowRight className="w-5 h-5" />
             </button>
           </form>
+          </AuthSplit>
         )}
 
         {/* ── XONG ── */}

@@ -16,10 +16,12 @@ import { buildOAuthUrl } from '../utils/oauthState';
 import { ACCOUNT_NOT_SIGNED_IN_CODE } from '../services/api';
 import { AccountAvatar } from '../components/layout/AccountSwitcher';
 import {
-  AUTH_CARD, AUTH_TITLE, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_SOCIAL_BUTTON, AUTH_SOCIAL_LABEL,
-  AUTH_GITHUB_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT, AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
+  AUTH_CARD, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT,
+  AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
 } from '../components/ui/authStyles';
 import AuthError from '../components/ui/AuthError';
+import AuthSplit from '../components/ui/AuthSplit';
+import SocialAuthButtons from '../components/security/SocialAuthButtons';
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -271,17 +273,9 @@ export default function LoginPage() {
     <AuthBackground>
       {/* Auth Card */}
       <div className={AUTH_CARD}>
-        <h1 className={AUTH_TITLE}>
-          {step === 'otp' ? t('login.otpTitle') : isAddMode ? t('login.add.title') : t('login.title')}
-        </h1>
-        {isAddMode && user && step !== 'otp' && (
-          <p className={`-mt-4 mb-6 text-center text-sm ${AUTH_MUTED}`}>
-            {t('login.add.subtitle', { email: user.email })}
-          </p>
-        )}
-
         {step === 'otp' ? (
           <OtpForm
+            title={t('login.otpTitle')}
             email={email}
             onSubmit={handleVerifyOtp}
             onResend={handleResendOtp}
@@ -294,10 +288,20 @@ export default function LoginPage() {
             successMessage={t('login.success')}
           />
         ) : (
+        <AuthSplit
+          title={isAddMode ? t('login.add.title') : t('login.title')}
+          divider={t('login.orEmail')}
+          aside={
         <>
+        {isAddMode && user && (
+          <p className={`-mt-2 text-center md:text-left text-sm ${AUTH_MUTED}`}>
+            {t('login.add.subtitle', { email: user.email })}
+          </p>
+        )}
+
         {/* Tài khoản còn đăng nhập trên trình duyệt này (##89) */}
         {chooserAccounts.length > 0 && (
-          <div className="mb-6">
+          <div>
             <p className={`mb-2 text-[13px] font-medium ${AUTH_MUTED}`}>
               {t('login.chooser.title')}
             </p>
@@ -347,64 +351,29 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Social login buttons */}
-        <div className="flex gap-3 mb-6">
-          {/* Google */}
-          <button
-            type="button"
-            onClick={() => handleSocialLogin('Google')}
-            disabled={!captcha.isVerified}
-            className={AUTH_SOCIAL_BUTTON}
-            title={captchaBlockReason || t('login.oauth.google')}
-          >
-            <svg className="w-6 h-6 grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-200" viewBox="0 0 24 24">
-              <path
-                fill="#EA4335"
-                d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"
-              />
-              <path
-                fill="#4285F4"
-                d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.6 14.8c-.3-.8-.4-1.8-.4-2.8s.1-2 .4-2.8L1.9 6.3C.7 8.7 0 10.3 0 12s.7 3.3 1.9 5.7l3.7-2.9z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16C3.7 19.7 7.5 23 12 23z"
-              />
-            </svg>
-            <span className={AUTH_SOCIAL_LABEL}>Google</span>
-          </button>
+        <SocialAuthButtons
+          onSelect={handleSocialLogin}
+          blockReason={captchaBlockReason}
+          labels={{ Google: t('login.oauth.google'), GitHub: t('login.oauth.github') }}
+        />
 
-          {/* GitHub */}
-          <button
-            type="button"
-            onClick={() => handleSocialLogin('GitHub')}
-            disabled={!captcha.isVerified}
-            className={AUTH_SOCIAL_BUTTON}
-            title={captchaBlockReason || t('login.oauth.github')}
-          >
-            <svg className={AUTH_GITHUB_ICON} viewBox="0 0 24 24">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-            <span className={AUTH_SOCIAL_LABEL}>GitHub</span>
-          </button>
-        </div>
+        {/*
+          Điều khoản + Quyền riêng tư phải TIẾP CẬN ĐƯỢC TỪ LUỒNG ĐĂNG NHẬP —
+          mọi nhà cung cấp OAuth đều đòi vậy khi xét duyệt, và đó cũng là chỗ hợp
+          lý nhất để người dùng tìm chúng: họ đến trang này thường xuyên hơn trang
+          đăng ký nhiều.
 
-        {/* Divider */}
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className={AUTH_DIVIDER_LINE} />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className={AUTH_DIVIDER_TEXT}>
-              {t('login.orEmail')}
-            </span>
-          </div>
-        </div>
-
+          KHÔNG có ô tích ở đây, chỉ một câu ghi chú. Người đăng nhập đã đồng ý
+          từ lần đăng ký; bắt tích lại mỗi lần vào là làm phiền mà không thêm
+          được gì. Nhưng ba nút OAuth trên trang này TẠO ĐƯỢC tài khoản mới cho
+          người chưa có (AuthService.validateOAuthUser), nên câu "tiếp tục nghĩa
+          là bạn đồng ý" ở đây không phải câu trang trí — nó là hình thức đồng ý
+          cho đúng nhóm người đó. Xem components/security/LegalConsent.jsx.
+        */}
+        <LegalNotice />
+        </>
+          }
+        >
         <AuthError className="mb-5">{displayError}</AuthError>
 
         {logoutPending && (
@@ -424,7 +393,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={AUTH_LABEL}>{t('auth.email.label')}</label>
             <div className="relative">
@@ -480,9 +449,9 @@ export default function LoginPage() {
             <ArrowRight className="w-5 h-5" />
           </button>
 
-          <div className={`text-center text-sm font-medium ${AUTH_MUTED} pt-2 space-y-2`}>
+          <div className={`flex flex-wrap items-center justify-center md:justify-between gap-x-4 gap-y-2 text-sm font-medium ${AUTH_MUTED}`}>
             {isAddMode && user && (
-              <div>
+              <div className="w-full text-center md:text-left">
                 <Link
                   to="/app"
                   className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
@@ -503,26 +472,9 @@ export default function LoginPage() {
                 {t('login.registerNow')}
               </Link>
             </div>
-
-            {/*
-              Điều khoản + Quyền riêng tư phải TIẾP CẬN ĐƯỢC TỪ LUỒNG ĐĂNG NHẬP —
-              mọi nhà cung cấp OAuth đều đòi vậy khi xét duyệt, và đó cũng là chỗ hợp
-              lý nhất để người dùng tìm chúng: họ đến trang này thường xuyên hơn trang
-              đăng ký nhiều.
-
-              KHÔNG có ô tích ở đây, chỉ một câu ghi chú. Người đăng nhập đã đồng ý
-              từ lần đăng ký; bắt tích lại mỗi lần vào là làm phiền mà không thêm
-              được gì. Nhưng ba nút OAuth trên trang này TẠO ĐƯỢC tài khoản mới cho
-              người chưa có (AuthService.validateOAuthUser), nên câu "tiếp tục nghĩa
-              là bạn đồng ý" ở đây không phải câu trang trí — nó là hình thức đồng ý
-              cho đúng nhóm người đó. Xem components/security/LegalConsent.jsx.
-            */}
-            <div className="pt-2">
-              <LegalNotice />
-            </div>
           </div>
         </form>
-        </>
+        </AuthSplit>
         )}
       </div>
     </AuthBackground>

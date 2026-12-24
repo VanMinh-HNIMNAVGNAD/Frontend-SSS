@@ -2,7 +2,7 @@
 export const AUTH_CARD = 'w-full animate-dialog popup-surface rounded-[28px] p-6 sm:p-8 relative z-10';
 
 export const AUTH_TITLE =
-  'text-2xl font-normal text-center text-[var(--ink)] mb-6';
+  'text-2xl md:text-[28px] md:leading-tight font-normal text-center md:text-left text-[var(--ink)]';
 
 export const AUTH_LABEL = 'text-sm text-slate-700 dark:text-slate-200 block mb-1.5 font-medium';
 
@@ -15,18 +15,18 @@ export const AUTH_INPUT =
   'focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 outline-none transition ' +
   'placeholder-slate-400 dark:placeholder-slate-500';
 
-/** Nút Google/GitHub. Dùng kèm `group` để icon và nhãn sáng lên khi rê chuột. */
+/** Nút Google/GitHub: xám khi chưa qua xác minh, nền xanh nhạt + viền xanh + logo đủ màu khi bấm được. */
 export const AUTH_SOCIAL_BUTTON =
-  'group flex-1 h-12 rounded-full surface-muted ' +
-  'enabled:hover:bg-[var(--row-hover)] ' +
-  'transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer ' +
-  'disabled:opacity-45 disabled:cursor-not-allowed';
+  'group flex-1 md:flex-none min-w-0 h-12 px-4 rounded-full border text-sm font-medium ' +
+  'flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-300 ' +
+  'border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--popup))] dark:bg-[color-mix(in_srgb,var(--accent)_20%,var(--popup))] ' +
+  'text-[var(--ink)] shadow-[var(--elev-1)] ' +
+  'enabled:hover:bg-[color-mix(in_srgb,var(--accent)_18%,var(--popup))] dark:enabled:hover:bg-[color-mix(in_srgb,var(--accent)_30%,var(--popup))] enabled:hover:shadow-[var(--elev-2)] ' +
+  'disabled:border-[var(--app-border)] disabled:bg-[var(--panel)] dark:disabled:bg-[var(--panel)] disabled:text-[var(--ink-subtle)] ' +
+  'disabled:shadow-none disabled:cursor-not-allowed';
 
-export const AUTH_SOCIAL_LABEL =
-  'text-sm font-medium text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors duration-200';
-
-export const AUTH_GITHUB_ICON =
-  'w-6 h-6 text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors duration-200 fill-current';
+export const AUTH_SOCIAL_ICON =
+  'w-6 h-6 shrink-0 transition-all duration-300 group-disabled:grayscale group-disabled:opacity-50';
 
 export const AUTH_DIVIDER_LINE = 'w-full border-t border-divider';
 

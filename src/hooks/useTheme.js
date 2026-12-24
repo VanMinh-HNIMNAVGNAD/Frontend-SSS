@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-import { accountSettingKey, readAccountSetting, writeAccountSetting } from '../utils/accountSettings.js';
+import { accountSettingKey, isGuest, readAccountSetting, writeAccountSetting } from '../utils/accountSettings.js';
+import { safeLocalStorage } from '../utils/safeStorage.js';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -34,6 +35,16 @@ import { accountSettingKey, readAccountSetting, writeAccountSetting } from '../u
 /** Lưu LỰA CHỌN của người dùng, kể cả 'system' — khoá thật mang id tài khoản. */
 export const THEME_KEY = 'driveR_settings_theme';
 
+/**
+ * Giao diện hiện gần nhất trong app, chung cho cả trình duyệt. CHỈ để các trang chưa đăng nhập
+ * (đăng nhập, đăng ký, quên mật khẩu…) trông liền mạch sau khi đăng xuất; tài khoản khác đăng nhập
+ * vào vẫn dùng lựa chọn của riêng nó.
+ */
+const LAST_THEME_KEY = 'driveR_last_theme';
+
+/** Màu thanh trình duyệt trên điện thoại — trùng `--app-bg` trong index.css. */
+const BROWSER_BAR_COLOR = { light: '#f8fafd', dark: '#131314' };
+
 /** Các giá trị hợp lệ — trùng đúng với 3 nút trong SettingsModal.jsx */
 export const THEME_MODES = ['light', 'dark', 'system'];
 
@@ -49,9 +60,10 @@ const systemDarkQuery =
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
 
-/** Lựa chọn của tài khoản đang đăng nhập; chưa có thì 'system' */
+/** Lựa chọn của tài khoản đang đăng nhập (chưa đăng nhập: giao diện vừa dùng); chưa có thì 'system' */
 export function readThemeMode() {
-  const saved = readAccountSetting(THEME_KEY);
+  const last = isGuest() ? safeLocalStorage.getItem(LAST_THEME_KEY) : null;
+  const saved = last ?? readAccountSetting(THEME_KEY);
   return THEME_MODES.includes(saved) ? saved : 'system';
 }
 
@@ -86,14 +98,23 @@ export function applyTheme(mode) {
 
   root.classList.toggle('dark', resolved === 'dark');
   root.style.colorScheme = resolved;
+  // Hai thẻ trong index.html chọn theo hệ điều hành; người chọn tay Sáng/Tối cần màu của app.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', BROWSER_BAR_COLOR[resolved]);
+  });
 
   return resolved;
+}
+
+function rememberLastTheme(mode) {
+  if (!isGuest()) safeLocalStorage.setItem(LAST_THEME_KEY, mode);
 }
 
 // ── 3. Store cấp module + đăng ký lắng nghe ─────────────────────────────────
 
 let currentMode = readThemeMode();
 let currentResolved = applyTheme(currentMode); // áp dụng ngay khi import, tránh nháy sáng
+rememberLastTheme(currentMode);
 
 const listeners = new Set();
 
@@ -124,12 +145,15 @@ export function setThemeMode(mode) {
   const next = THEME_MODES.includes(mode) ? mode : 'system';
   // Lưu kể cả khi trùng giá trị đang dùng: tài khoản chưa từng chọn thì đây là lần chọn đầu.
   writeAccountSetting(THEME_KEY, next);
+  rememberLastTheme(next);
   showThemeMode(next);
 }
 
 /** Vừa đăng nhập / rời phiên mà trang không tải lại: áp lựa chọn của đúng tài khoản. */
 export function syncThemeMode() {
-  showThemeMode(readThemeMode());
+  const mode = readThemeMode();
+  rememberLastTheme(mode);
+  showThemeMode(mode);
 }
 
 function showThemeMode(next) {
@@ -165,7 +189,7 @@ if (systemDarkQuery) {
 // (Sự kiện `storage` chỉ bắn cho tab KHÁC, và ở đây chỉ hiển thị chứ không ghi lại.)
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key === accountSettingKey(THEME_KEY)) syncThemeMode();
+    if (e.key === accountSettingKey(THEME_KEY) || (e.key === LAST_THEME_KEY && isGuest())) syncThemeMode();
   });
 }
 

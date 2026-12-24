@@ -7,6 +7,7 @@ import {
   AUTH_LINK, AUTH_MUTED, AUTH_PRIMARY_BUTTON, AUTH_STRONG, AUTH_SUCCESS_BADGE, AUTH_SUCCESS_ICON, AUTH_SUCCESS_TEXT,
 } from '../ui/authStyles';
 import AuthError from '../ui/AuthError';
+import AuthSplit from '../ui/AuthSplit';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -21,6 +22,7 @@ import AuthError from '../ui/AuthError';
  * hiển thị, thu mã, và diễn hoạt trạng thái.
  *
  * @param {object}   props
+ * @param {string}   props.title       Tiêu đề của màn nhập mã
  * @param {string}   props.email       Địa chỉ đã nhận mã (hiện ra để người dùng đối chiếu)
  * @param {Function} props.onSubmit    (otp) => Promise — ném lỗi nếu mã sai
  * @param {Function} props.onResend    () => Promise
@@ -36,6 +38,7 @@ import AuthError from '../ui/AuthError';
  * @param {string}   [props.successMessage]
  */
 export default function OtpForm({
+  title,
   email,
   onSubmit,
   onResend,
@@ -112,19 +115,36 @@ export default function OtpForm({
   // ── Màn thành công ────────────────────────────────────────────────────────────
   if (status === 'success') {
     return (
-      <div className="space-y-6">
-        <div className="flex flex-col items-center gap-4 py-2">
-          <div className={AUTH_SUCCESS_BADGE}>
-            <Check className={AUTH_SUCCESS_ICON} weight="bold" />
+      <AuthSplit
+        title={title}
+        aside={
+          <div className="flex flex-col md:flex-row items-center gap-4">
+            <div className={AUTH_SUCCESS_BADGE}>
+              <Check className={AUTH_SUCCESS_ICON} weight="bold" />
+            </div>
+            <p className={AUTH_SUCCESS_TEXT}>{successMessage ?? t('otp.success')}</p>
           </div>
-          <p className={AUTH_SUCCESS_TEXT}>{successMessage ?? t('otp.success')}</p>
-        </div>
+        }
+      >
         <OtpInput value={otp} onChange={() => {}} status="success" disabled />
-      </div>
+      </AuthSplit>
     );
   }
 
   return (
+    <AuthSplit
+      title={title}
+      aside={
+        <div className="flex flex-col md:flex-row items-center text-center md:text-left gap-2 md:gap-4">
+          <MailCheck className="w-10 h-10 shrink-0 text-[var(--accent)]" />
+          <p className={`min-w-0 text-sm ${AUTH_MUTED}`}>
+            {t('otp.sentTo')}
+            <br />
+            <span className={AUTH_STRONG}>{email}</span>
+          </p>
+        </div>
+      }
+    >
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -132,15 +152,6 @@ export default function OtpForm({
       }}
       className="space-y-5"
     >
-      <div className="flex flex-col items-center text-center gap-2">
-        <MailCheck className="w-10 h-10 text-[var(--accent)]" />
-        <p className={`text-sm ${AUTH_MUTED}`}>
-          {t('otp.sentTo')}
-          <br />
-          <span className={AUTH_STRONG}>{email}</span>
-        </p>
-      </div>
-
       <AuthError>{error}</AuthError>
 
       <OtpInput
@@ -202,5 +213,6 @@ export default function OtpForm({
         </button>
       </div>
     </form>
+    </AuthSplit>
   );
 }

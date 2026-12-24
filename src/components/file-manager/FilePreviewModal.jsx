@@ -1121,7 +1121,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isVideo && (
-              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden shadow-[var(--elev-sheet)] relative group flex flex-col items-center justify-center">
+              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden relative group flex flex-col items-center justify-center">
                 {/* Lời nhắc chung: chỉ hiện khi RÊ CHUỘT và chỉ khi chưa phát hiện vấn đề
                     gì cụ thể. Đã có kết luận thật thì khối cảnh báo bên dưới nói rõ hơn,
                     hai khối cùng lúc chỉ chèn lên nhau. */}
@@ -1182,7 +1182,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isAudio && (
-              <div className="relative p-8 preview-panel rounded-[28px] flex flex-col items-center gap-6 text-center max-w-md w-full">
+              <div className="relative p-8 preview-frame rounded-[28px] flex flex-col items-center gap-6 text-center max-w-md w-full">
                 <div className="w-20 h-20 rounded-2xl surface-muted text-[var(--ink-muted)] flex items-center justify-center">
                   <FileAudio className="w-10 h-10" />
                 </div>
@@ -1194,7 +1194,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
                     {t('preview.audio.label', { size: formatBytes(item.sizeBytes) })}
                   </p>
                 </div>
-                <div className="w-full surface-muted p-3 rounded-2xl">
+                <div className="w-full bg-[var(--panel)] p-3 rounded-2xl">
                   <audio
                     key={`${item.id}:${mediaReloadNonce}`}
                     ref={mediaRef}
@@ -1230,13 +1230,13 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
 
             {/* Render PDF Canvas chất lượng cao không bị popup tải về */}
             {isPdf && (
-              <div className="w-full h-full max-w-5xl rounded-[22px] overflow-hidden preview-panel flex flex-col items-center justify-center">
+              <div className="w-full h-full max-w-5xl rounded-[22px] overflow-hidden preview-frame flex flex-col items-center justify-center">
                 <PdfCanvasViewer url={url} sizeBytes={item.sizeBytes} zoom={zoom} rotation={rotation} onWheelZoom={zoomBy} />
               </div>
             )}
 
             {isDocx && (
-              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden panel-surface flex flex-col">
+              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden preview-frame flex flex-col">
                 <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-[var(--ink-subtle)]" />
@@ -1254,7 +1254,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isSheet && (
-              <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden panel-surface flex flex-col">
+              <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden preview-frame flex flex-col">
                 <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileSpreadsheet weight="bold" className="w-3.5 h-3.5 shrink-0 text-[var(--ink-subtle)]" />
@@ -1267,7 +1267,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {isCodeOrText && (
-              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden panel-surface flex flex-col">
+              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden preview-frame flex flex-col">
                 <div className="px-4 py-2.5 bg-[var(--panel)] border-b border-divider text-xs font-mono text-[var(--ink-subtle)] flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <FileText weight="bold" className="w-3.5 h-3.5 shrink-0 text-[var(--ink-subtle)]" />
@@ -1403,7 +1403,7 @@ export default function FilePreviewModal({ item, siblings = null, onNavigate, on
             )}
 
             {!isImage && !isVideo && !isAudio && !isPdf && !isCodeOrText && !isDocx && !isSheet && (
-              <div className="relative p-8 preview-panel rounded-[28px] flex flex-col items-center gap-4 text-center max-w-sm">
+              <div className="relative p-8 preview-frame rounded-[28px] flex flex-col items-center gap-4 text-center max-w-sm">
                 <FileText className="w-16 h-16 text-[var(--ink-subtle)]" />
                 <h4 className="font-bold text-sm">{item.name}</h4>
                 <p className="text-xs text-[var(--ink-subtle)]">

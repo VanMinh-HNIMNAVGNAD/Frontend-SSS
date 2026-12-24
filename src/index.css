@@ -251,6 +251,11 @@ body {
   box-shadow: var(--elev-1);
 }
 
+/* Khung bao nội dung tệp đang xem: chỉ có nền, không viền, không bóng. */
+@utility preview-frame {
+  background-color: var(--app-surface);
+}
+
 @utility control-selected {
   background-color: var(--row-selected);
 }

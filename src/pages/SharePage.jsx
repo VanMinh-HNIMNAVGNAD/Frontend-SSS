@@ -432,7 +432,7 @@ function CodeTextPreview({ url, name }) {
   const language = langMap[ext] || 'text';
 
   return (
-    <div className="w-full max-w-5xl mx-auto rounded-xl overflow-hidden preview-panel flex flex-col text-left">
+    <div className="w-full max-w-5xl mx-auto rounded-xl overflow-hidden preview-frame flex flex-col text-left">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-2.5 sm:px-4 py-2 bg-[var(--app-header)] border-b border-divider text-xs text-[var(--ink-subtle)]">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-mono text-[var(--ink)] truncate" title={name}>{name}</span>
@@ -601,7 +601,7 @@ function PreviewArea({ file, previewUrl, loadingPreview, previewBlocked, token, 
   }
   if (PREVIEW_SHEET(mimeType, name)) {
     return (
-      <div className="w-full h-[70vh] rounded-xl overflow-hidden preview-panel flex flex-col text-left">
+      <div className="w-full h-[70vh] rounded-xl overflow-hidden preview-frame flex flex-col text-left">
         <SheetPreview url={previewUrl} />
       </div>
     );
@@ -849,13 +849,13 @@ function ChildFilePreviewModal({
             )}
 
             {isVid && (
-              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden shadow-[var(--elev-sheet)] relative group flex flex-col items-center justify-center">
+              <div className="max-w-4xl max-h-full w-full rounded-2xl overflow-hidden relative group flex flex-col items-center justify-center">
                 <video src={previewUrl} controls playsInline className="w-full max-h-[75vh] object-contain" />
               </div>
             )}
 
             {isAud && (
-              <div className="p-8 preview-panel rounded-3xl flex flex-col items-center gap-6 text-center max-w-md w-full">
+              <div className="p-8 preview-frame rounded-3xl flex flex-col items-center gap-6 text-center max-w-md w-full">
                 <div className="w-20 h-20 rounded-2xl surface-muted text-[var(--ink-muted)] flex items-center justify-center">
                   <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="m9 9 10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66A2.25 2.25 0 0 0 9 15.553Z" />
@@ -869,26 +869,26 @@ function ChildFilePreviewModal({
                     {t('preview.audio.label', { size: formatBytes(file.sizeBytes) })}
                   </p>
                 </div>
-                <div className="w-full surface-muted p-3 rounded-2xl">
+                <div className="w-full bg-[var(--panel)] p-3 rounded-2xl">
                   <audio src={previewUrl} controls className="w-full" />
                 </div>
               </div>
             )}
 
             {isPdf && (
-              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden preview-panel flex flex-col items-center justify-center">
+              <div className="w-full h-full max-w-5xl rounded-2xl overflow-hidden preview-frame flex flex-col items-center justify-center">
                 <PdfCanvasViewer url={previewUrl} sizeBytes={file.sizeBytes} zoom={zoom} rotation={rotation} />
               </div>
             )}
 
             {isDoc && (
-              <div className="w-full h-full max-w-5xl rounded-2xl overflow-auto preview-panel p-4 sm:p-8">
+              <div className="w-full h-full max-w-5xl rounded-2xl overflow-auto preview-frame p-4 sm:p-8">
                 <DocxRenderer url={previewUrl} onDownload={isDownloadAllowed ? handleDownloadClick : undefined} />
               </div>
             )}
 
             {isSheet && (
-              <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden preview-panel flex flex-col text-left">
+              <div className="w-full h-full max-w-6xl rounded-2xl overflow-hidden preview-frame flex flex-col text-left">
                 <SheetPreview url={previewUrl} onDownload={isDownloadAllowed ? handleDownloadClick : undefined} />
               </div>
             )}
@@ -898,7 +898,7 @@ function ChildFilePreviewModal({
             )}
 
             {!isImg && !isVid && !isAud && !isPdf && !isDoc && !isSheet && !isTxt && (
-              <div className="p-8 preview-panel rounded-3xl flex flex-col items-center gap-4 text-center max-w-sm">
+              <div className="p-8 preview-frame rounded-3xl flex flex-col items-center gap-4 text-center max-w-sm">
                 <svg className="w-16 h-16 text-[var(--ink-subtle)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25M9 16.5v.75m3-3v3M15 12v5.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
@@ -925,7 +925,7 @@ function ChildFilePreviewModal({
         )}
 
         {!loading && !error && !previewBlocked && !previewUrl && (
-          <div className="p-8 preview-panel rounded-3xl flex flex-col items-center gap-4 text-center max-w-sm">
+          <div className="p-8 preview-frame rounded-3xl flex flex-col items-center gap-4 text-center max-w-sm">
             <svg className="w-16 h-16 text-[var(--ink-subtle)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25M9 16.5v.75m3-3v3M15 12v5.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
             </svg>

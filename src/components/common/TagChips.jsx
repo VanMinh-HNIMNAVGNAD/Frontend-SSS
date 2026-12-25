@@ -29,8 +29,8 @@ function TagGlyph({ color, className = '' }) {
  * Hiện tối đa `max` chip rồi "+N": một tệp gắn chục nhãn không được đẩy cột tên ra khỏi màn hình.
  * Không có nhãn thì không vẽ gì — kể cả khoảng trống.
  *
- * Các nhãn nằm chung một hàng. Khi không đủ chỗ bên cạnh tên tệp, cả nhóm
- * xuống dòng. Tên nhãn dài tự rút gọn, tên đầy đủ nằm ở tooltip và aria-label.
+ * Các nhãn nằm chung một hàng với tên tệp, không xuống dòng (hàng nào cũng cao bằng nhau).
+ * Tên nhãn dài tự rút gọn, tên đầy đủ nằm ở tooltip và aria-label.
  */
 function TagChips({ tags, max = 3, className = '' }) {
     const navigate = useNavigate();

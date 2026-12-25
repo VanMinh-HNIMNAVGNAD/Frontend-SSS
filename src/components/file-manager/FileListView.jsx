@@ -284,12 +284,12 @@ const FolderTableRow = memo(function FolderTableRow({
                         <Folder weight="fill" className="w-4 h-4 text-[var(--fc-icon-l)] dark:text-[var(--fc-icon-d)]" />
                     </div>
                     <div className="min-w-0 flex-1 flex flex-col">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-                            <span className="font-semibold truncate max-w-full text-[var(--ink)]" title={folder.name}>
+                        <div className="flex items-center gap-x-2 min-w-0">
+                            <span className="font-semibold truncate min-w-0 text-[var(--ink)]" title={folder.name}>
                                 {folder.name}
                             </span>
                             {/* Nhãn riêng của người xem (##91) */}
-                            <TagChips tags={folder.tags} max={2} className="max-w-full" />
+                            <TagChips tags={folder.tags} max={2} className="shrink-0 max-w-[50%]" />
                         </div>
                         <MobileMeta item={folder} activeTab={activeTab} />
                         {/* Kết quả tìm kiếm: thư mục này nằm ở đâu (##90) */}
@@ -372,8 +372,8 @@ const FileTableRow = memo(function FileTableRow({
                         fallback={getFileIcon(file)}
                     />
                     <div className="min-w-0 flex-1 flex flex-col">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-                            <span className="font-semibold truncate max-w-full text-[var(--ink)]" title={file.name}>
+                        <div className="flex items-center gap-x-2 min-w-0">
+                            <span className="font-semibold truncate min-w-0 text-[var(--ink)]" title={file.name}>
                                 {file.name}
                             </span>
                             {/* Lý do bị gắn cờ do Spam Guard — chỉ tệp trong mục Nội dung rác mới có */}
@@ -386,7 +386,7 @@ const FileTableRow = memo(function FileTableRow({
                                 </span>
                             )}
                             {/* Nhãn riêng của người xem (##91) */}
-                            <TagChips tags={file.tags} max={2} className="max-w-full" />
+                            <TagChips tags={file.tags} max={2} className="shrink-0 max-w-[50%]" />
                         </div>
                         <MobileMeta item={file} activeTab={activeTab} showSize />
                         {/* Kết quả tìm kiếm: tệp này nằm ở đâu (##90) */}
@@ -774,7 +774,7 @@ export default function FileListView() {
                 }`}
                 aria-busy={isRefreshing}
             >
-                {/* Cột tên nhận phần chiều rộng còn lại. Nhãn tự xuống dòng trước khi đẩy nút ⋮ ra ngoài. */}
+                {/* Cột tên nhận phần chiều rộng còn lại. Tên và nhãn cùng một dòng, thiếu chỗ thì cắt "…". */}
                 <table className="file-table w-full text-left border-collapse table-fixed">
                     <thead>
                         <tr className="border-b text-[13px] font-medium text-[var(--ink-muted)] select-none border-divider">

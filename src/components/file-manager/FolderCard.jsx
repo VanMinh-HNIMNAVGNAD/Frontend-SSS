@@ -26,7 +26,7 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
     });
     const stopDoubleClick = (e) => { e.stopPropagation(); e.preventDefault(); };
 
-    // Trên thẻ hẹp, nhãn xuống dòng khi thiếu chỗ để tên thư mục vẫn đọc được.
+    // Tên dài cắt bằng "…", không xuống dòng: thẻ nào cũng cao bằng nhau. Tên đầy đủ ở tooltip.
     return (
         <div
             draggable={isDraggable}
@@ -60,21 +60,22 @@ function FolderCard({ folder, onDoubleClick, onContextMenu, onStarToggle, isSele
                     )}
                 </div>
                 <div className="flex flex-col min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                        <span
-                            className="min-w-0 text-sm phone:text-[13px] font-semibold line-clamp-2 break-words leading-snug text-[var(--fc-ink-l)] dark:text-[var(--fc-ink-d)]"
-                            title={folder.name}
-                        >
-                            {folder.name}
-                        </span>
+                    <span
+                        className="text-sm phone:text-[13px] font-semibold truncate leading-snug text-[var(--fc-ink-l)] dark:text-[var(--fc-ink-d)]"
+                        title={folder.name}
+                    >
+                        {folder.name}
+                    </span>
+                    {/* Dòng phụ: "được chia sẻ" và icon nhãn — để riêng để tên được trọn chiều ngang */}
+                    <div className="flex items-center gap-1.5 min-w-0 empty:hidden">
+                        {folder.isShared && (
+                            <span className="text-[11px] flex compact:hidden items-center gap-1 min-w-0 text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)]">
+                                <Users weight="bold" className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{t('card.sharedBadge')}</span>
+                            </span>
+                        )}
                         <TagIcons tags={folder.tags} stacked />
                     </div>
-                    {folder.isShared && (
-                        <span className="text-[11px] flex compact:hidden items-center gap-1 text-[var(--fc-muted-l)] dark:text-[var(--fc-muted-d)]">
-                            <Users weight="bold" className="w-3 h-3 shrink-0" />
-                            <span className="truncate">{t('card.sharedBadge')}</span>
-                        </span>
-                    )}
                     {/* Kết quả tìm kiếm: thư mục này nằm ở đâu (##90) */}
                     <ItemLocation item={folder} onOpen={onOpenLocation} />
                 </div>

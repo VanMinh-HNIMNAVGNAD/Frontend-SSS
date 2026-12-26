@@ -27,10 +27,10 @@ const PROVIDERS = [
  *
  * @param {object}   props
  * @param {Function} props.onSelect    ('Google' | 'GitHub') => void — nơi gọi PHẢI tự chặn lại lần nữa
- * @param {string}   props.blockReason Vì sao đang khoá; chuỗi rỗng = bấm được
+ * @param {string}   [props.blockReason] Vì sao đang khoá; chuỗi rỗng = bấm được
  * @param {Record<string, string>} props.labels Nhãn đầy đủ theo tên nhà cung cấp
  */
-export default function SocialAuthButtons({ onSelect, blockReason, labels }) {
+export default function SocialAuthButtons({ onSelect, blockReason = '', labels }) {
   return (
     <div className="flex gap-3 md:flex-col">
       {PROVIDERS.map(({ name, icon }) => (

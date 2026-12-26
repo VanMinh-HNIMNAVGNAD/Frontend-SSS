@@ -17,7 +17,7 @@ import { ACCOUNT_NOT_SIGNED_IN_CODE } from '../services/api';
 import { AccountAvatar } from '../components/layout/AccountSwitcher';
 import {
   AUTH_CARD, AUTH_LABEL, AUTH_INPUT, AUTH_INPUT_ICON, AUTH_DIVIDER_LINE, AUTH_DIVIDER_TEXT,
-  AUTH_PRIMARY_BUTTON, AUTH_MUTED, AUTH_LINK,
+  AUTH_PRIMARY_BUTTON, AUTH_SECONDARY_BUTTON, AUTH_MUTED, AUTH_LINK,
 } from '../components/ui/authStyles';
 import AuthError from '../components/ui/AuthError';
 import AuthSplit from '../components/ui/AuthSplit';
@@ -155,20 +155,13 @@ export default function LoginPage() {
       return;
     }
 
-    // Chặn sớm cho đỡ tốn một vòng gọi API chắc chắn 400. Đây CHỈ là tiện ích
-    // giao diện — lớp chặn thật nằm ở backend, nơi token được đem hỏi Cloudflare.
-    //
-    // Hai câu khác nhau vì hai tình huống khác nhau: ô xác minh CHƯA HIỆN RA thì
-    // bảo người dùng "hãy tích vào ô" là chỉ vào một chỗ trống.
-    if (!captcha.isVerified) {
-      setLocalError(t(captcha.isReady ? 'auth.captcha.required' : 'auth.captcha.loading'));
-      return;
-    }
+    // Cloudflare chưa kiểm tra xong thì chờ ngay tại đây rồi tự đi tiếp. `null` = kiểm tra hỏng,
+    // câu lỗi đã hiện ngay trên nút.
+    const captchaPayload = await captcha.obtain();
+    if (!captchaPayload) return;
 
     try {
-      // `payload()` trả `{ captchaToken }`, hoặc object rỗng khi CAPTCHA bị tắt vì
-      // thiếu VITE_TURNSTILE_SITE_KEY (khi đó backend sẽ từ chối — fail-closed).
-      const result = await login(email, password, captcha.payload());
+      const result = await login(email, password, captchaPayload);
 
       // Mật khẩu đúng mới là yếu tố thứ nhất: backend đã gửi mã và chưa phát phiên nào.
       if (result?.requiresOtp) {
@@ -199,20 +192,12 @@ export default function LoginPage() {
 
   /**
    * Gửi lại mã = chạy lại BƯỚC 1, vì mã đăng nhập chỉ được phát sau khi mật khẩu đúng.
-   * Cần một token CAPTCHA mới: token cũ đã bị Cloudflare ghi nhận là đã dùng.
+   * Cần một token CAPTCHA mới (token cũ đã dùng rồi) — <OtpForm> lấy và đưa vào đây.
    */
-  const handleResendOtp = async () => {
+  const handleResendOtp = async (captchaPayload) => {
     setLocalError('');
-    // Token CAPTCHA dùng MỘT LẦN: cái đã dùng cho lần gửi đầu bị captcha.reset() xoá ngay
-    // sau khi submit. Không có token mới thì payload() trả object rỗng và backend trả 400
-    // ("Vui lòng hoàn tất xác minh CAPTCHA") — chặn tại đây để người dùng đọc được câu
-    // đúng việc họ cần làm. <OtpForm captcha={captcha}> là nơi hiện ô CAPTCHA để lấy token.
-    if (!captcha.isVerified) {
-      setLocalError(t(captcha.isReady ? 'auth.captcha.requiredResend' : 'auth.captcha.loading'));
-      return;
-    }
     try {
-      await login(email, password, captcha.payload());
+      await login(email, password, captchaPayload);
     } catch (err) {
       console.error('Gửi lại mã thất bại:', err);
     } finally {
@@ -226,38 +211,14 @@ export default function LoginPage() {
     captcha.reset();
   };
 
-  /**
-   * Vì sao các nút OAuth đang bị khoá — chuỗi rỗng nghĩa là không khoá.
-   *
-   * Tính một lần rồi dùng cho cả `title` của ba nút lẫn câu lỗi khi người dùng
-   * cố bấm, để tooltip và thông báo không bao giờ nói hai điều khác nhau.
-   *
-   * Hai câu khác nhau cho hai tình huống khác nhau: ô xác minh CHƯA HIỆN RA thì
-   * bảo người dùng "hãy tích vào ô" là chỉ vào một chỗ trống.
-   */
-  const captchaBlockReason = captcha.isVerified
-    ? ''
-    : t(captcha.isReady ? 'auth.captcha.required' : 'auth.captcha.loading');
-
   const startOAuth = (provider) =>
     buildOAuthUrl(API_BASE_URL, provider)
       .then((url) => { window.location.href = url; })
       .catch(() => setLocalError(t('login.oauthFailed')));
 
   const handleSocialLogin = (providerName) => {
-    // CÙNG MỘT CÁNH CỔNG với form mật khẩu. Không có nhánh này thì hai nút
-    // Google/GitHub là đường vòng bỏ qua toàn bộ CAPTCHA: một cú bấm là
-    // rời trang sang nhà cung cấp trong lúc ô xác minh còn đang quay, và cả quãng
-    // "chưa tải xong / chưa tích" mà form mật khẩu chặn rất kỹ trở thành vô nghĩa.
-    //
-    // Nút đã có `disabled` ở JSX rồi vẫn phải chặn lại ở đây: `disabled` chỉ là
-    // một thuộc tính DOM — sửa bằng devtools, hay gọi thẳng handler qua React
-    // DevTools, là qua được. Chỗ chặn phải nằm ngay trước lệnh điều hướng.
-    if (captchaBlockReason) {
-      setLocalError(captchaBlockReason);
-      return;
-    }
-
+    // KHÔNG chờ CAPTCHA ở đây. Luồng OAuth không gửi token nào về backend, nên khoá hai nút này
+    // chỉ cản người thật; Google/GitHub tự chống bot ở phía họ.
     if (providerName === 'Google') {
       startOAuth('google');
     } else if (providerName === 'GitHub') {
@@ -353,7 +314,6 @@ export default function LoginPage() {
 
         <SocialAuthButtons
           onSelect={handleSocialLogin}
-          blockReason={captchaBlockReason}
           labels={{ Google: t('login.oauth.google'), GitHub: t('login.oauth.github') }}
         />
 
@@ -404,6 +364,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('auth.email.placeholder')}
                 required
+                readOnly={captcha.isWaiting}
                 className={AUTH_INPUT}
               />
             </div>
@@ -419,60 +380,52 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
+                readOnly={captcha.isWaiting}
                 className={AUTH_INPUT}
               />
             </div>
           </div>
 
-          {/* Ô CAPTCHA. Tự ẩn khi thiếu VITE_TURNSTILE_SITE_KEY, lúc đó
-              captcha.isVerified luôn true nên form vẫn submit được. */}
-          <div className="pt-1">
+          <div className="text-right text-sm">
+            <Link to="/forgot-password" className={AUTH_LINK}>
+              {t('login.forgotPassword')}
+            </Link>
+          </div>
+
+          <div>
             <TurnstileWidget {...captcha.widgetProps} />
+
+            {/* CTA — điểm nhấn DUY NHẤT trong toàn bộ card */}
+            <button
+              type="submit"
+              disabled={isLoading || captcha.isWaiting}
+              className={AUTH_PRIMARY_BUTTON}
+            >
+              <span>
+                {isLoading
+                  ? t('login.submitting')
+                  : t(captcha.isWaiting ? 'turnstile.checking' : 'login.submit')}
+              </span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
           </div>
 
-          {/* CTA — điểm nhấn DUY NHẤT trong toàn bộ card */}
-          <button
-            type="submit"
-            disabled={isLoading || !captcha.isVerified}
-            className={AUTH_PRIMARY_BUTTON}
-          >
-            {/* Nút bị khoá cho tới khi ô xác minh render xong VÀ giải xong (xem
-                useTurnstile.isVerified). Nhãn đổi theo để lý do bị khoá đọc được
-                ngay trên nút, thay vì chỉ là một khối xám không giải thích gì. */}
-            <span>
-              {isLoading
-                ? t('login.submitting')
-                : captcha.isReady
-                  ? t('login.submit')
-                  : t('turnstile.loading')}
-            </span>
-            <ArrowRight className="w-5 h-5" />
-          </button>
+          <Link to="/register" className={AUTH_SECONDARY_BUTTON}>
+            <span className={AUTH_MUTED}>{t('login.noAccount')}</span>
+            <span className="text-blue-600 dark:text-blue-400">{t('login.registerNow')}</span>
+          </Link>
 
-          <div className={`flex flex-wrap items-center justify-center md:justify-between gap-x-4 gap-y-2 text-sm font-medium ${AUTH_MUTED}`}>
-            {isAddMode && user && (
-              <div className="w-full text-center md:text-left">
-                <Link
-                  to="/app"
-                  className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  {t('login.add.back', { email: user.email })}
-                </Link>
-              </div>
-            )}
-            <div>
-              <Link to="/forgot-password" className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline">
-                {t('login.forgotPassword')}
+          {isAddMode && user && (
+            <div className="text-center md:text-left text-sm font-medium">
+              <Link
+                to="/app"
+                className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {t('login.add.back', { email: user.email })}
               </Link>
             </div>
-            <div>
-              {t('login.noAccount')}{' '}
-              <Link to="/register" className={AUTH_LINK}>
-                {t('login.registerNow')}
-              </Link>
-            </div>
-          </div>
+          )}
         </form>
         </AuthSplit>
         )}

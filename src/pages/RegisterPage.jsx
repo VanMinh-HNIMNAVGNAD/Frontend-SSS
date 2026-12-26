@@ -66,8 +66,8 @@ export default function RegisterPage() {
    * `termsVersion` gửi kèm để về sau còn trả lời được câu "người này đã đồng ý với
    * bản điều khoản nào" — xem LEGAL_VERSION trong constants/legal.js.
    */
-  const consentPayload = () => ({
-    ...captcha.payload(),
+  const consentPayload = (captchaPayload) => ({
+    ...captchaPayload,
     acceptedTerms: true,
     termsVersion: LEGAL_VERSION,
   });
@@ -95,17 +95,20 @@ export default function RegisterPage() {
       return;
     }
 
-    // Hai điều kiện của cổng đăng ký nằm chung trong `signupBlockReason` (xem chỗ
-    // khai báo): chưa tích đồng ý, hoặc CAPTCHA chưa xong.
-    if (signupBlockReason) {
-      setLocalError(signupBlockReason);
+    if (termsBlockReason) {
+      setLocalError(termsBlockReason);
       return;
     }
+
+    // Cloudflare chưa kiểm tra xong thì chờ ngay tại đây rồi tự đi tiếp. `null` = kiểm tra hỏng,
+    // câu lỗi đã hiện ngay trên nút.
+    const captchaPayload = await captcha.obtain();
+    if (!captchaPayload) return;
 
     // BƯỚC 1: gửi cả thông tin tài khoản để backend băm mật khẩu và cất tạm vào Redis.
     // Chưa có tài khoản nào được tạo ở đây.
     try {
-      await sendRegisterOtp(email, password, fullName, consentPayload());
+      await sendRegisterOtp(email, password, fullName, consentPayload(captchaPayload));
       setStep('otp');
     } catch (err) {
       console.error('Không gửi được mã xác minh:', err);
@@ -126,23 +129,15 @@ export default function RegisterPage() {
     await verifyRegisterOtp(email, otp);
   };
 
-  /** Gửi lại mã = chạy lại bước 1, cần một token CAPTCHA mới. */
-  const handleResendOtp = async () => {
+  /** Gửi lại mã = chạy lại bước 1, với token CAPTCHA mới do <OtpForm> đưa vào. */
+  const handleResendOtp = async (captchaPayload) => {
     setLocalError('');
-    // Token CAPTCHA dùng MỘT LẦN: cái đã dùng cho lần gửi đầu bị captcha.reset() xoá ngay
-    // sau khi submit. Không có token mới thì payload() trả object rỗng và backend trả 400
-    // ("Vui lòng hoàn tất xác minh CAPTCHA") — chặn tại đây để người dùng đọc được câu
-    // đúng việc họ cần làm. <OtpForm captcha={captcha}> là nơi hiện ô CAPTCHA để lấy token.
-    if (!captcha.isVerified) {
-      setLocalError(t(captcha.isReady ? 'auth.captcha.requiredResend' : 'auth.captcha.loading'));
-      return;
-    }
     try {
-      // `consentPayload()` chứ không phải `captcha.payload()`: DTO của backend
+      // `consentPayload()` chứ không phải mỗi `captchaPayload`: DTO của backend
       // đòi `acceptedTerms` ở MỌI lần gọi endpoint này, kể cả lần gửi lại mã.
       // Thiếu nó là 400 ngay, mà lúc đó người dùng đang ở màn nhập OTP và câu lỗi
       // sẽ chẳng liên quan gì tới việc họ vừa làm.
-      await sendRegisterOtp(email, password, fullName, consentPayload());
+      await sendRegisterOtp(email, password, fullName, consentPayload(captchaPayload));
     } catch (err) {
       console.error('Gửi lại mã thất bại:', err);
     } finally {
@@ -157,30 +152,12 @@ export default function RegisterPage() {
   };
 
   /**
-   * Vì sao các nút OAuth đang bị khoá — chuỗi rỗng nghĩa là không khoá.
+   * Chưa tích đồng ý điều khoản thì chưa tạo tài khoản được — chuỗi rỗng nghĩa là mở cổng.
    *
-   * Tính một lần rồi dùng cho cả `title` của ba nút lẫn câu lỗi khi người dùng
-   * cố bấm, để tooltip và thông báo không bao giờ nói hai điều khác nhau.
-   *
-   * Hai câu khác nhau cho hai tình huống khác nhau: ô xác minh CHƯA HIỆN RA thì
-   * bảo người dùng "hãy tích vào ô" là chỉ vào một chỗ trống.
+   * Một biến dùng chung cho tooltip hai nút OAuth, câu lỗi và `disabled` của nút submit, để ba
+   * chỗ không bao giờ nói ba điều khác nhau. CAPTCHA không nằm ở đây: nó tự chờ lúc gửi form.
    */
-  const captchaBlockReason = captcha.isVerified
-    ? ''
-    : t(captcha.isReady ? 'auth.captcha.required' : 'auth.captcha.loading');
-
-  /**
-   * Toàn bộ lý do trang này chưa cho tạo tài khoản — chuỗi rỗng nghĩa là mở cổng.
-   *
-   * MỘT BIẾN CHO CẢ HAI ĐIỀU KIỆN, dùng ở cả `title` của ba nút OAuth, cả câu lỗi
-   * khi người dùng cố bấm, cả `disabled` của nút submit: tooltip, thông báo và
-   * trạng thái nút không bao giờ nói ba điều khác nhau.
-   *
-   * ĐIỀU KHOẢN XÉT TRƯỚC CAPTCHA. Đây là thứ tự người dùng đọc trên màn hình (ô
-   * tích nằm trên ô xác minh), và nó cũng là thứ tự đúng về mặt ý nghĩa: chưa
-   * đồng ý thì việc có phải người thật hay không còn chưa cần hỏi tới.
-   */
-  const signupBlockReason = !acceptedTerms ? t('legal.consent.required') : captchaBlockReason;
+  const termsBlockReason = acceptedTerms ? '' : t('legal.consent.required');
 
   const startOAuth = (provider) =>
     buildOAuthUrl(API_BASE_URL, provider)
@@ -188,22 +165,13 @@ export default function RegisterPage() {
       .catch(() => setLocalError(t('login.oauthFailed')));
 
   const handleSocialRegister = (providerName) => {
-    // CÙNG MỘT CÁNH CỔNG với form mật khẩu. Không có nhánh này thì hai nút
-    // Google/GitHub là đường vòng bỏ qua toàn bộ CAPTCHA: một cú bấm là
-    // rời trang sang nhà cung cấp trong lúc ô xác minh còn đang quay, và cả quãng
-    // "chưa tải xong / chưa tích" mà form mật khẩu chặn rất kỹ trở thành vô nghĩa.
-    //
-    // Nút đã có `disabled` ở JSX rồi vẫn phải chặn lại ở đây: `disabled` chỉ là
-    // một thuộc tính DOM — sửa bằng devtools, hay gọi thẳng handler qua React
-    // DevTools, là qua được. Chỗ chặn phải nằm ngay trước lệnh điều hướng.
-    //
-    // Ô ĐỒNG Ý ĐIỀU KHOẢN CŨNG NẰM SAU CỔNG NÀY, và đây là chỗ DUY NHẤT chặn được
-    // nó cho luồng OAuth: một cú bấm là rời trang sang nhà cung cấp, không có request
+    // Đây là chỗ DUY NHẤT chặn được ô đồng ý điều khoản cho luồng OAuth (`disabled` của nút
+    // chỉ là thuộc tính DOM): một cú bấm là rời trang sang nhà cung cấp, không có request
     // nào của mình đi kèm để backend kiểm `acceptedTerms` như ở luồng mật khẩu.
     // Đổi lại, câu ghi chú "tiếp tục nghĩa là bạn đồng ý" ở trang đăng nhập là
     // lớp thứ hai cho những ai tạo tài khoản mới bằng OAuth từ bên đó.
-    if (signupBlockReason) {
-      setLocalError(signupBlockReason);
+    if (termsBlockReason) {
+      setLocalError(termsBlockReason);
       return;
     }
 
@@ -252,7 +220,7 @@ export default function RegisterPage() {
           divider={t('login.orEmail')}
           aside={
         <>
-        {/* Ô đồng ý điều khoản — nửa còn lại của cổng đăng ký, cùng hạng với ô CAPTCHA. Đặt TRÊN
+        {/* Ô đồng ý điều khoản. Đặt TRÊN
             hai nút Google/GitHub vì nó khoá cả hai nút đó lẫn biểu mẫu; `form` nối nó với biểu mẫu
             bên kia. Hai liên kết trong câu mở ra tab mới để không xoá mất những gì vừa gõ — xem
             components/security/LegalConsent.jsx. */}
@@ -265,7 +233,7 @@ export default function RegisterPage() {
 
         <SocialAuthButtons
           onSelect={handleSocialRegister}
-          blockReason={signupBlockReason}
+          blockReason={termsBlockReason}
           labels={{ Google: t('register.oauth.google'), GitHub: t('register.oauth.github') }}
         />
 
@@ -286,6 +254,7 @@ export default function RegisterPage() {
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t('auth.nickname.placeholder')}
                 required
+                readOnly={captcha.isWaiting}
                 className={AUTH_INPUT}
               />
             </div>
@@ -301,6 +270,7 @@ export default function RegisterPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('auth.email.placeholder')}
                 required
+                readOnly={captcha.isWaiting}
                 className={AUTH_INPUT}
               />
             </div>
@@ -316,41 +286,33 @@ export default function RegisterPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
+                readOnly={captcha.isWaiting}
                 className={AUTH_INPUT}
               />
             </div>
           </div>
 
-          {/* Ô CAPTCHA. Tự ẩn khi thiếu VITE_TURNSTILE_SITE_KEY, lúc đó
-              captcha.isVerified luôn true nên form vẫn submit được. */}
-          <div className="pt-1">
+          <div>
             <TurnstileWidget {...captcha.widgetProps} />
+
+            {/* CTA — điểm nhấn DUY NHẤT trong toàn bộ card. Chỉ khoá khi CHƯA TÍCH ĐỒNG Ý, và
+                nhãn nói luôn việc cần làm; lý do đầy đủ nằm ở `title`. */}
+            <button
+              type="submit"
+              disabled={isLoading || captcha.isWaiting || Boolean(termsBlockReason)}
+              title={termsBlockReason || undefined}
+              className={AUTH_PRIMARY_BUTTON}
+            >
+              <span>
+                {isLoading
+                  ? t('register.submitting')
+                  : !acceptedTerms
+                    ? t('legal.consent.cta')
+                    : t(captcha.isWaiting ? 'turnstile.checking' : 'register.submit')}
+              </span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
           </div>
-
-          {/* CTA — điểm nhấn DUY NHẤT trong toàn bộ card */}
-          <button
-            type="submit"
-            disabled={isLoading || Boolean(signupBlockReason)}
-            title={signupBlockReason || undefined}
-            className={AUTH_PRIMARY_BUTTON}
-          >
-            {/* Nút bị khoá cho tới khi ĐÃ TÍCH ĐỒNG Ý và ô xác minh render xong VÀ
-                giải xong (xem `signupBlockReason` + useTurnstile.isVerified). Nhãn
-                đổi theo để lý do bị khoá đọc được ngay trên nút, thay vì chỉ là
-                một khối xám không giải thích gì; lý do đầy đủ nằm ở `title` và ở
-                câu lỗi khi người dùng cố submit. */}
-            <span>
-              {isLoading
-                ? t('register.submitting')
-                : !acceptedTerms
-                  ? t('legal.consent.cta')
-                  : captcha.isReady
-                    ? t('register.submit')
-                    : t('turnstile.loading')}
-            </span>
-            <ArrowRight className="w-5 h-5" />
-          </button>
-
         </form>
         <p className={`md:hidden mt-4 text-center text-sm font-medium ${AUTH_MUTED}`}>{loginLink}</p>
         </AuthSplit>

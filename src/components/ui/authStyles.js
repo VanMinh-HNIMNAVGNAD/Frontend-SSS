@@ -15,7 +15,7 @@ export const AUTH_INPUT =
   'focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 outline-none transition ' +
   'placeholder-slate-400 dark:placeholder-slate-500';
 
-/** Nút Google/GitHub: xám khi chưa qua xác minh, nền xanh nhạt + viền xanh + logo đủ màu khi bấm được. */
+/** Nút Google/GitHub: xám khi chưa bấm được (đăng ký: chưa tích điều khoản), nền xanh nhạt + viền xanh + logo đủ màu khi bấm được. */
 export const AUTH_SOCIAL_BUTTON =
   'group flex-1 md:flex-none min-w-0 h-12 px-4 rounded-full border text-sm font-medium ' +
   'flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-300 ' +
@@ -39,6 +39,11 @@ export const AUTH_ERROR =
 
 export const AUTH_PRIMARY_BUTTON =
   'w-full h-12 rounded-full btn-accent text-base font-medium transition flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+
+/** Nút viền cho lối đi thứ hai (đăng ký): dễ thấy nhưng không tranh với nút chính. */
+export const AUTH_SECONDARY_BUTTON =
+  'w-full min-h-12 px-4 py-2 rounded-full border border-[var(--app-border)] text-sm font-medium text-[var(--ink)] ' +
+  'hover:bg-[var(--panel)] transition flex flex-wrap items-center justify-center gap-x-1.5 text-center';
 
 /** Chữ phụ: gợi ý, câu "chưa có tài khoản?". */
 export const AUTH_MUTED = 'text-slate-600 dark:text-slate-400';

@@ -61,13 +61,14 @@ export default function ForgotPasswordPage() {
       setError(emailErr);
       return;
     }
-    if (!captcha.isVerified) {
-      setError(t(captcha.isReady ? 'auth.captcha.required' : 'auth.captcha.loading'));
-      return;
-    }
+
+    // Cloudflare chưa kiểm tra xong thì chờ ngay tại đây rồi tự đi tiếp. `null` = kiểm tra hỏng,
+    // câu lỗi đã hiện ngay trên nút.
+    const captchaPayload = await captcha.obtain();
+    if (!captchaPayload) return;
 
     try {
-      await forgotPassword(email, captcha.payload());
+      await forgotPassword(email, captchaPayload);
       setStep('otp');
     } catch (err) {
       // Chỉ tới đây khi CAPTCHA trượt hoặc hạ tầng hỏng (503) — hai ca đó KHÔNG tiết lộ
@@ -90,18 +91,10 @@ export default function ForgotPasswordPage() {
     setResetToken(token);
   };
 
-  const handleResendOtp = async () => {
+  const handleResendOtp = async (captchaPayload) => {
     setError('');
-    // Token CAPTCHA dùng MỘT LẦN: cái đã dùng cho lần gửi đầu bị captcha.reset() xoá ngay
-    // sau khi submit. Không có token mới thì payload() trả object rỗng và backend trả 400
-    // ("Vui lòng hoàn tất xác minh CAPTCHA") — chặn tại đây để người dùng đọc được câu
-    // đúng việc họ cần làm. <OtpForm captcha={captcha}> là nơi hiện ô CAPTCHA để lấy token.
-    if (!captcha.isVerified) {
-      setError(t(captcha.isReady ? 'auth.captcha.requiredResend' : 'auth.captcha.loading'));
-      return;
-    }
     try {
-      await forgotPassword(email, captcha.payload());
+      await forgotPassword(email, captchaPayload);
     } catch (err) {
       setError(err.message || t('forgot.resendFailed'));
     } finally {
@@ -159,32 +152,28 @@ export default function ForgotPasswordPage() {
                   placeholder={t('auth.email.placeholder')}
                   required
                   autoFocus
+                  readOnly={captcha.isWaiting}
                   className={AUTH_INPUT}
                 />
               </div>
             </div>
 
-            <div className="pt-1">
+            <div>
               <TurnstileWidget {...captcha.widgetProps} />
-            </div>
 
-            <button
-              type="submit"
-              disabled={isLoading || !captcha.isVerified}
-              className={AUTH_PRIMARY_BUTTON}
-            >
-              {/* Nút bị khoá cho tới khi ô xác minh render xong VÀ giải xong (xem
-                  useTurnstile.isVerified). Nhãn đổi theo để lý do bị khoá đọc được
-                  ngay trên nút, thay vì chỉ là một khối xám không giải thích gì. */}
-              <span>
-                {isLoading
-                  ? t('forgot.sending')
-                  : captcha.isReady
-                    ? t('forgot.sendCode')
-                    : t('turnstile.loading')}
-              </span>
-              <ArrowRight className="w-5 h-5" />
-            </button>
+              <button
+                type="submit"
+                disabled={isLoading || captcha.isWaiting}
+                className={AUTH_PRIMARY_BUTTON}
+              >
+                <span>
+                  {isLoading
+                    ? t('forgot.sending')
+                    : t(captcha.isWaiting ? 'turnstile.checking' : 'forgot.sendCode')}
+                </span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
 
             <div className={`text-center text-sm font-medium ${AUTH_MUTED} pt-2`}>
               {t('forgot.rememberPassword')}{' '}

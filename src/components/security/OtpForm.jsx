@@ -25,7 +25,7 @@ import AuthSplit from '../ui/AuthSplit';
  * @param {string}   props.title       Tiêu đề của màn nhập mã
  * @param {string}   props.email       Địa chỉ đã nhận mã (hiện ra để người dùng đối chiếu)
  * @param {Function} props.onSubmit    (otp) => Promise — ném lỗi nếu mã sai
- * @param {Function} props.onResend    () => Promise
+ * @param {Function} props.onResend    (captchaPayload) => Promise — `captchaPayload` ghép vào body request
  * @param {Function} [props.onBack]
  * @param {Function} [props.onSuccess] Gọi SAU khi diễn hoạt thành công xong (mặc định 1.5s)
  * @param {boolean}  [props.isLoading]
@@ -99,17 +99,19 @@ export default function OtpForm({
 
   const handleResend = async () => {
     if (secondsLeft > 0 || isLoading || status === 'success') return;
-    // Chưa có token thì ĐỪNG gửi: backend từ chối bằng lỗi validate của DTO
-    // ("Vui lòng hoàn tất xác minh CAPTCHA"), một câu nói về field trong body chứ không
-    // nói được cho người dùng biết họ cần làm gì.
-    if (captcha && !captcha.isVerified) return;
+    // Kiểm tra hỏng thì dừng ở đây, TRƯỚC khi đếm lại 60 giây: chưa có mã nào được gửi, và đếm
+    // lại sẽ gỡ luôn ô xác minh đang hiện câu lỗi.
+    const captchaPayload = captcha ? await captcha.obtain() : {};
+    if (!captchaPayload) return;
     setOtp('');
     setStatus('idle');
-    await onResend();
+    await onResend(captchaPayload);
     setSecondsLeft(resendCooldown);
   };
 
   const busy = isLoading || isSubmitting;
+  // Đang chờ CAPTCHA để gửi mã MỚI thì khoá ô nhập mã cũ. Nút quay lại vẫn bấm được.
+  const isWaitingCaptcha = Boolean(captcha?.isWaiting);
   const isComplete = otp.length === 6;
 
   // ── Màn thành công ────────────────────────────────────────────────────────────
@@ -159,12 +161,12 @@ export default function OtpForm({
         onChange={handleChange}
         onComplete={handleSubmit}
         status={status}
-        disabled={busy}
+        disabled={busy || isWaitingCaptcha}
       />
 
       <button
         type="submit"
-        disabled={busy || !isComplete}
+        disabled={busy || isWaitingCaptcha || !isComplete}
         className={AUTH_PRIMARY_BUTTON}
       >
         <span>{busy ? t('otp.verifying') : (submitLabel ?? t('otp.confirm'))}</span>
@@ -177,8 +179,7 @@ export default function OtpForm({
         "Gửi lại mã" gọi LẠI CHÍNH endpoint đã gửi mã lần đầu, nên nó cũng cần một
         `captchaToken` — mà token thì DÙNG MỘT LẦN: cái dùng cho lần gửi đầu đã bị
         Cloudflare ghi nhận và trang cha đã gọi captcha.reset() sau khi submit. Thiếu
-        widget ở màn này thì payload() luôn trả object rỗng và mọi lần bấm "Gửi lại mã"
-        đều ăn 400 — đúng lỗi đã gặp.
+        widget ở màn này thì không bao giờ có token mới để gửi lại mã.
 
         Chỉ mount khi đồng hồ đã về 0, vì hai lý do: màn nhập mã không bị chèn thêm một ô
         CAPTCHA trong lúc người dùng đang gõ, và token được lấy ngay trước lúc dùng thay vì
@@ -205,11 +206,13 @@ export default function OtpForm({
         <button
           type="button"
           onClick={handleResend}
-          disabled={secondsLeft > 0 || busy || (captcha ? !captcha.isVerified : false)}
+          disabled={secondsLeft > 0 || busy || isWaitingCaptcha}
           className={`flex items-center gap-1.5 ${AUTH_LINK} disabled:text-[var(--ink-subtle)] disabled:no-underline disabled:cursor-not-allowed cursor-pointer`}
         >
           <RotateCw className="w-4 h-4" />
-          {secondsLeft > 0 ? t('otp.resendIn', { seconds: secondsLeft }) : t('otp.resend')}
+          {secondsLeft > 0
+            ? t('otp.resendIn', { seconds: secondsLeft })
+            : t(isWaitingCaptcha ? 'turnstile.checking' : 'otp.resend')}
         </button>
       </div>
     </form>

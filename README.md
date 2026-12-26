@@ -136,7 +136,7 @@ Biến `VITE_*` bị nhúng thẳng vào bundle JS, nên chỉ đặt giá trị
 | Mọi thao tác báo "Network Error" | Origin frontend không có trong `CORS_ORIGINS` của backend, hoặc `VITE_API_BASE_URL` trỏ sai | Kiểm `VITE_API_BASE_URL`; xem log khởi động backend dòng `CORS cho phép: ...` |
 | Mọi request trả 404 `Cannot GET /auth/...` | `VITE_API_BASE_URL` thiếu `/api/v1` | Sửa biến rồi build lại |
 | Widget CAPTCHA báo lỗi `110200` | Tên miền chưa được thêm vào widget Turnstile | Cloudflare > Turnstile > Domains: thêm tên miền và `localhost` |
-| Không đăng nhập được, không thấy CAPTCHA | `VITE_TURNSTILE_SITE_KEY` để trống | Điền khoá site |
+| Không đăng nhập được, máy chủ báo thiếu CAPTCHA | `VITE_TURNSTILE_SITE_KEY` để trống. Không thấy ô CAPTCHA là bình thường: nó chỉ hiện khi Cloudflare cần người dùng bấm | Điền khoá site |
 | Tải lên lỗi CORS ở bước `PUT storage.googleapis.com` | CORS của bucket GCS chưa có origin frontend | Thêm origin vào CORS của bucket |
 | Cứ khoảng 15 phút bị đăng xuất | Trình duyệt chặn cookie bên thứ ba (frontend và backend khác site) | Trong Network, xem `POST /auth/refresh` có gửi cookie `refreshToken` không |
 | Đổi env trên Vercel mà app không đổi | `VITE_*` chỉ nhúng lúc build | Redeploy |
